@@ -149,17 +149,38 @@ export default function ProductBuy({p}:{p:any}) {
   const viewContentSent=useRef(false);
 
   useEffect(()=>{
-    if(viewContentSent.current)return;
-    const fbq=(window as any).fbq;
-    if(typeof fbq!=='function')return;
-    viewContentSent.current=true;
-    fbq('track','ViewContent',{
-      content_ids:[String(p.id)],
-      content_name:String(p.name||''),
-      content_type:'product',
-      value:Number(p.price)||0,
-      currency:'MAD'
-    });
+    let cancelled=false;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    let attempts=0;
+
+    const sendViewContent=()=>{
+      if(cancelled||viewContentSent.current)return;
+
+      const fbq=(window as any).fbq;
+      if(typeof fbq==='function'){
+        viewContentSent.current=true;
+        fbq('track','ViewContent',{
+          content_ids:[String(p.id)],
+          content_name:String(p.name||''),
+          content_type:'product',
+          value:Number(p.price)||0,
+          currency:'MAD'
+        });
+        return;
+      }
+
+      if(attempts<50){
+        attempts++;
+        timer=setTimeout(sendViewContent,100);
+      }
+    };
+
+    sendViewContent();
+
+    return ()=>{
+      cancelled=true;
+      if(timer)clearTimeout(timer);
+    };
   },[p.id,p.name,p.price]);
 
   const [legacyV,setLegacyV]=useState('');
