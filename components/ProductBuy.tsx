@@ -159,22 +159,37 @@ export default function ProductBuy({p}:{p:any}) {
       const fbq=(window as any).fbq;
       if(typeof fbq==='function'){
         viewContentSent.current=true;
-        fbq('track','ViewContent',{
+        const payload={
           content_ids:[String(p.id)],
           content_name:String(p.name||''),
           content_type:'product',
           value:Number(p.price)||0,
           currency:'MAD'
+        };
+        console.info('[BeautyByPND Meta Pixel] ViewContent queued', {
+          pixelAvailable:true,
+          productId:String(p.id),
+          attempt:attempts+1
         });
+        try{
+          fbq('track','ViewContent',payload);
+        }catch(error){
+          console.error('[BeautyByPND Meta Pixel] ViewContent call failed',error);
+        }
         return;
       }
 
       if(attempts<50){
         attempts++;
         timer=setTimeout(sendViewContent,100);
+      }else{
+        console.error('[BeautyByPND Meta Pixel] ViewContent not sent: fbq unavailable after 5 seconds');
       }
     };
 
+    console.info('[BeautyByPND Meta Pixel] Product page effect started', {
+      productId:String(p.id)
+    });
     sendViewContent();
 
     return ()=>{
