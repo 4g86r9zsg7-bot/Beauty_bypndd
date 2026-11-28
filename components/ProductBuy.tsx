@@ -1,7 +1,7 @@
 
 'use client';
 
-import {useState,useEffect} from 'react';
+import {useState,useEffect,useRef} from 'react';
 import {useClient} from '@/components/ClientProvider';
 import Link from 'next/link';
 import Stars from '@/components/Stars';
@@ -145,6 +145,22 @@ export default function ProductBuy({p}:{p:any}) {
   const used=new Set(vs.flatMap(vimgs));
   const gen=imgs.filter(u=>!used.has(u));
   const base=gen[0]||imgs[0]||vs.flatMap(vimgs)[0]||'';
+
+  const viewContentSent=useRef(false);
+
+  useEffect(()=>{
+    if(viewContentSent.current)return;
+    const fbq=(window as any).fbq;
+    if(typeof fbq!=='function')return;
+    viewContentSent.current=true;
+    fbq('track','ViewContent',{
+      content_ids:[String(p.id)],
+      content_name:String(p.name||''),
+      content_type:'product',
+      value:Number(p.price)||0,
+      currency:'MAD'
+    });
+  },[p.id,p.name,p.price]);
 
   const [legacyV,setLegacyV]=useState('');
   const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>({});
