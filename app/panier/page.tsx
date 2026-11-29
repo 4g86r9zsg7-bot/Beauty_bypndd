@@ -211,6 +211,22 @@ export default function Panier(){
 
     if(error)return setErr(error.message);
 
+    // Meta Purchase is sent only after Supabase confirms that the order was created.
+    const fbq=(window as any).fbq;
+    if(typeof fbq==='function'){
+      const purchasePayload={
+        content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
+        content_type:'product',
+        value:Number(data?.total??finalTotal)||0,
+        currency:'MAD',
+        num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
+      };
+      fbq('trackSingle','4706527096330112','Purchase',purchasePayload);
+      console.info('[BeautyByPND Meta Pixel] Purchase sent',purchasePayload);
+    }else{
+      console.error('[BeautyByPND Meta Pixel] Purchase not sent: fbq unavailable');
+    }
+
     setOrder(data);
     setPhone(f.phone);
 
