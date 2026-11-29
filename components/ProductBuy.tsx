@@ -147,7 +147,6 @@ export default function ProductBuy({p}:{p:any}) {
   const base=gen[0]||imgs[0]||vs.flatMap(vimgs)[0]||'';
 
   const viewContentSent=useRef(false);
-  const [pixelDiagnostic,setPixelDiagnostic]=useState('Vérification du pixel…');
 
   useEffect(()=>{
     let cancelled=false;
@@ -167,7 +166,6 @@ export default function ProductBuy({p}:{p:any}) {
           value:Number(p.price)||0,
           currency:'MAD'
         };
-        setPixelDiagnostic('Appel ViewContent effectué dans le navigateur (réception Meta non encore confirmée).');
         console.info('[BeautyByPND Meta Pixel] ViewContent queued', {
           pixelAvailable:true,
           productId:String(p.id),
@@ -176,7 +174,6 @@ export default function ProductBuy({p}:{p:any}) {
         try{
           fbq('track','ViewContent',payload);
         }catch(error){
-          setPixelDiagnostic('Erreur lors de l’appel ViewContent.');
           console.error('[BeautyByPND Meta Pixel] ViewContent call failed',error);
         }
         return;
@@ -186,7 +183,6 @@ export default function ProductBuy({p}:{p:any}) {
         attempts++;
         timer=setTimeout(sendViewContent,100);
       }else{
-        setPixelDiagnostic('Pixel indisponible : fbq absent après 5 secondes.');
         console.error('[BeautyByPND Meta Pixel] ViewContent not sent: fbq unavailable after 5 seconds');
       }
     };
@@ -396,9 +392,6 @@ export default function ProductBuy({p}:{p:any}) {
 
   return (
     <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 md:grid-cols-2 md:gap-12 md:px-8 md:py-12">
-      <div className="md:col-span-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950" role="status">
-        Diagnostic temporaire Meta Pixel : {pixelDiagnostic}
-      </div>
 
       {/* GALERIE PHOTOS */}
       <div className="min-w-0 md:sticky md:top-24 md:self-start">
@@ -892,14 +885,11 @@ export default function ProductBuy({p}:{p:any}) {
                     const fbq=(window as any).fbq;
                     if(typeof fbq==='function'){
                       fbq('trackSingle','4706527096330112','AddToCart',payload);
-                      setPixelDiagnostic('Appel AddToCart ciblé envoyé au Pixel dans le navigateur (réception Meta non encore confirmée).');
                       console.info('[BeautyByPND Meta Pixel] AddToCart sent with trackSingle',payload);
                     }else{
-                      setPixelDiagnostic('Ajout au panier effectué, mais Pixel indisponible : fbq absent.');
                       console.error('[BeautyByPND Meta Pixel] AddToCart not sent: fbq unavailable');
                     }
                   }catch(error){
-                    setPixelDiagnostic('Ajout au panier effectué, mais erreur lors de l’appel AddToCart.');
                     console.error('[BeautyByPND Meta Pixel] AddToCart call failed',error);
                   }
                   add({
