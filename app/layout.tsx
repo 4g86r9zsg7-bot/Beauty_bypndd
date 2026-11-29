@@ -69,6 +69,31 @@ export const metadata:Metadata={
 export default function L({children}:{children:React.ReactNode}){
   return <html lang="fr">
     <head>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'Organization',
+                '@id': 'https://beautybypnd.com/#organization',
+                name: 'BeautyByPND',
+                url: 'https://beautybypnd.com/',
+                description: 'Boutique en ligne au Maroc proposant maquillage, soins, parfums et mode de grandes marques.'
+              },
+              {
+                '@type': 'WebSite',
+                '@id': 'https://beautybypnd.com/#website',
+                url: 'https://beautybypnd.com/',
+                name: 'BeautyByPND',
+                inLanguage: 'fr-MA',
+                publisher: { '@id': 'https://beautybypnd.com/#organization' }
+              }
+            ]
+          })
+        }}
+      />
       <link rel="preconnect" href="https://fonts.googleapis.com"/>
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/>
       <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
