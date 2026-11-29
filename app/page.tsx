@@ -27,7 +27,7 @@ export const metadata={
   alternates:{canonical:'/'},
   twitter:{
     card:'summary_large_image',
-    title:'BeautyByPND | Le luxe à petit prix',
+    title:'BeautyByPND | Boutique beauté au Maroc',
     description:'Maquillage, soins, parfums et mode avec livraison partout au Maroc.'
   }
 };
