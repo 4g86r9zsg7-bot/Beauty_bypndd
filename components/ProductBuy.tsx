@@ -1,7 +1,7 @@
 
 'use client';
 
-import {useState,useEffect} from 'react';
+import {useState,useEffect,useRef} from 'react';
 import {useClient} from '@/components/ClientProvider';
 import Link from 'next/link';
 import Stars from '@/components/Stars';
@@ -145,6 +145,58 @@ export default function ProductBuy({p}:{p:any}) {
   const used=new Set(vs.flatMap(vimgs));
   const gen=imgs.filter(u=>!used.has(u));
   const base=gen[0]||imgs[0]||vs.flatMap(vimgs)[0]||'';
+
+  const viewContentSent=useRef(false);
+
+  useEffect(()=>{
+    let cancelled=false;
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    let attempts=0;
+
+    const sendViewContent=()=>{
+      if(cancelled||viewContentSent.current)return;
+
+      const fbq=(window as any).fbq;
+      if(typeof fbq==='function'){
+        viewContentSent.current=true;
+        const payload={
+          content_ids:[String(p.id)],
+          content_name:String(p.name||''),
+          content_type:'product',
+          value:Number(p.price)||0,
+          currency:'MAD'
+        };
+        console.info('[BeautyByPND Meta Pixel] ViewContent queued', {
+          pixelAvailable:true,
+          productId:String(p.id),
+          attempt:attempts+1
+        });
+        try{
+          fbq('track','ViewContent',payload);
+        }catch(error){
+          console.error('[BeautyByPND Meta Pixel] ViewContent call failed',error);
+        }
+        return;
+      }
+
+      if(attempts<50){
+        attempts++;
+        timer=setTimeout(sendViewContent,100);
+      }else{
+        console.error('[BeautyByPND Meta Pixel] ViewContent not sent: fbq unavailable after 5 seconds');
+      }
+    };
+
+    console.info('[BeautyByPND Meta Pixel] Product page effect started', {
+      productId:String(p.id)
+    });
+    sendViewContent();
+
+    return ()=>{
+      cancelled=true;
+      if(timer)clearTimeout(timer);
+    };
+  },[p.id,p.name,p.price]);
 
   const [legacyV,setLegacyV]=useState('');
   const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>({});
@@ -821,6 +873,25 @@ export default function ProductBuy({p}:{p:any}) {
 
               <button disabled={full||(needAck&&!ack)}
                 onClick={()=>{
+                  const payload={
+                    content_ids:[String(p.id)],
+                    content_name:String(p.name||''),
+                    content_type:'product',
+                    value:Number(price)||0,
+                    currency:'MAD',
+                    num_items:1
+                  };
+                  try{
+                    const fbq=(window as any).fbq;
+                    if(typeof fbq==='function'){
+                      fbq('trackSingle','4706527096330112','AddToCart',payload);
+                      console.info('[BeautyByPND Meta Pixel] AddToCart sent with trackSingle',payload);
+                    }else{
+                      console.error('[BeautyByPND Meta Pixel] AddToCart not sent: fbq unavailable');
+                    }
+                  }catch(error){
+                    console.error('[BeautyByPND Meta Pixel] AddToCart call failed',error);
+                  }
                   add({
                     id:p.id,name:p.name,price,qty:1,
                     image:vph[0]||base,variant:v,max,pre:mode==='reserve'?false:needAck
@@ -830,7 +901,6 @@ export default function ProductBuy({p}:{p:any}) {
                 className={`${btn} bg-rose text-white shadow-md hover:bg-plum`}>
                 {full?'Stock maximum atteint':mode==='reserve'?'Réserver sur le site':needAck?'Précommander':'Ajouter au panier'}
               </button>
-
               {full&&(
                 <p className="text-center text-sm text-plum">
                   Vous avez déjà {inCart} article{inCart>1?'s':''} dans votre panier : c’est tout le stock disponible.

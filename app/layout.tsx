@@ -1,5 +1,6 @@
 
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import './globals.css';
 import Link from 'next/link';
 import {CartProvider} from '@/lib/cart';
@@ -73,6 +74,22 @@ export default function L({children}:{children:React.ReactNode}){
       <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
     </head>
     <body className="overflow-x-hidden">
+      <Script id="meta-pixel" strategy="beforeInteractive" dangerouslySetInnerHTML={{__html: `
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+        s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+        (window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '4706527096330112');
+        fbq('track', 'PageView');
+      `}}/>
+      <noscript>
+        <img height="1" width="1" style={{display:'none'}}
+          src="https://www.facebook.com/tr?id=4706527096330112&ev=PageView&noscript=1"
+          alt=""/>
+      </noscript>
       <ClientProvider>
         <CartProvider>
           <div className="flex flex-col items-center justify-center gap-1 bg-[#0c0208] px-4 py-2.5 text-center text-white">
