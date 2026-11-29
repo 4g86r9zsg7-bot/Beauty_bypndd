@@ -1,7 +1,7 @@
 
 'use client';
 
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useCart} from '@/lib/cart';
 import {supabase,eur,WA} from '@/lib/supabase';
@@ -26,6 +26,7 @@ const normalizeCity=(city:string)=>{
 export default function Panier(){
   const {lines,setQty,remove,clear,subtotal,count}=useCart();
   const {clientKey,setPhone}=useClient();
+  const initiateCheckoutSent=useRef(false);
 
   const [cfg,setCfg]=useState<any>(null);
   const [f,setF]=useState({
@@ -67,6 +68,28 @@ export default function Panier(){
 
     return()=>{off=true};
   },[lines]);
+
+  useEffect(()=>{
+    if(!lines.length||initiateCheckoutSent.current)return;
+
+    const fbq=(window as any).fbq;
+    if(typeof fbq!=='function')return;
+
+    initiateCheckoutSent.current=true;
+    fbq('trackSingle','4706527096330112','InitiateCheckout',{
+      content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
+      content_type:'product',
+      value:Number(subtotal)||0,
+      currency:'MAD',
+      num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
+    });
+    console.info('[BeautyByPND Meta Pixel] InitiateCheckout sent', {
+      content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
+      value:Number(subtotal)||0,
+      currency:'MAD',
+      num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
+    });
+  },[lines,subtotal]);
 
   useEffect(()=>{
     supabase.from('settings')
