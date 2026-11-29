@@ -17,7 +17,7 @@ import {IG} from '@/lib/shop';
 export const metadata:Metadata={
   metadataBase:new URL('https://beautybypnd.com'),
   title:{
-    default:'BeautyByPND | Beauté, Maquillage, Parfums et Soins',
+    default:'BeautyByPND | Boutique beauté au Maroc',
     template:'%s | BeautyByPND'
   },
   description:'Découvrez BeautyByPND, votre boutique beauté au Maroc : maquillage, parfums, soins du visage et du corps, brumes parfumées et grandes marques. Livraison partout au Maroc et paiement à la livraison.',
@@ -42,7 +42,7 @@ export const metadata:Metadata={
     'NYX'
   ],
   openGraph:{
-    title:'BeautyByPND | L’élégance au féminin',
+    title:'BeautyByPND | Boutique beauté au Maroc',
     description:'Maquillage, soins, parfums et produits de beauté de grandes marques. Découvrez les nouveautés et offres exclusives BeautyByPND.',
     siteName:'BeautyByPND',
     locale:'fr_MA',
@@ -50,7 +50,7 @@ export const metadata:Metadata={
   },
   twitter:{
     card:'summary_large_image',
-    title:'BeautyByPND | L’élégance au féminin',
+    title:'BeautyByPND | Boutique beauté au Maroc',
     description:'Maquillage, soins, parfums et produits de beauté. Découvrez BeautyByPND.'
   },
   robots:{
@@ -69,6 +69,31 @@ export const metadata:Metadata={
 export default function L({children}:{children:React.ReactNode}){
   return <html lang="fr">
     <head>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html:JSON.stringify({
+            '@context':'https://schema.org',
+            '@graph':[
+              {
+                '@type':'Organization',
+                '@id':'https://beautybypnd.com/#organization',
+                name:'BeautyByPND',
+                url:'https://beautybypnd.com/',
+                description:'Boutique beauté en ligne au Maroc : maquillage, soins, parfums et mode, avec livraison partout au Maroc et paiement à la livraison.'
+              },
+              {
+                '@type':'WebSite',
+                '@id':'https://beautybypnd.com/#website',
+                name:'BeautyByPND',
+                url:'https://beautybypnd.com/',
+                inLanguage:'fr-MA',
+                publisher:{'@id':'https://beautybypnd.com/#organization'}
+              }
+            ]
+          }).replace(/</g,'\\u003c')
+        }}
+      />
       <link rel="preconnect" href="https://fonts.googleapis.com"/>
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/>
       <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
