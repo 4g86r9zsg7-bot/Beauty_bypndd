@@ -884,6 +884,25 @@ export default function ProductBuy({p}:{p:any}) {
                     id:p.id,name:p.name,price,qty:1,
                     image:vph[0]||base,variant:v,max,pre:mode==='reserve'?false:needAck
                   });
+                  try{
+                    const fbq=(window as any).fbq;
+                    if(typeof fbq==='function'){
+                      fbq('track','AddToCart',{
+                        content_ids:[String(p.id)],
+                        content_name:String(p.name||''),
+                        content_type:'product',
+                        value:Number(price)||0,
+                        currency:'MAD',
+                        num_items:1
+                      });
+                      setPixelDiagnostic('Appel AddToCart effectué dans le navigateur (réception Meta non encore confirmée).');
+                    }else{
+                      setPixelDiagnostic('Ajout au panier effectué, mais Pixel indisponible : fbq absent.');
+                    }
+                  }catch(error){
+                    setPixelDiagnostic('Ajout au panier effectué, mais erreur lors de l’appel AddToCart.');
+                    console.error('[BeautyByPND Meta Pixel] AddToCart call failed',error);
+                  }
                   setDone(true);
                 }}
                 className={`${btn} bg-rose text-white shadow-md hover:bg-plum`}>
