@@ -153,6 +153,10 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
 
   // Each review is linked to a real order through the reviews.order_id foreign key.
   const rl=(rv||[]).map((review:any)=>({...review,verified:Boolean(review.order_id)}));
+  const schemaReviews=rl.filter((review:any)=>{
+    const rating=Number(review.rating);
+    return Number.isFinite(rating)&&rating>=1&&rating<=5;
+  });
   const avg=rl.length
     ?rl.reduce((s:number,x:any)=>s+Number(x.rating||0),0)/rl.length
     :0;
@@ -227,12 +231,33 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
       }
   };
 
-  if(rl.length){
+  if(schemaReviews.length){
+    const schemaRatings=schemaReviews.map((review:any)=>Number(review.rating));
+    const schemaAverage=schemaRatings.reduce((sum:number,rating:number)=>sum+rating,0)/schemaRatings.length;
+
     ld.aggregateRating={
       '@type':'AggregateRating',
-      ratingValue:Number(avg.toFixed(1)),
-      reviewCount:rl.length
+      ratingValue:Number(schemaAverage.toFixed(1)),
+      reviewCount:schemaReviews.length,
+      bestRating:5,
+      worstRating:1
     };
+
+    ld.review=schemaReviews.map((review:any)=>({
+      '@type':'Review',
+      author:{
+        '@type':'Person',
+        name:cleanText(review.customer_name)||'Cliente BeautyByPND'
+      },
+      datePublished:review.created_at||undefined,
+      reviewBody:cleanText(review.comment)||undefined,
+      reviewRating:{
+        '@type':'Rating',
+        ratingValue:Number(review.rating),
+        bestRating:5,
+        worstRating:1
+      }
+    }));
   }
 
   return (
