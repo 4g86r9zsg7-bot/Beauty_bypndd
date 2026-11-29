@@ -14,7 +14,7 @@ import HomeReviews from '@/components/HomeReviews';
 export const revalidate=30;
 
 export const metadata={
-  title:'Le luxe à petit prix',
+  title:'BeautyByPND | Boutique beauté au Maroc',
   description:'Découvrez BeautyByPND : maquillage, soins, parfums et mode avec de grandes marques à prix accessibles. Livraison partout au Maroc et paiement à la livraison.',
   openGraph:{
     title:'BeautyByPND | Le luxe à petit prix',
