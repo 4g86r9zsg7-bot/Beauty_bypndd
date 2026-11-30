@@ -102,10 +102,12 @@ const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
   }
 
   if(o.status==='delivered'&&reviewToken){
-    message+='Votre avis compte beaucoup pour nous ! 💜\n';
-    message+='Vous pouvez noter les articles reçus en cliquant sur ce lien sécurisé :\n';
+    message+='Merci pour votre commande chez BeautyByPND ! 💕\n\n';
+    message+='⭐ Votre avis :\n';
     message+=`https://beautybypnd.com/avis/${reviewToken}\n\n`;
-    message+='Merci de prendre quelques instants pour partager votre expérience.\n\n';
+    message+='📸 Suivez-nous sur Instagram : https://www.instagram.com/beauty_bypndd/\n\n';
+    message+='À très bientôt ! ✨';
+    return message;
   }
   message+='Nous vous remercions pour votre confiance.\n\nBeautyByPND';
 
