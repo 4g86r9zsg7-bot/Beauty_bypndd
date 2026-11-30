@@ -19,11 +19,11 @@ const NEXT:Record<string,[string,string][]>={
 };
 
 const NMSG:Record<string,string>={
-  confirmed:'Votre commande a bien été confirmée.',
-  preparing:'Votre commande est actuellement en préparation.',
-  shipped:'Votre commande est en cours de livraison.',
-  delivered:'Votre commande a bien été livrée. Nous vous remercions pour votre confiance.',
-  cancelled:'Votre commande a été annulée. Contactez-nous pour toute question.'
+  confirmed:'Commande confirmée ✅',
+  preparing:'Votre commande est en préparation 📦',
+  shipped:'Votre commande est en route 🚚',
+  delivered:'Commande livrée 💕',
+  cancelled:'Votre commande a été annulée.'
 };
 
 const waNum=(t:string)=>{
@@ -61,59 +61,47 @@ const toHexColor=(value:any):string=>{
   return '#ffffff';
 };
 
-// Création du message WhatsApp personnalisé.
+// Création de messages WhatsApp courts et personnalisés.
 // Aucun numéro de commande n'est communiqué au client.
 const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
   const firstName=String(o.name||'').trim().split(/\s+/)[0]||'';
   const items=Array.isArray(o.items)?o.items:[];
   const hasPreorder=items.some((i:any)=>i.preorder===true);
 
-  const details=items.length
-    ?items.map((i:any)=>{
-      const qty=Math.max(1,Number(i.qty)||1);
-      const name=String(i.name||'Article');
-      const variant=i.variant?` (${i.variant})`:'';
-      const amount=Number(i.price||0)*qty;
-
-      return `- ${qty} × ${name}${variant} : ${eur(amount)}`;
-    }).join('\n')
-    :'- Détail des articles indisponible';
-
-  let message=`Bonjour ${firstName},\n\n`;
-
-  if(o.status==='confirmed'){
-    message+=hasPreorder
-      ?'Nous vous confirmons que votre précommande a bien été validée.\n\n'
-      :'Nous vous confirmons que votre commande a bien été validée.\n\n';
-  }else{
-    message+=(NMSG[o.status]||'Nous vous informons de la mise à jour de votre commande.')+'\n\n';
-  }
-
-  message+=`Récapitulatif de votre commande :\n${details}\n\n`;
-  message+=`Montant total : ${eur(Number(o.total)||0)}\n\n`;
-
-  if(o.status==='confirmed'){
-    if(hasPreorder){
-      message+='Délai estimé de réception : 2 à 3 semaines.\n\n';
-      message+='Nous vous tiendrons informée dès réception de votre commande afin d’organiser la livraison.\n\n';
-    }else{
-      message+='Délai de livraison estimé : 24 à 48 heures.\n\n';
-    }
-  }
+  let message=`Bonjour ${firstName} 😊\n\n`;
 
   if(o.status==='delivered'&&reviewToken){
     message+='Merci pour votre commande chez BeautyByPND ! 💕\n\n';
     message+='⭐ Votre avis :\n';
     message+=`https://beautybypnd.com/avis/${reviewToken}\n\n`;
-    message+='📸 Suivez-nous sur Instagram : https://www.instagram.com/beauty_bypndd/\n\n';
+    message+='📸 Instagram : https://www.instagram.com/beauty_bypndd/\n\n';
     message+='À très bientôt ! ✨';
     return message;
   }
-  message+='Nous vous remercions pour votre confiance.\n\nBeautyByPND';
 
+  message+=(NMSG[o.status]||'Mise à jour de votre commande.')+'\n\n';
+
+  if(o.status==='confirmed'){
+    message+=hasPreorder
+      ?'Réception estimée : 2 à 3 semaines. Nous vous contacterons dès son arrivée.\n\n'
+      :'Livraison estimée : 24 à 48 h.\n\n';
+  }
+
+  if(o.status==='cancelled'){
+    message+='Pour toute question, contactez-nous directement.\n\n';
+  }else if(items.length){
+    const details=items.map((i:any)=>{
+      const qty=Math.max(1,Number(i.qty)||1);
+      const name=String(i.name||'Article');
+      const variant=i.variant?` (${i.variant})`:'';
+      return `• ${qty} × ${name}${variant}`;
+    }).join('\n');
+    message+=`${details}\nTotal : ${eur(Number(o.total)||0)}\n\n`;
+  }
+
+  message+='Merci pour votre confiance 💕\nBeautyByPND';
   return message;
 };
-
 const toRows=(p:any)=>(p?.variants||[]).map((x:any)=>
   typeof x==='string'
     ?{
