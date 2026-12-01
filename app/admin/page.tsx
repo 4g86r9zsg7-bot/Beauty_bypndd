@@ -239,6 +239,7 @@ export default function Admin(){
   const [activity,setActivity]=useState<any[]>([]);
   const [pf,setPf]=useState<any>({kind:'percent',active:true});
   const [of,setOf]=useState('all');
+  const [orderKind,setOrderKind]=useState<'all'|'regular'|'preorder'>('all');
   const [oq,setOq]=useState('');
   const [fb,setFb]=useState('');
   const [fc,setFc]=useState('');
@@ -483,7 +484,9 @@ export default function Admin(){
     popup.location.href=url;
   };
 
-  const shownO=orders.filter(o=>
+  const orderIsPreorder=(o:any)=>(o.items||[]).some((i:any)=>i.preorder===true);
+  const ordersByKind=orders.filter(o=>orderKind==='all'||(orderKind==='preorder'?orderIsPreorder(o):!orderIsPreorder(o)));
+  const shownO=ordersByKind.filter(o=>
     (of==='all'||o.status===of)&&
     (!oq||norm(`${o.number} ${o.name} ${o.phone} ${o.city}`).includes(norm(oq)))
   );
@@ -1492,6 +1495,19 @@ export default function Admin(){
 
       {tab==='orders'&&(
         <div className="space-y-4">
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              ['all','Toutes',orders.length],
+              ['regular','Commandes',orders.filter(o=>!orderIsPreorder(o)).length],
+              ['preorder','Précommandes',orders.filter(orderIsPreorder).length]
+            ] as [typeof orderKind,string,number][]).map(([kind,label,count])=>(
+              <button key={kind} type="button" onClick={()=>{setOrderKind(kind);setOf('all');}} className={`rounded-xl border p-3 text-left ${orderKind===kind?'border-plum bg-blush/50':'border-sand bg-white'}`}>
+                <p className="text-xl font-semibold text-plum">{count}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider">{label}</p>
+              </button>
+            ))}
+          </div>
+          {orderKind==='preorder'&&<p className="text-xs text-ink/60">Les commandes contenant au moins un article en précommande sont affichées ici. Délai estimé : 2 à 3 semaines.</p>}
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {ST.map(st=>(
               <button
@@ -1501,7 +1517,7 @@ export default function Admin(){
                 className={`rounded-xl border p-3 text-left ${of===st?'border-plum bg-blush/50':'border-sand bg-white'}`}
               >
                 <p className="text-2xl font-semibold text-plum">
-                  {orders.filter(o=>o.status===st).length}
+                  {ordersByKind.filter(o=>o.status===st).length}
                 </p>
                 <p className="text-[10px] uppercase tracking-wider">{SL[st]}</p>
               </button>
@@ -1534,7 +1550,7 @@ export default function Admin(){
           </div>
 
           <p className="text-xs">
-            {shownO.length} commande(s){of!=='all'?` · filtre : ${SL[of]}`:''}
+            {shownO.length} résultat(s) · {orderKind==='all'?'toutes les commandes':orderKind==='preorder'?'précommandes':'commandes classiques'}{of!=='all'?` · statut : ${SL[of]}`:''}
           </p>
 
           {shownO.map(o=>(
