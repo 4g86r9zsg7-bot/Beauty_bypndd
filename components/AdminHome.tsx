@@ -58,17 +58,24 @@ export default function AdminHome({stats:s,go,editProduct}:{
   go:(t:string)=>void;
   editProduct:(p:Product)=>void
 }){
-  const [period,setPeriod]=useState<'7'|'30'|'all'>('7');
+  const [period,setPeriod]=useState<'today'|'7'|'30'|'all'>('7');
 
   const orders=s.orderRows||[];
   const products=s.productRows||[];
 
   const delivered=orders.filter(o=>o.status==='delivered');
+  const classicOrders=orders.filter(o=>!(o.items||[]).some(i=>i.preorder===true));
+  const allPreorderOrders=orders.filter(o=>(o.items||[]).some(i=>i.preorder===true));
   const ongoing=orders.filter(o=>['confirmed','preparing','shipped'].includes(o.status));
   const pending=orders.filter(o=>o.status==='pending');
   const preorderOrders=orders.filter(o=>!['delivered','cancelled'].includes(o.status)&&(o.items||[]).some(i=>i.preorder));
 
   const periodOrders=useMemo(()=>{
+    if(period==='today'){
+      const from=new Date();
+      from.setHours(0,0,0,0);
+      return delivered.filter(o=>new Date(o.created_at)>=from);
+    }
     if(period==='all'){
       const from=new Date();
       from.setDate(1);
@@ -89,10 +96,12 @@ export default function AdminHome({stats:s,go,editProduct}:{
     :0;
 
   const chart=useMemo(()=>{
-    const count=period==='7'?7:period==='30'?30:12;
+    const count=period==='today'?1:period==='7'?7:period==='30'?30:12;
     return Array.from({length:count},(_,i)=>{
       const date=new Date();
-      if(period==='all'){
+      if(period==='today'){
+        date.setHours(0,0,0,0);
+      }else if(period==='all'){
         date.setDate(1);
         date.setMonth(date.getMonth()-(count-1-i));
       }else{
@@ -220,7 +229,7 @@ export default function AdminHome({stats:s,go,editProduct}:{
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="rounded-2xl border border-sand bg-white p-4">
           <p className="text-xs text-ink/60">Chiffre d’affaires livré</p>
           <p className="mt-2 font-serif text-2xl text-plum">{s.revenue}</p>
@@ -241,6 +250,16 @@ export default function AdminHome({stats:s,go,editProduct}:{
           <p className="mt-2 font-serif text-2xl text-plum">{pending.length}</p>
           <p className="mt-1 text-[11px] text-ink/50">Commandes en attente</p>
         </div>
+        <button type="button" onClick={()=>go('orders')} className="rounded-2xl border border-sand bg-white p-4 text-left transition hover:border-plum">
+          <p className="text-xs text-ink/60">Commandes classiques</p>
+          <p className="mt-2 font-serif text-2xl text-plum">{classicOrders.length}</p>
+          <p className="mt-1 text-[11px] text-ink/50">Sans article en précommande</p>
+        </button>
+        <button type="button" onClick={()=>go('orders')} className="rounded-2xl border border-sand bg-white p-4 text-left transition hover:border-plum">
+          <p className="text-xs text-ink/60">Précommandes</p>
+          <p className="mt-2 font-serif text-2xl text-plum">{allPreorderOrders.length}</p>
+          <p className="mt-1 text-[11px] text-ink/50">Commandes contenant un article en précommande</p>
+        </button>
       </div>
 
       <section className="rounded-2xl border border-sand bg-white p-4 sm:p-5">
@@ -251,7 +270,9 @@ export default function AdminHome({stats:s,go,editProduct}:{
           </div>
           <div className="flex rounded-full bg-blush p-1 text-xs">
             {([
+              ['today',"Aujourd’hui"],
               ['7','7 jours'],
+
               ['30','30 jours'],
               ['all','12 mois']
             ] as const).map(([v,label])=>(
