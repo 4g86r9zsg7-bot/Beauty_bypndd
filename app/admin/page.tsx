@@ -489,7 +489,12 @@ export default function Admin(){
   const shownO=ordersByKind.filter(o=>
     (of==='all'||o.status===of)&&
     (!oq||norm(`${o.number} ${o.name} ${o.phone} ${o.city}`).includes(norm(oq)))
-  );
+  ).sort((a,b)=>{
+    // Les commandes en attente de confirmation passent en premier.
+    const pendingOrder=(b.status==='pending'?1:0)-(a.status==='pending'?1:0);
+    if(pendingOrder!==0)return pendingOrder;
+    return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
+  });
 
   const lowS=prods.filter(p=>
     p.active&&
