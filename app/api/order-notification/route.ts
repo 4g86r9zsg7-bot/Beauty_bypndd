@@ -1,25 +1,19 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {createClient} from '@supabase/supabase-js';
 
 export const runtime='nodejs';
 
-const escapeHtml=(value:unknown)=>{
-  return String(value??'').replace(/[&<>"']/g,(char)=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[char] as string));
-};
+const escapeHtml=(value:unknown)=>String(value??'').replace(/[&<>"']/g,(char)=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[char] as string));
 
 export async function POST(request:NextRequest){
   const origin=request.headers.get('origin');
-  if(!origin){
-    return NextResponse.json({error:'Forbidden'},{status:403});
-  }
+  if(!origin)return NextResponse.json({error:'Forbidden'},{status:403});
 
   let originHost='';
-  try{
-    originHost=new URL(origin).host.toLowerCase();
-  }catch{
-    return NextResponse.json({error:'Forbidden'},{status:403});
-  }
+  try{originHost=new URL(origin).host.toLowerCase();}
+  catch{return NextResponse.json({error:'Forbidden'},{status:403});}
 
   const allowedOrigin=
     originHost==='beautybypnd.com'||
@@ -27,55 +21,69 @@ export async function POST(request:NextRequest){
     originHost==='localhost:3000'||
     (originHost.endsWith('.vercel.app')&&originHost.includes('beauty-bypndd'));
 
-  if(!allowedOrigin){
-    return NextResponse.json({error:'Forbidden'},{status:403});
-  }
+  if(!allowedOrigin)return NextResponse.json({error:'Forbidden'},{status:403});
 
   const apiKey=process.env.RESEND_API_KEY;
   const recipient=process.env.ORDER_NOTIFICATION_EMAIL;
-  if(!apiKey||!recipient){
+  const supabaseUrl=process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseSecret=process.env.SUPABASE_SECRET_KEY;
+
+  if(!apiKey||!recipient||!supabaseUrl||!supabaseSecret){
     return NextResponse.json({error:'Email service is not configured'},{status:503});
   }
 
   const contentLength=Number(request.headers.get('content-length')||0);
-  if(contentLength>50000){
-    return NextResponse.json({error:'Payload too large'},{status:413});
-  }
+  if(contentLength>2000)return NextResponse.json({error:'Payload too large'},{status:413});
 
   let body:any;
-  try{
-    body=await request.json();
-  }catch{
-    return NextResponse.json({error:'Invalid JSON'},{status:400});
+  try{body=await request.json();}
+  catch{return NextResponse.json({error:'Invalid JSON'},{status:400});}
+
+  const accessCode=typeof body?.access_code==='string'?body.access_code.trim():'';
+  if(!/^[A-Fa-f0-9]{24}$/.test(accessCode)){
+    return NextResponse.json({error:'Invalid order reference'},{status:400});
   }
 
-  const order=body?.order;
-  if(
-    !order||
-    typeof order.name!=='string'||!order.name.trim()||order.name.length>160||
-    typeof order.phone!=='string'||!order.phone.trim()||order.phone.length>40||
-    typeof order.address!=='string'||order.address.length>500||
-    typeof order.city!=='string'||order.city.length>120||
-    !Array.isArray(order.items)||order.items.length<1||order.items.length>100||
-    !Number.isFinite(Number(order.total))||Number(order.total)<0||Number(order.total)>10000000
-  ){
-    return NextResponse.json({error:'Invalid order data'},{status:400});
-  }
-
-  const items=order.items.map((item:any)=>{
-    const qty=Number(item?.qty);
-    const price=Number(item?.price);
-    return {
-      name:String(item?.name||'Article').slice(0,200),
-      variant:String(item?.variant||'').slice(0,120),
-      qty:Number.isInteger(qty)&&qty>0&&qty<=99?qty:1,
-      price:Number.isFinite(price)&&price>=0&&price<=10000000?price:0,
-      preorder:Boolean(item?.preorder)
-    };
+  // Never trust customer/order fields supplied by the browser.
+  // Resolve the access code against the stored hash using the server-only secret key.
+  const supabase=createClient(supabaseUrl,supabaseSecret,{
+    auth:{persistSession:false,autoRefreshToken:false}
   });
+  const {data:order,error:lookupError}=await supabase.rpc(
+    'get_order_email_notification',
+    {p_access_code:accessCode}
+  );
+
+  if(lookupError){
+    console.error('[BeautyByPND] Order lookup failed:',lookupError.message);
+    return NextResponse.json({error:'Order could not be verified'},{status:503});
+  }
+  if(!order){
+    return NextResponse.json({error:'Order not found'},{status:404});
+  }
+
+  if(
+    typeof order.name!=='string'||!order.name.trim()||
+    typeof order.phone!=='string'||!order.phone.trim()||
+    typeof order.address!=='string'||
+    typeof order.city!=='string'||
+    !Array.isArray(order.items)||order.items.length<1||
+    !Number.isFinite(Number(order.total))
+  ){
+    console.error('[BeautyByPND] Stored order has an invalid email payload');
+    return NextResponse.json({error:'Invalid stored order'},{status:500});
+  }
+
+  const items=order.items.map((item:any)=>({
+    name:String(item?.name||'Article').slice(0,200),
+    variant:String(item?.variant||'').slice(0,120),
+    qty:Number.isInteger(Number(item?.qty))&&Number(item.qty)>0&&Number(item.qty)<=99?Number(item.qty):1,
+    price:Number.isFinite(Number(item?.price))&&Number(item.price)>=0?Number(item.price):0,
+    preorder:Boolean(item?.preorder)
+  }));
 
   const currency='DH';
-  const orderNumber=String(order.order_number||order.id||'Nouvelle commande').slice(0,100);
+  const orderNumber=String(order.number||'Nouvelle commande').slice(0,100);
   const itemRows=items.map((item:any)=>`
     <tr>
       <td style="padding:10px;border-bottom:1px solid #eee">
