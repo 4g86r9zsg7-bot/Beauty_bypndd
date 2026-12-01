@@ -885,6 +885,7 @@ export default function ProductBuy({p}:{p:any}) {
                     const fbq=(window as any).fbq;
                     if(typeof fbq==='function'){
                       fbq('trackSingle','4706527096330112','AddToCart',payload);
+                      fbq('trackSingle','1521918709857430','AddToCart',payload);
                       console.info('[BeautyByPND Meta Pixel] AddToCart sent with trackSingle',payload);
                     }else{
                       console.error('[BeautyByPND Meta Pixel] AddToCart not sent: fbq unavailable');
