@@ -142,6 +142,15 @@ export default function AdminHome({stats:s,go,editProduct}:{
 
   const out=products.filter(p=>p.active&&p.availability==='soldout');
 
+  const recentOrders=[...orders]
+    .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())
+    .slice(0,5);
+
+  const statusLabels:Record<string,string>={
+    pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',
+    shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'
+  };
+
   const cards:Card[]=[
     {
       key:'orders',tab:'orders',label:'Commandes',
@@ -392,6 +401,42 @@ export default function AdminHome({stats:s,go,editProduct}:{
             Voir les produits
           </button>
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-sand bg-white p-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-xl text-plum">Dernières commandes</h2>
+            <p className="mt-1 text-xs text-ink/60">Les 5 commandes les plus récentes</p>
+          </div>
+          <button type="button" onClick={()=>go('orders')} className="text-xs font-semibold text-plum underline">
+            Tout voir
+          </button>
+        </div>
+        {recentOrders.length===0?(
+          <p className="mt-4 text-sm text-ink/60">Aucune commande pour le moment.</p>
+        ):(
+          <div className="mt-3 divide-y divide-sand">
+            {recentOrders.map(o=>{
+              const isPreorder=(o.items||[]).some(i=>i.preorder===true);
+              return (
+                <button key={o.id} type="button" onClick={()=>go('orders')} className="flex w-full items-center gap-3 py-3 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-plum">{o.name||'Cliente'}</span>
+                    <span className="mt-0.5 block text-[11px] text-ink/50">
+                      {o.number? `#${o.number} · `:''}{new Date(o.created_at).toLocaleDateString('fr-FR')} · {isPreorder?'Précommande':'Classique'}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    <span className="block text-sm font-semibold text-plum">{money(Number(o.total||0))}</span>
+                    <span className="mt-0.5 block text-[10px] text-ink/60">{statusLabels[o.status]||o.status}</span>
+                  </span>
+                  <span className="text-plum/40" aria-hidden="true">›</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <div>
