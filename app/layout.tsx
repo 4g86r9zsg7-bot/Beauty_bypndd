@@ -109,7 +109,8 @@ export default function L({children}:{children:React.ReactNode}){
         (window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
         fbq('init', '4706527096330112');
         fbq('init', '1521918709857430');
-        fbq('track', 'PageView');
+        fbq('trackSingle', '4706527096330112', 'PageView');
+        fbq('trackSingle', '1521918709857430', 'PageView');
       `}}/>
       <noscript>
         <img height="1" width="1" style={{display:'none'}}
