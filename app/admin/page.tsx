@@ -485,6 +485,15 @@ export default function Admin(){
   };
 
   const orderIsPreorder=(o:any)=>(o.items||[]).some((i:any)=>i.preorder===true);
+  const pendingAge=(createdAt:string)=>{
+    const timestamp=new Date(createdAt).getTime();
+    if(!Number.isFinite(timestamp))return '';
+    const minutes=Math.max(0,Math.floor((Date.now()-timestamp)/60000));
+    if(minutes<60)return `${Math.max(1,minutes)} min`;
+    const hours=Math.floor(minutes/60);
+    if(hours<24)return `${hours} h`;
+    return `${Math.floor(hours/24)} j`;
+  };
   const ordersByKind=orders.filter(o=>orderKind==='all'||(orderKind==='preorder'?orderIsPreorder(o):!orderIsPreorder(o)));
   const shownO=ordersByKind.filter(o=>
     (of==='all'||o.status===of)&&
@@ -1566,6 +1575,11 @@ export default function Admin(){
                   <p className="text-xs text-ink/60">
                     {new Date(o.created_at).toLocaleString('fr-FR')}
                   </p>
+                  {o.status==='pending'&&(
+                    <p className="mt-1 text-[11px] font-medium text-rose">
+                      En attente depuis {pendingAge(o.created_at)}
+                    </p>
+                  )}
                 </div>
 
                 <span className={`rounded-full px-3 py-1 text-xs ${o.status==='cancelled'?'bg-red-100 text-red-700':o.status==='pending'?'bg-blush text-plum':'bg-plum text-white'}`}>
