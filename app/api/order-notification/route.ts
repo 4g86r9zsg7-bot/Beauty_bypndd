@@ -39,7 +39,7 @@ export async function POST(request:NextRequest){
   try{body=await request.json();}
   catch{return NextResponse.json({error:'Invalid JSON'},{status:400});}
 
-  const accessCode=typeof body?.access_code==='string'?body.access_code.trim():'';
+  const rawAccessCode=typeof body?.access_code==='string'?body.access_code:body?.order?.access_code;\n  const accessCode=typeof rawAccessCode==='string'?rawAccessCode.trim():'';
   if(!/^[A-Fa-f0-9]{24}$/.test(accessCode)){
     return NextResponse.json({error:'Invalid order reference'},{status:400});
   }
