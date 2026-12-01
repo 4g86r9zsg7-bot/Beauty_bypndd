@@ -13,6 +13,7 @@ import BackToTop from '@/components/BackToTop';
 import {ClientProvider} from '@/components/ClientProvider';
 import {WhatsAppIcon,InstagramIcon} from '@/components/SocialIcons';
 import {IG} from '@/lib/shop';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 
 export const metadata:Metadata={
   metadataBase:new URL('https://beautybypnd.com'),
@@ -99,6 +100,7 @@ export default function L({children}:{children:React.ReactNode}){
       <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
     </head>
     <body className="overflow-x-hidden">
+      <GoogleAnalytics/>
       <Script id="meta-pixel" strategy="beforeInteractive" dangerouslySetInnerHTML={{__html: `
         !function(f,b,e,v,n,t,s)
         {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
