@@ -77,6 +77,14 @@ export default function Panier(){
 
     initiateCheckoutSent.current=true;
     fbq('trackSingle','4706527096330112','InitiateCheckout',{
+
+      content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
+      content_type:'product',
+      value:Number(subtotal)||0,
+      currency:'MAD',
+      num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
+    });
+    fbq('trackSingle','1521918709857430','InitiateCheckout',{
       content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
       content_type:'product',
       value:Number(subtotal)||0,
@@ -222,6 +230,7 @@ export default function Panier(){
         num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
       };
       fbq('trackSingle','4706527096330112','Purchase',purchasePayload);
+      fbq('trackSingle','1521918709857430','Purchase',purchasePayload);
       console.info('[BeautyByPND Meta Pixel] Purchase sent',purchasePayload);
     }else{
       console.error('[BeautyByPND Meta Pixel] Purchase not sent: fbq unavailable');
