@@ -236,6 +236,21 @@ export default function Panier(){
       console.error('[BeautyByPND Meta Pixel] Purchase not sent: fbq unavailable');
     }
 
+    // Send an internal order notification only after Supabase confirms creation.
+    // Email failure must never block the customer's successful checkout.
+    try{
+      const emailResponse=await fetch('/api/order-notification',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({access_code:data?.access_code})
+      });
+      if(!emailResponse.ok){
+        console.error('[BeautyByPND] Order email notification failed:',emailResponse.status);
+      }
+    }catch(emailError){
+      console.error('[BeautyByPND] Order email notification failed:',emailError);
+    }
+
     setOrder(data);
     setPhone(f.phone);
 
