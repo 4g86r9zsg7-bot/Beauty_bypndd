@@ -242,7 +242,7 @@ export default function Panier(){
       const emailResponse=await fetch('/api/order-notification',{
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({order:data})
+        body:JSON.stringify({access_code:data?.access_code})
       });
       if(!emailResponse.ok){
         console.error('[BeautyByPND] Order email notification failed:',emailResponse.status);
