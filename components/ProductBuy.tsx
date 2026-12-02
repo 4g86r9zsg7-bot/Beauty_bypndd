@@ -306,7 +306,7 @@ export default function ProductBuy({p}:{p:any}) {
     if(vst==='arrival')mode='reserve';
     else if(vst==='preorder')mode='pre';
     else if(vst==='soldout')mode='notify';
-    else if(cur.stock!=null&&cur.stock<=0&&!pre)mode='pre';
+    else if(cur.stock!=null&&Number(cur.stock)<=0&&!pre)mode='notify';
     else if(arrival)mode='order';
   }else if(!hasV){
     if(p.availability==='soldout'||(!pre&&!arrival&&p.stock<=0))mode='notify';
@@ -339,8 +339,7 @@ export default function ProductBuy({p}:{p:any}) {
     const s=x.status||'available';
     return s==='arrival'?' · arrivage'
       :s==='preorder'?' · précommande'
-      :s==='soldout'?' · épuisé'
-      :(!pre&&!arrival&&x.stock!=null&&x.stock<=0)?' · précommande':'';
+      :s==='soldout'||(x.stock!=null&&Number(x.stock)<=0&&!['preorder','arrival'].includes(s))?' · épuisé':'';
   };
 
   const waQuestion=()=>
