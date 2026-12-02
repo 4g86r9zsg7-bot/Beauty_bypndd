@@ -147,6 +147,7 @@ export default function ProductBuy({p}:{p:any}) {
   const base=gen[0]||imgs[0]||vs.flatMap(vimgs)[0]||'';
 
   const viewContentSent=useRef(false);
+  const purchaseButtonRef=useRef<HTMLButtonElement|null>(null);
 
   useEffect(()=>{
     let cancelled=false;
@@ -870,7 +871,7 @@ export default function ProductBuy({p}:{p:any}) {
                 </label>
               )}
 
-              <button disabled={full||(needAck&&!ack)}
+              <button ref={purchaseButtonRef} disabled={full||(needAck&&!ack)}
                 onClick={()=>{
                   const payload={
                     content_ids:[String(p.id)],
@@ -927,7 +928,14 @@ export default function ProductBuy({p}:{p:any}) {
               <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
             </div>
             <button type="button"
-              onClick={()=>document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'})}
+              onClick={()=>{
+                if(needV|| (needAck&&!ack)){
+                  document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'});
+                  return;
+                }
+                purchaseButtonRef.current?.click();
+              }}
+              disabled={full}
               className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98]">
               {mode==='notify'?'Voir la disponibilité':mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
             </button>
