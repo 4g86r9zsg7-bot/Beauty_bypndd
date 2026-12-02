@@ -390,7 +390,7 @@ export default function ProductBuy({p}:{p:any}) {
   const note="mt-4 rounded-2xl border border-plum/20 bg-blush/40 p-4 text-sm leading-relaxed";
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 md:grid-cols-2 md:gap-12 md:px-8 md:py-12">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 pb-28 md:grid-cols-2 md:gap-12 md:px-8 md:py-12 md:pb-12">
 
       {/* GALERIE PHOTOS */}
       <div className="min-w-0 md:sticky md:top-24 md:self-start">
@@ -838,7 +838,7 @@ export default function ProductBuy({p}:{p:any}) {
         )}
 
         {/* ACHAT */}
-        <div className="mt-7 space-y-3">
+        <div id="product-purchase" className="mt-7 space-y-3">
 
           {needV?(
             <p className="rounded-xl bg-blush/40 p-4 text-sm text-plum">
@@ -918,6 +918,20 @@ export default function ProductBuy({p}:{p:any}) {
 
             </>
           )}
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/90 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(35,15,25,0.08)] backdrop-blur-md md:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/50">Prix</p>
+              <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
+            </div>
+            <button type="button"
+              onClick={()=>document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'})}
+              className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98]">
+              {mode==='notify'?'Voir la disponibilité':mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
+            </button>
+          </div>
         </div>
 
         <a href={waQuestion()} className="group mt-3 flex w-full items-center gap-3 rounded-2xl border border-[#25D366]/20 bg-[#25D366]/[0.06] px-4 py-3 text-left transition hover:border-[#25D366]/40 hover:bg-[#25D366]/[0.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]">
