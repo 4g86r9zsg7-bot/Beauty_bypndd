@@ -306,7 +306,7 @@ export default function ProductBuy({p}:{p:any}) {
     if(vst==='arrival')mode='reserve';
     else if(vst==='preorder')mode='pre';
     else if(vst==='soldout')mode='notify';
-    else if(cur.stock!=null&&cur.stock<=0&&!pre)mode='pre';
+    else if(cur.stock!=null&&Number(cur.stock)<=0&&!pre)mode='notify';
     else if(arrival)mode='order';
   }else if(!hasV){
     if(p.availability==='soldout'||(!pre&&!arrival&&p.stock<=0))mode='notify';
