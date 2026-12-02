@@ -339,8 +339,7 @@ export default function ProductBuy({p}:{p:any}) {
     const s=x.status||'available';
     return s==='arrival'?' · arrivage'
       :s==='preorder'?' · précommande'
-      :s==='soldout'?' · épuisé'
-      :(!pre&&!arrival&&x.stock!=null&&x.stock<=0)?' · précommande':'';
+      :s==='soldout'||(x.stock!=null&&Number(x.stock)<=0&&!['preorder','arrival'].includes(s))?' · épuisé':'';
   };
 
   const waQuestion=()=>
