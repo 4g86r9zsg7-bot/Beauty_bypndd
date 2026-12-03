@@ -228,7 +228,7 @@ CREATE OR REPLACE FUNCTION public.set_order_status(p_id uuid, p_status text)
 RETURNS json
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path TO 'public'
+SET search_path TO ''
 AS $function$
 DECLARE
   o public.orders;
@@ -237,7 +237,7 @@ BEGIN
   IF NOT public.is_admin() THEN
     RAISE EXCEPTION 'Accès refusé';
   END IF;
-  IF p_status NOT IN ('pending', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled') THEN
+  IF p_status IS NULL OR p_status NOT IN ('pending', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled') THEN
     RAISE EXCEPTION 'Statut invalide';
   END IF;
 
@@ -250,7 +250,7 @@ BEGIN
     RAISE EXCEPTION 'Commande introuvable';
   END IF;
   IF o.status = p_status THEN
-    RETURN row_to_json(o);
+    RETURN pg_catalog.row_to_json(o);
   END IF;
 
   ded := o.stock_deducted;
@@ -276,7 +276,7 @@ BEGIN
       stock_deducted = ded,
       status_history = coalesce(status_history, '[]'::jsonb)
         || pg_catalog.jsonb_build_array(
-          pg_catalog.jsonb_build_object('status', p_status, 'at', now())
+          pg_catalog.jsonb_build_object('status', p_status, 'at', pg_catalog.now())
         )
   WHERE id = p_id
   RETURNING * INTO o;
