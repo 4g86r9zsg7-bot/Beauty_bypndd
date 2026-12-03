@@ -151,20 +151,40 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO ''
 AS $function$
-DECLARE
-  normalized jsonb := CASE
-    WHEN pg_catalog.jsonb_typeof(p_applied) = 'array' THEN p_applied
-    ELSE '[]'::jsonb
-  END;
 BEGIN
+  -- Match place_order2 + offers_discount lock order exactly:
+  -- pack offers first (same order as automatic pack discovery), then
+  -- buy-X-get-1 offers, then variant discounts. Locking only the applied
+  -- subset in UUID order could invert the checkout order for multi-offer carts.
   PERFORM o.id
   FROM public.offers AS o
-  JOIN (
-    SELECT DISTINCT (entry.value->>'offer_id')::uuid AS id
-    FROM pg_catalog.jsonb_array_elements(normalized) AS entry(value)
-    WHERE coalesce((entry.value->>'units')::integer, 0) > 0
-  ) AS applied ON applied.id = o.id
-  ORDER BY o.id
+  WHERE o.kind = 'pack'
+    AND o.active
+    AND o.pack_price IS NOT NULL
+    AND (o.starts_at IS NULL OR o.starts_at <= pg_catalog.now())
+    AND (o.ends_at IS NULL OR o.ends_at > pg_catalog.now())
+  ORDER BY o.position NULLS FIRST, o.created_at, o.id
+  FOR UPDATE OF o;
+
+  PERFORM o.id
+  FROM public.offers AS o
+  WHERE o.kind = 'buy_x_get_1'
+    AND o.active
+    AND o.buy_qty IS NOT NULL
+    AND (o.starts_at IS NULL OR o.starts_at <= pg_catalog.now())
+    AND (o.ends_at IS NULL OR o.ends_at > pg_catalog.now())
+  ORDER BY o.created_at, o.id
+  FOR UPDATE OF o;
+
+  PERFORM o.id
+  FROM public.offers AS o
+  WHERE o.kind = 'variant_discount'
+    AND o.active
+    AND o.discount_value IS NOT NULL
+    AND o.discount_value > 0
+    AND (o.starts_at IS NULL OR o.starts_at <= pg_catalog.now())
+    AND (o.ends_at IS NULL OR o.ends_at > pg_catalog.now())
+  ORDER BY o.created_at, o.id
   FOR UPDATE OF o;
 END;
 $function$;
@@ -293,6 +313,9 @@ BEGIN
       ded := false;
     END IF;
   ELSIF o.status = 'cancelled' THEN
+    -- Lock offers in the same global order used by checkout before reclaiming
+    -- the order's specific quota, then reserve product stock.
+    PERFORM public.lock_order_offer_quota(o.offers_applied);
     PERFORM public.reserve_order_offer_quota(o.offers_applied);
     PERFORM public.apply_stock(o.items, -1);
     ded := true;
