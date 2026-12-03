@@ -10,6 +10,7 @@ import PersonalizedPromo from '@/components/PersonalizedPromo';
 import HomePicks from '@/components/HomePicks';
 import HomeTrust from '@/components/HomeTrust';
 import HomeReviews from '@/components/HomeReviews';
+import CategoryCarousel from '@/components/CategoryCarousel';
 
 export const revalidate=30;
 
@@ -331,30 +332,7 @@ export default async function Home(){
             </h2>
             <span className="mx-auto mt-3 block h-px w-14 bg-[#C6A15B]"/>
           </div>
-          <div className="mt-6 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-8 sm:justify-center sm:gap-7 sm:overflow-visible">
-            {top.map((x:any)=>(
-              <Link
-                key={x.id}
-                href={`/categorie/${x.slug}`}
-                aria-label={`Découvrir ${x.name}`}
-                title={x.name}
-                className="group flex w-[88px] shrink-0 snap-start flex-col items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B] focus-visible:ring-offset-4 sm:w-[112px]"
-              >
-                <span className="relative block aspect-square w-[82px] overflow-hidden rounded-full border border-[#E7D4DC] bg-[#FCF6F8] p-1 shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:border-[#C6A15B] group-hover:shadow-md sm:w-[106px]">
-                  <span className="absolute inset-1 flex items-center justify-center rounded-full bg-[#F4E6EB] font-serif text-3xl text-plum/40">
-                    {x.name.charAt(0)}
-                  </span>
-                  <img
-                    src={x.image_url||`/categories/${x.slug}.jpg`}
-                    alt={x.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)] rounded-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <CategoryCarousel categories={top} />
         </section>
 
       </main>
