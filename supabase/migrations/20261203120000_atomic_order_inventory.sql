@@ -38,15 +38,29 @@ DECLARE
   FOR ofr IN
     SELECT *
     FROM offers
-    WHERE kind IN ('pack', 'buy_x_get_1', 'variant_discount')
-      AND (
-        active
-        OR id IN (
-          SELECT DISTINCT (entry.value->>'offer_id')::uuid
+    WHERE id IN (
+      -- Explicit pack selections are locked even if they become inactive
+      -- between cart display and checkout validation.
+      SELECT DISTINCT (entry.value->>'offer_id')::uuid
+      FROM jsonb_array_elements(p_items) AS entry(value)
+      WHERE entry.value->>'offer_id' IS NOT NULL
+
+      UNION
+
+      -- Lock only automatic offers that can match individually selected
+      -- products; unrelated active offers must not serialize all checkouts.
+      SELECT DISTINCT oi.offer_id
+      FROM public.offer_items AS oi
+      JOIN public.offers AS candidate ON candidate.id = oi.offer_id
+      WHERE candidate.active
+        AND candidate.kind IN ('pack', 'buy_x_get_1', 'variant_discount')
+        AND oi.product_id IN (
+          SELECT (entry.value->>'id')::uuid
           FROM jsonb_array_elements(p_items) AS entry(value)
-          WHERE entry.value->>'offer_id' IS NOT NULL
+          WHERE entry.value->>'offer_id' IS NULL
+            AND entry.value->>'id' IS NOT NULL
         )
-      )
+    )
     ORDER BY id
     FOR UPDATE
   LOOP
