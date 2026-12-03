@@ -68,7 +68,7 @@ BEGIN
   v_definition := pg_get_functiondef('public.place_order2(jsonb,jsonb,text)'::regprocedure);
   -- pg_get_functiondef may preserve CRLF from the stored function body.
   -- Normalize before matching the stable loop fragment.
-  v_definition := replace(v_definition, E'\\r\\n', E'\\n');
+  v_definition := replace(v_definition, E'\r\n', E'\n');
   IF position(v_old IN v_definition) = 0 THEN
     RAISE EXCEPTION 'Checkout lock-order patch could not find the expected place_order2 loop';
   END IF;
