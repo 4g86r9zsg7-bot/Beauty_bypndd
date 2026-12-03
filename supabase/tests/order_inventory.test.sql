@@ -1,0 +1,143 @@
+-- Run with: supabase test db
+-- This suite uses isolated fixtures and rolls the transaction back.
+BEGIN;
+
+SELECT plan(9);
+
+INSERT INTO public.products (
+  id, slug, name, price, stock, availability, active, featured, sold
+) VALUES (
+  'f0000000-0000-4000-8000-000000000001',
+  'test-atomic-order-inventory',
+  'Test inventory product',
+  10,
+  3,
+  'available',
+  true,
+  false,
+  0
+);
+
+INSERT INTO public.offers (
+  id, kind, title, slug, pack_price, stock, sold, active
+) VALUES (
+  'f0000000-0000-4000-8000-000000000002',
+  'pack',
+  'Test inventory pack',
+  'test-atomic-inventory-pack',
+  10,
+  2,
+  1,
+  true
+);
+
+CREATE TEMP TABLE inventory_test_fixture (order_number integer);
+
+WITH inserted AS (
+  INSERT INTO public.orders (
+    name, phone, address, city, items, subtotal, discount,
+    delivery_fee, total, status, stock_deducted, offers_applied
+  ) VALUES (
+    'Inventory test',
+    '+212600000000',
+    'Test address',
+    'Fès',
+    jsonb_build_array(jsonb_build_object(
+      'id', 'f0000000-0000-4000-8000-000000000001',
+      'name', 'Test inventory product',
+      'price', 10,
+      'qty', 2,
+      'variant', null,
+      'preorder', false,
+      'offer_id', 'f0000000-0000-4000-8000-000000000002'
+    )),
+    20, 0, 0, 20, 'pending', false,
+    jsonb_build_array(jsonb_build_object(
+      'offer_id', 'f0000000-0000-4000-8000-000000000002',
+      'units', 1,
+      'kind', 'pack'
+    ))
+  )
+  RETURNING number
+)
+INSERT INTO inventory_test_fixture SELECT number FROM inserted;
+
+SELECT is(
+  (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
+  1,
+  'pending order atomically reserves product stock'
+);
+SELECT ok(
+  (SELECT stock_deducted FROM public.orders
+   WHERE number = (SELECT order_number FROM inventory_test_fixture)),
+  'reservation is recorded on the order'
+);
+
+SELECT throws_ok(
+  $$
+    INSERT INTO public.orders (
+      name, phone, address, city, items, subtotal, discount,
+      delivery_fee, total, status, stock_deducted
+    ) VALUES (
+      'Inventory race test',
+      '+212611111111',
+      'Test address',
+      'Fès',
+      jsonb_build_array(jsonb_build_object(
+        'id', 'f0000000-0000-4000-8000-000000000001',
+        'name', 'Test inventory product',
+        'price', 10,
+        'qty', 2,
+        'preorder', false
+      )),
+      20, 0, 0, 20, 'pending', false
+    )
+  $$,
+  'P0001',
+  'Stock insuffisant : Test inventory product',
+  'concurrent/overselling checkout is rejected'
+);
+
+SELECT lives_ok(
+  format(
+    'SELECT public.cancel_order(%s, %L)',
+    (SELECT order_number FROM inventory_test_fixture),
+    '+212600000000'
+  ),
+  'first cancellation succeeds'
+);
+
+SELECT is(
+  (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
+  3,
+  'cancellation restores product stock once'
+);
+SELECT is(
+  (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
+  0,
+  'existing offer-release trigger releases pack quota'
+);
+
+SELECT throws_ok(
+  format(
+    'SELECT public.cancel_order(%s, %L)',
+    (SELECT order_number FROM inventory_test_fixture),
+    '+212600000000'
+  ),
+  'P0001',
+  'Cette commande ne peut plus être annulée',
+  'repeated cancellation is rejected'
+);
+SELECT is(
+  (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
+  3,
+  'repeated cancellation cannot restore stock twice'
+);
+SELECT is(
+  (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
+  0,
+  'repeated cancellation cannot release offer quota twice'
+);
+
+SELECT * FROM finish();
+ROLLBACK;
