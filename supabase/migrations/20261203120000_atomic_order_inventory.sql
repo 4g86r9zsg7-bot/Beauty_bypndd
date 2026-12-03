@@ -47,13 +47,25 @@ DECLARE
 
       UNION
 
-      -- Checkout evaluates all active automatic pack and discount offers.
-      -- Lock their rows together in UUID order before place_order2 starts its
-      -- legacy position/created_at scans, avoiding cross-kind lock inversions.
+      -- Lock only automatic offers that can match a product in this cart.
+      -- This preserves one global UUID order without serializing unrelated
+      -- checkouts behind every active offer in the catalogue.
       SELECT candidate.id
       FROM public.offers AS candidate
       WHERE candidate.active
         AND candidate.kind IN ('pack', 'buy_x_get_1', 'variant_discount')
+        AND (candidate.starts_at IS NULL OR candidate.starts_at <= pg_catalog.now())
+        AND (candidate.ends_at IS NULL OR candidate.ends_at > pg_catalog.now())
+        AND EXISTS (
+          SELECT 1
+          FROM public.offer_items AS oi
+          WHERE oi.offer_id = candidate.id
+            AND oi.product_id IN (
+              SELECT DISTINCT (cart.value->>'id')::uuid
+              FROM pg_catalog.jsonb_array_elements(p_items) AS cart(value)
+              WHERE cart.value->>'id' IS NOT NULL
+            )
+        )
     )
     ORDER BY id
     FOR UPDATE
