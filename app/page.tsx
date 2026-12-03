@@ -320,46 +320,37 @@ export default async function Home(){
         </div>
 
 
-        {/* CATEGORIES */}
-        <section aria-labelledby="home-categories-title" className="mt-16 rounded-3xl bg-[#FCF8F8] px-4 py-10 sm:px-6 md:py-12">
+        {/* UNIVERS : navigation visuelle épurée */}
+        <section aria-labelledby="home-categories-title" className="mt-12 px-1 py-5 sm:mt-16 sm:py-7">
           <div className="text-center">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-rose">
-              Inspiration élégante
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
+              Trouvez votre inspiration
             </p>
-            <h2 id="home-categories-title" className="mt-3 font-serif text-3xl text-plum md:text-4xl">
-              Achetez par catégorie
+            <h2 id="home-categories-title" className="mt-2 font-serif text-2xl text-plum sm:text-3xl">
+              Explorer nos univers
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink/60">
-              Découvrez notre sélection beauté, mode et accessoires.
-            </p>
-            <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
+            <span className="mx-auto mt-3 block h-px w-14 bg-[#C6A15B]"/>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-5">
+          <div className="mt-6 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-8 sm:justify-center sm:gap-7 sm:overflow-visible">
             {top.map((x:any)=>(
               <Link
                 key={x.id}
                 href={`/categorie/${x.slug}`}
-                className="group min-w-0 overflow-hidden rounded-2xl border border-[#EAD9E0] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#C6A15B]/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
+                aria-label={`Découvrir ${x.name}`}
+                title={x.name}
+                className="group flex w-[88px] shrink-0 snap-start flex-col items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B] focus-visible:ring-offset-4 sm:w-[112px]"
               >
-                <span className="relative block aspect-[5/4] overflow-hidden bg-gradient-to-br from-[#f4e6eb] to-white">
-                  <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl text-plum/35">
+                <span className="relative block aspect-square w-[82px] overflow-hidden rounded-full border border-[#E7D4DC] bg-[#FCF6F8] p-1 shadow-sm transition duration-300 group-hover:-translate-y-1 group-hover:border-[#C6A15B] group-hover:shadow-md sm:w-[106px]">
+                  <span className="absolute inset-1 flex items-center justify-center rounded-full bg-[#F4E6EB] font-serif text-3xl text-plum/40">
                     {x.name.charAt(0)}
                   </span>
                   <img
                     src={x.image_url||`/categories/${x.slug}.jpg`}
-                    alt=""
+                    alt={x.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)] rounded-full object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#210d19]/55 to-transparent"/>
-                  <span className="absolute bottom-2.5 left-2.5 right-2.5 text-left text-sm font-semibold leading-tight text-white drop-shadow sm:bottom-3 sm:left-3 sm:right-3 sm:text-base">
-                    {x.name}
-                  </span>
-                </span>
-                <span className="flex min-h-10 items-center justify-between gap-2 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-plum sm:px-4 sm:text-[11px]">
-                  <span className="truncate">Découvrir</span>
-                  <span aria-hidden="true" className="shrink-0 text-base transition-transform group-hover:translate-x-1">→</span>
                 </span>
               </Link>
             ))}
