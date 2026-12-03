@@ -193,24 +193,23 @@ DECLARE
   item jsonb;
   offer_id uuid;
 BEGIN
-  -- Follow the exact offers_applied order created by place_order2:
-  -- explicit packs in cart order, then automatic offers in their SQL order.
-  -- This avoids introducing a different lock sequence during cancellation.
+  -- Cancellation and reactivation always lock the full offer set in UUID order.
+  -- This prevents two order lifecycles from acquiring shared offer rows in
+  -- opposite offers_applied/cart order.
   IF pg_catalog.jsonb_typeof(p_applied) <> 'array' THEN
     RETURN;
   END IF;
 
-  FOR item IN
-    SELECT value
-    FROM pg_catalog.jsonb_array_elements(p_applied)
+  FOR offer_id IN
+    SELECT DISTINCT (entry.value->>'offer_id')::uuid
+    FROM pg_catalog.jsonb_array_elements(p_applied) AS entry(value)
+    WHERE entry.value->>'offer_id' IS NOT NULL
+    ORDER BY (entry.value->>'offer_id')::uuid
   LOOP
-    offer_id := (item->>'offer_id')::uuid;
-    IF offer_id IS NOT NULL THEN
-      PERFORM 1
-      FROM public.offers
-      WHERE id = offer_id
-      FOR UPDATE;
-    END IF;
+    PERFORM 1
+    FROM public.offers
+    WHERE id = offer_id
+    FOR UPDATE;
   END LOOP;
 END;
 $function$;
