@@ -38,11 +38,15 @@ DECLARE
   FOR ofr IN
     SELECT *
     FROM offers
-    WHERE id IN (
-      SELECT DISTINCT (entry.value->>'offer_id')::uuid
-      FROM jsonb_array_elements(p_items) AS entry(value)
-      WHERE entry.value->>'offer_id' IS NOT NULL
-    )
+    WHERE kind IN ('pack', 'buy_x_get_1', 'variant_discount')
+      AND (
+        active
+        OR id IN (
+          SELECT DISTINCT (entry.value->>'offer_id')::uuid
+          FROM jsonb_array_elements(p_items) AS entry(value)
+          WHERE entry.value->>'offer_id' IS NOT NULL
+        )
+      )
     ORDER BY id
     FOR UPDATE
   LOOP
