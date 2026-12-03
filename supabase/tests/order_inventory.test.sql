@@ -1,8 +1,23 @@
 -- Run with: supabase test db
--- This suite uses isolated fixtures and rolls the transaction back.
+-- Uses isolated fixtures and rolls every table change back at the end.
 BEGIN;
 
-SELECT plan(9);
+SELECT plan(15);
+
+INSERT INTO auth.users (
+  id, aud, role, email, created_at, updated_at, is_sso_user, is_anonymous
+) VALUES (
+  'f0000000-0000-4000-8000-000000000003',
+  'authenticated',
+  'authenticated',
+  'order-inventory-test@example.test',
+  now(),
+  now(),
+  false,
+  false
+);
+INSERT INTO public.admins (user_id)
+VALUES ('f0000000-0000-4000-8000-000000000003');
 
 INSERT INTO public.products (
   id, slug, name, price, stock, availability, active, featured, sold
@@ -31,7 +46,10 @@ INSERT INTO public.offers (
   true
 );
 
-CREATE TEMP TABLE inventory_test_fixture (order_number integer);
+CREATE TEMP TABLE inventory_test_fixture (
+  order_id uuid,
+  order_number integer
+);
 
 WITH inserted AS (
   INSERT INTO public.orders (
@@ -58,9 +76,9 @@ WITH inserted AS (
       'kind', 'pack'
     ))
   )
-  RETURNING number
+  RETURNING id, number
 )
-INSERT INTO inventory_test_fixture SELECT number FROM inserted;
+INSERT INTO inventory_test_fixture SELECT id, number FROM inserted;
 
 SELECT is(
   (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
@@ -69,7 +87,7 @@ SELECT is(
 );
 SELECT ok(
   (SELECT stock_deducted FROM public.orders
-   WHERE number = (SELECT order_number FROM inventory_test_fixture)),
+   WHERE id = (SELECT order_id FROM inventory_test_fixture)),
   'reservation is recorded on the order'
 );
 
@@ -79,7 +97,7 @@ SELECT throws_ok(
       name, phone, address, city, items, subtotal, discount,
       delivery_fee, total, status, stock_deducted
     ) VALUES (
-      'Inventory race test',
+      'Inventory oversell test',
       '+212611111111',
       'Test address',
       'Fès',
@@ -95,7 +113,7 @@ SELECT throws_ok(
   $$,
   'P0001',
   'Stock insuffisant : Test inventory product',
-  'concurrent/overselling checkout is rejected'
+  'checkout cannot oversell remaining stock'
 );
 
 SELECT lives_ok(
@@ -106,7 +124,6 @@ SELECT lives_ok(
   ),
   'first cancellation succeeds'
 );
-
 SELECT is(
   (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
   3,
@@ -137,6 +154,49 @@ SELECT is(
   (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
   0,
   'repeated cancellation cannot release offer quota twice'
+);
+
+SELECT set_config(
+  'request.jwt.claim.sub',
+  'f0000000-0000-4000-8000-000000000003',
+  true
+);
+SELECT lives_ok(
+  format(
+    'SELECT public.set_order_status(%L::uuid, %L)',
+    (SELECT order_id FROM inventory_test_fixture),
+    'pending'
+  ),
+  'admin can reactivate cancelled order when resources are available'
+);
+SELECT is(
+  (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
+  1,
+  'reactivation reserves product stock again'
+);
+SELECT is(
+  (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
+  1,
+  'reactivation reclaims the offer quota'
+);
+
+SELECT lives_ok(
+  format(
+    'SELECT public.cancel_order(%s, %L)',
+    (SELECT order_number FROM inventory_test_fixture),
+    '+212600000000'
+  ),
+  'reactivated order can be cancelled again'
+);
+SELECT is(
+  (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
+  3,
+  'second lifecycle restores product stock correctly'
+);
+SELECT is(
+  (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
+  0,
+  'second lifecycle releases offer quota once'
 );
 
 SELECT * FROM finish();
