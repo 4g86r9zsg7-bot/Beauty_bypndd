@@ -9,6 +9,7 @@ BEGIN
      OR to_regclass('public.offers') IS NULL
      OR to_regprocedure('public.apply_stock(jsonb,integer)') IS NULL
      OR to_regprocedure('public.set_order_status(uuid,text)') IS NULL
+     OR to_regprocedure('public.cancel_order(integer,text)') IS NULL
      OR to_regprocedure('public.is_admin()') IS NULL
      OR to_regprocedure('public.offers_release()') IS NULL
      OR NOT EXISTS (
@@ -141,6 +142,35 @@ BEGIN
 END;
 $function$;
 
+-- Acquire offer-row locks before product-row locks on every cancellation path.
+-- Checkout reserves offer quotas before the pending-order trigger locks products;
+-- matching that order prevents a checkout/cancellation lock inversion.
+CREATE OR REPLACE FUNCTION public.lock_order_offer_quota(p_applied jsonb)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  normalized jsonb := CASE
+    WHEN pg_catalog.jsonb_typeof(p_applied) = 'array' THEN p_applied
+    ELSE '[]'::jsonb
+  END;
+BEGIN
+  PERFORM o.id
+  FROM public.offers AS o
+  JOIN (
+    SELECT DISTINCT (entry.value->>'offer_id')::uuid AS id
+    FROM pg_catalog.jsonb_array_elements(normalized) AS entry(value)
+    WHERE coalesce((entry.value->>'units')::integer, 0) > 0
+  ) AS applied ON applied.id = o.id
+  ORDER BY o.id
+  FOR UPDATE OF o;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.lock_order_offer_quota(jsonb) FROM PUBLIC, anon, authenticated;
+
 -- Re-claim the quota recorded on an order when an admin reactivates it.
 -- The existing orders_offers_release trigger remains the single release path.
 CREATE OR REPLACE FUNCTION public.reserve_order_offer_quota(p_applied jsonb)
@@ -256,6 +286,8 @@ BEGIN
   ded := o.stock_deducted;
 
   IF p_status = 'cancelled' THEN
+    -- Match checkout/reactivation lock order: offers first, then products.
+    PERFORM public.lock_order_offer_quota(o.offers_applied);
     IF ded THEN
       PERFORM public.apply_stock(o.items, 1);
       ded := false;
@@ -282,6 +314,56 @@ BEGIN
   RETURNING * INTO o;
 
   RETURN row_to_json(o);
+END;
+$function$;
+
+-- Customer cancellation must use the same offer-then-product lock order as
+-- checkout. The existing AFTER UPDATE trigger remains the only quota-release path.
+CREATE OR REPLACE FUNCTION public.cancel_order(p_number integer, p_phone text)
+RETURNS json
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+DECLARE
+  o public.orders%ROWTYPE;
+  digits text := pg_catalog.regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+BEGIN
+  SELECT * INTO o
+  FROM public.orders
+  WHERE number = p_number
+  FOR UPDATE;
+
+  IF NOT FOUND
+     OR pg_catalog.length(digits) < 6
+     OR pg_catalog.right(pg_catalog.regexp_replace(o.phone, '[^0-9]', '', 'g'), 9)
+        <> pg_catalog.right(digits, 9) THEN
+    RAISE EXCEPTION 'Commande introuvable';
+  END IF;
+
+  IF o.status NOT IN ('pending', 'confirmed', 'preparing') THEN
+    RAISE EXCEPTION 'Cette commande ne peut plus être annulée';
+  END IF;
+
+  -- offers_release() runs after the status update; lock those rows before stock.
+  PERFORM public.lock_order_offer_quota(o.offers_applied);
+
+  IF o.stock_deducted THEN
+    PERFORM public.apply_stock(o.items, 1);
+  END IF;
+
+  UPDATE public.orders
+  SET status = 'cancelled',
+      stock_deducted = false,
+      status_history = coalesce(status_history, '[]'::jsonb)
+        || pg_catalog.jsonb_build_array(
+          pg_catalog.jsonb_build_object(
+            'status', 'cancelled', 'at', pg_catalog.now(), 'by', 'client'
+          )
+        )
+  WHERE id = o.id;
+
+  RETURN pg_catalog.json_build_object('ok', true);
 END;
 $function$;
 
