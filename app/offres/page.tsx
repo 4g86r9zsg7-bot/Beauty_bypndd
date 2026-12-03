@@ -109,7 +109,12 @@ export default async function Offres(){
 
   // Mettre d'abord en avant les offres qui apportent la plus forte économie réelle.
   const packs=offers
-    .filter((o:any)=>o.kind==='pack')
+    .filter((o:any)=>
+      o.kind==='pack'&&
+      !(o.stock!=null&&Number(o.stock)-Number(o.sold||0)<=0)&&
+      (o.offer_items||[]).length>0&&
+      (o.offer_items||[]).every(itemOk)
+    )
     .sort((a:any,b:any)=>{
       const sa=packSavings(a);
       const sb=packSavings(b);
@@ -119,7 +124,8 @@ export default async function Offres(){
   const free=offers.filter((o:any)=>
     o.kind==='buy_x_get_1'&&
     !(o.stock!=null&&o.stock-o.sold<=0)&&
-    (o.offer_items||[]).some(anyAvailableProduct)
+    (o.offer_items||[]).length>0&&
+    (o.offer_items||[]).every(anyAvailableProduct)
   );
 
   const variantDiscounts=offers
@@ -127,7 +133,8 @@ export default async function Offres(){
       o.kind==='variant_discount'&&
       o.discount_value>0&&
       !(o.stock!=null&&o.stock-o.sold<=0)&&
-      (o.offer_items||[]).some(variantItemAvailable)
+      (o.offer_items||[]).length>0&&
+      (o.offer_items||[]).every(variantItemAvailable)
     )
     .sort((a:any,b:any)=>variantDiscountRate(b)-variantDiscountRate(a));
 
