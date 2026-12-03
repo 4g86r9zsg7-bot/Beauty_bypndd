@@ -61,24 +61,12 @@ const toHexColor=(value:any):string=>{
   return '#ffffff';
 };
 
-// Création de messages WhatsApp courts et personnalisés.
-// Aucun numéro de commande n'est communiqué au client.
+// Messages WhatsApp avec récapitulatif détaillé, sans numéro de commande.
 const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
   const firstName=String(o.name||'').trim().split(/\s+/)[0]||'';
   const items=Array.isArray(o.items)?o.items:[];
   const hasPreorder=items.some((i:any)=>i.preorder===true);
-
   let message=`Bonjour ${firstName} 😊\n\n`;
-
-  if(o.status==='delivered'&&reviewToken){
-    message+='Merci pour votre commande chez BeautyByPND ! 💕\n\n';
-    message+='⭐ Votre avis :\n';
-    message+=`https://beautybypnd.com/avis/${reviewToken}\n\n`;
-    message+='📸 Instagram : https://www.instagram.com/beauty_bypndd/\n\n';
-    message+='À très bientôt ! ✨';
-    return message;
-  }
-
   message+=(NMSG[o.status]||'Mise à jour de votre commande.')+'\n\n';
 
   if(o.status==='confirmed'){
@@ -90,13 +78,26 @@ const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
   if(o.status==='cancelled'){
     message+='Pour toute question, contactez-nous directement.\n\n';
   }else if(items.length){
+    message+='🛍️ Récapitulatif de vos articles :\n';
     const details=items.map((i:any)=>{
       const qty=Math.max(1,Number(i.qty)||1);
       const name=String(i.name||'Article');
       const variant=i.variant?` (${i.variant})`:'';
-      return `• ${qty} × ${name}${variant}`;
+      const lineTotal=Number(i.price||0)*qty;
+      return `• ${name}${variant}\n  ${qty} × ${eur(Number(i.price)||0)} = ${eur(lineTotal)}`;
     }).join('\n');
-    message+=`${details}\nTotal : ${eur(Number(o.total)||0)}\n\n`;
+    const subtotal=items.reduce((sum:number,i:any)=>sum+(Number(i.price)||0)*(Math.max(1,Number(i.qty)||1)),0);
+    const delivery=Number(o.delivery_fee)||0;
+    message+=`${details}\n\nSous-total : ${eur(subtotal)}\nLivraison : ${delivery>0?eur(delivery):'Offerte'}\nTotal : ${eur(Number(o.total)||0)}\n\n`;
+  }
+
+  if(o.status==='delivered'&&reviewToken){
+    message+='Merci d’avoir choisi BeautyByPND 💕\n\n';
+    message+='⭐ Votre avis nous ferait très plaisir :\n';
+    message+=`https://beautybypnd.com/avis/${reviewToken}\n\n`;
+    message+='📸 Instagram : https://www.instagram.com/beauty_bypndd/\n\n';
+    message+='À très bientôt ! ✨';
+    return message;
   }
 
   message+='Merci pour votre confiance 💕\nBeautyByPND';
