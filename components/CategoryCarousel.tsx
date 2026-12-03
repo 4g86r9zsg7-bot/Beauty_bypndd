@@ -47,14 +47,14 @@ export default function CategoryCarousel({ categories }: { categories: Category[
         onClick={() => move(-1)}
         disabled={!canGoBack}
         aria-label="Voir les catégories précédentes"
-        className="absolute left-0 top-[41px] z-10 flex h-8 w-8 items-center justify-center bg-transparent text-[#C6A15B] transition hover:text-plum disabled:pointer-events-none disabled:opacity-0 sm:left-0 sm:top-[53px] sm:h-8 sm:w-8"
+        className="absolute left-3 top-[41px] z-10 flex h-8 w-6 items-center justify-center bg-transparent text-[#C6A15B] transition hover:text-plum disabled:pointer-events-none disabled:opacity-0 sm:left-3 sm:top-[53px] sm:h-8 sm:w-6"
       >
-        <span aria-hidden="true" className="text-2xl font-light leading-none">‹</span>
+        <svg aria-hidden="true" viewBox="0 0 16 24" className="h-6 w-4" fill="none"><path d="M11 3L4 12L11 21" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
 
       <div
         ref={trackRef}
-        className="flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-10 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center sm:gap-7"
+        className="flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-12 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center sm:gap-7"
       >
         {categories.map((category) => (
           <Link
@@ -85,9 +85,9 @@ export default function CategoryCarousel({ categories }: { categories: Category[
         onClick={() => move(1)}
         disabled={!canGoForward}
         aria-label="Voir les catégories suivantes"
-        className="absolute right-0 top-[41px] z-10 flex h-8 w-8 items-center justify-center bg-transparent text-[#C6A15B] transition hover:text-plum disabled:pointer-events-none disabled:opacity-0 sm:right-0 sm:top-[53px] sm:h-8 sm:w-8"
+        className="absolute right-3 top-[41px] z-10 flex h-8 w-6 items-center justify-center bg-transparent text-[#C6A15B] transition hover:text-plum disabled:pointer-events-none disabled:opacity-0 sm:right-3 sm:top-[53px] sm:h-8 sm:w-6"
       >
-        <span aria-hidden="true" className="text-2xl font-light leading-none">›</span>
+        <svg aria-hidden="true" viewBox="0 0 16 24" className="h-6 w-4" fill="none"><path d="M5 3L12 12L5 21" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
 
       <p className="mt-1 text-center text-[10px] tracking-wide text-[#98783b] sm:hidden">
