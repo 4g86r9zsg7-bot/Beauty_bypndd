@@ -24,6 +24,44 @@ BEGIN
 END;
 $preflight$;
 
+-- Make explicit pack locks deterministic across concurrent checkouts.
+-- place_order2 currently processes legacy pack selections in cart order. Two
+-- carts containing the same packs in opposite order could otherwise deadlock.
+-- Patch the existing function body without duplicating its pricing/business logic.
+DO $checkout_lock_order$
+DECLARE
+  v_definition text;
+  v_old text := '  FOR it IN SELECT jsonb_array_elements(p_items)
+  LOOP';
+  v_new text := $replacement$
+  -- Acquire all explicitly selected pack rows in UUID order before the cart loop.
+  FOR ofr IN
+    SELECT *
+    FROM offers
+    WHERE id IN (
+      SELECT DISTINCT (entry.value->>'offer_id')::uuid
+      FROM jsonb_array_elements(p_items) AS entry(value)
+      WHERE entry.value->>'offer_id' IS NOT NULL
+    )
+    ORDER BY id
+    FOR UPDATE
+  LOOP
+    NULL;
+  END LOOP;
+
+  FOR it IN SELECT jsonb_array_elements(p_items)
+  LOOP
+$replacement$;
+BEGIN
+  v_definition := pg_get_functiondef('public.place_order2(jsonb,jsonb,text)'::regprocedure);
+  IF position(v_old IN v_definition) = 0 THEN
+    RAISE EXCEPTION 'Checkout lock-order patch could not find the expected place_order2 loop';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+  EXECUTE v_definition;
+END;
+$checkout_lock_order$;
+
 -- Lock all products in UUID order before applying a multi-product stock change.
 -- This serializes concurrent checkouts and avoids opposite-order product locks.
 CREATE OR REPLACE FUNCTION public.apply_stock(p_items jsonb, p_sign integer)
