@@ -24,6 +24,74 @@ BEGIN
 END;
 $preflight$;
 
+-- Restrict automatic offer scans to offers that can actually match this cart.
+-- Without this, the legacy loops lock unrelated offers in created_at order,
+-- undoing the deterministic UUID pre-lock above and serializing unrelated checkouts.
+DO $offer_scope$
+DECLARE
+  v_definition text;
+  v_old text;
+  v_new text;
+BEGIN
+  v_definition := pg_get_functiondef('public.place_order2(jsonb,jsonb,text)'::regprocedure);
+  v_definition := replace(v_definition, E'\\r\\n', E'\\n');
+
+  v_old := $old$      WHERE kind = 'pack'
+        AND active$old$;
+  v_new := $new$      WHERE kind = 'pack'
+        AND active
+        AND EXISTS (
+          SELECT 1
+          FROM public.offer_items AS scoped_item
+          WHERE scoped_item.offer_id = offers.id
+            AND scoped_item.product_id IN (
+              SELECT DISTINCT (cart.value->>'id')::uuid
+              FROM pg_catalog.jsonb_array_elements(p_items) AS cart(value)
+              WHERE cart.value->>'id' IS NOT NULL
+            )
+        )$new$;
+  IF position(v_old IN v_definition) = 0 THEN
+    RAISE EXCEPTION 'Could not scope automatic pack offer scan to cart products';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+  EXECUTE v_definition;
+
+  v_definition := pg_get_functiondef('public.offers_discount(uuid[],numeric[],boolean)'::regprocedure);
+  v_definition := replace(v_definition, E'\\r\\n', E'\\n');
+
+  v_old := $old$    where kind = 'buy_x_get_1'
+      and active$old$;
+  v_new := $new$    where kind = 'buy_x_get_1'
+      and active
+      and exists (
+        select 1
+        from public.offer_items as scoped_item
+        where scoped_item.offer_id = offers.id
+          and scoped_item.product_id = any (u_id)
+      )$new$;
+  IF position(v_old IN v_definition) = 0 THEN
+    RAISE EXCEPTION 'Could not scope buy_x_get_1 offer scan to cart products';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+
+  v_old := $old$    where kind = 'variant_discount'
+      and active$old$;
+  v_new := $new$    where kind = 'variant_discount'
+      and active
+      and exists (
+        select 1
+        from public.offer_items as scoped_item
+        where scoped_item.offer_id = offers.id
+          and scoped_item.product_id = any (u_id)
+      )$new$;
+  IF position(v_old IN v_definition) = 0 THEN
+    RAISE EXCEPTION 'Could not scope variant_discount offer scan to cart products';
+  END IF;
+  v_definition := replace(v_definition, v_old, v_new);
+  EXECUTE v_definition;
+END;
+$offer_scope$;
+
 -- Make explicit pack locks deterministic across concurrent checkouts.
 -- place_order2 currently processes legacy pack selections in cart order. Two
 -- carts containing the same packs in opposite order could otherwise deadlock.
