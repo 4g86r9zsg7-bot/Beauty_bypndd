@@ -47,9 +47,9 @@ export default function CategoryCarousel({ categories }: { categories: Category[
         onClick={() => move(-1)}
         disabled={!canGoBack}
         aria-label="Voir les catégories précédentes"
-        className="absolute left-0 top-[41px] z-10 flex h-7 w-7 -translate-x-1/3 items-center justify-center rounded-full border border-[#E7D4DC] bg-white/95 text-plum shadow-md transition hover:border-[#C6A15B] disabled:pointer-events-none disabled:opacity-0 sm:left-1 sm:top-[53px] sm:h-8 sm:w-8"
+        className="absolute left-0 top-[41px] z-10 flex h-8 w-5 -translate-x-1/3 items-center justify-center bg-transparent text-[#C6A15B] transition hover:text-plum disabled:pointer-events-none disabled:opacity-0 sm:left-1 sm:top-[53px] sm:h-8 sm:w-6"
       >
-        <span aria-hidden="true" className="text-base leading-none">‹</span>
+        <span aria-hidden="true" className="text-2xl font-light leading-none">‹</span>
       </button>
 
       <div
