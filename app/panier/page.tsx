@@ -27,6 +27,7 @@ export default function Panier(){
   const {lines,setQty,remove,clear,subtotal,count}=useCart();
   const {clientKey,setPhone}=useClient();
   const initiateCheckoutSent=useRef(false);
+  const submitLock=useRef(false);
 
   const [cfg,setCfg]=useState<any>(null);
   const [f,setF]=useState({
@@ -197,27 +198,49 @@ export default function Panier(){
 
   async function submit(e:any){
     e.preventDefault();
+
+    // A ref blocks same-tick duplicate submits before React can rerender.
+    if(submitLock.current)return;
+    submitLock.current=true;
     setErr('');
-    if(!clientKey){setErr('Initialisation de la session sécurisée. Réessayez dans un instant.');return;}
+
+    if(!clientKey){
+      setErr('Initialisation de la session sécurisée. Réessayez dans un instant.');
+      submitLock.current=false;
+      return;
+    }
+
     setBusy(true);
 
-    const {data,error}=await supabase.rpc(
-      hasOffer?'place_order2_secure':'place_order_secure',
-      {
-        p_c:f,
-        p_items:lines.map((l:any)=>
-          l.offer
-            ?{offer_id:l.offer,qty:l.qty}
-            :{id:l.id,qty:l.qty,variant:l.variant}
-        ),
-        p_promo:hasOffer?'':f.promo,
-        p_client_key:clientKey
-      }
-    );
+    let data:any;
+    try{
+      const result=await supabase.rpc(
+        hasOffer?'place_order2_secure':'place_order_secure',
+        {
+          p_c:f,
+          p_items:lines.map((l:any)=>
+            l.offer
+              ?{offer_id:l.offer,qty:l.qty}
+              :{id:l.id,qty:l.qty,variant:l.variant}
+          ),
+          p_promo:hasOffer?'':f.promo,
+          p_client_key:clientKey
+        }
+      );
 
+      if(result.error)throw result.error;
+      data=result.data;
+      if(!data)throw new Error('La commande n’a pas pu être confirmée. Vérifiez votre panier puis réessayez.');
+    }catch(error:any){
+      setErr(error?.message||'Impossible de transmettre la commande. Vérifiez votre connexion puis réessayez.');
+      setBusy(false);
+      submitLock.current=false;
+      return;
+    }
+
+    // Keep the lock after a successful insert: the confirmation screen replaces
+    // this form, and another submit must never create a second order.
     setBusy(false);
-
-    if(error)return setErr(error.message);
 
     // Meta Purchase is sent only after Supabase confirms that the order was created.
     const fbq=(window as any).fbq;
@@ -253,7 +276,6 @@ export default function Panier(){
 
     setOrder(data);
     setPhone(f.phone);
-
     clear();
     window.scrollTo({top:0,behavior:'smooth'});
   }
