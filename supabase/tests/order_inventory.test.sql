@@ -2,7 +2,7 @@
 -- Uses isolated fixtures and rolls every table change back at the end.
 BEGIN;
 
-SELECT plan(15);
+SELECT plan(19);
 
 INSERT INTO auth.users (
   id, aud, role, email, created_at, updated_at, is_sso_user, is_anonymous
@@ -46,6 +46,12 @@ INSERT INTO public.offers (
   true
 );
 
+-- place_order2 increments offer quota before inserting the order. Mirror that
+-- behavior so cancellation is tested against a genuinely reserved pack unit.
+UPDATE public.offers
+SET sold = sold + 1
+WHERE id = 'f0000000-0000-4000-8000-000000000002';
+
 CREATE TEMP TABLE inventory_test_fixture (
   order_id uuid,
   order_number integer
@@ -84,6 +90,11 @@ SELECT is(
   (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
   1,
   'pending order atomically reserves product stock'
+);
+SELECT is(
+  (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
+  2,
+  'checkout has already reserved the pack quota before the order insert'
 );
 SELECT ok(
   (SELECT stock_deducted FROM public.orders
@@ -131,8 +142,8 @@ SELECT is(
 );
 SELECT is(
   (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
-  0,
-  'existing offer-release trigger releases pack quota'
+  1,
+  'existing offer-release trigger releases only the reserved pack quota'
 );
 
 SELECT throws_ok(
@@ -152,7 +163,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
-  0,
+  1,
   'repeated cancellation cannot release offer quota twice'
 );
 
@@ -161,6 +172,34 @@ SELECT set_config(
   'f0000000-0000-4000-8000-000000000003',
   true
 );
+-- A full pack quota must reject reactivation without reserving product stock.
+UPDATE public.offers
+SET sold = 2
+WHERE id = 'f0000000-0000-4000-8000-000000000002';
+SELECT throws_ok(
+  format(
+    'SELECT public.set_order_status(%L::uuid, %L)',
+    (SELECT order_id FROM inventory_test_fixture),
+    'pending'
+  ),
+  'P0001',
+  'Quota de l’offre insuffisant ou offre supprimée : f0000000-0000-4000-8000-000000000002',
+  'reactivation fails when the original pack quota is no longer available'
+);
+SELECT is(
+  (SELECT stock FROM public.products WHERE id = 'f0000000-0000-4000-8000-000000000001'),
+  3,
+  'failed reactivation does not reserve product stock'
+);
+SELECT is(
+  (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
+  2,
+  'failed reactivation does not change the full offer quota'
+);
+UPDATE public.offers
+SET sold = 1
+WHERE id = 'f0000000-0000-4000-8000-000000000002';
+
 SELECT lives_ok(
   format(
     'SELECT public.set_order_status(%L::uuid, %L)',
@@ -176,7 +215,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
-  1,
+  2,
   'reactivation reclaims the offer quota'
 );
 
@@ -195,7 +234,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT sold FROM public.offers WHERE id = 'f0000000-0000-4000-8000-000000000002'),
-  0,
+  1,
   'second lifecycle releases offer quota once'
 );
 
