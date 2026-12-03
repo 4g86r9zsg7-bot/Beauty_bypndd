@@ -47,9 +47,9 @@ export default function CategoryCarousel({ categories }: { categories: Category[
         onClick={() => move(-1)}
         disabled={!canGoBack}
         aria-label="Voir les catégories précédentes"
-        className="absolute left-3 top-[41px] z-10 flex h-8 w-6 items-center justify-center bg-transparent text-[#9A6B22] transition hover:text-plum disabled:pointer-events-none disabled:opacity-60 sm:left-3 sm:top-[53px] sm:h-8 sm:w-6"
+        className="absolute left-3 top-[41px] z-10 flex h-10 w-7 items-center justify-center bg-transparent text-[#70420F] transition hover:text-plum disabled:pointer-events-none disabled:opacity-90 sm:left-3 sm:top-[53px] sm:h-10 sm:w-7"
       >
-        <svg aria-hidden="true" viewBox="0 0 16 24" className="h-8 w-5" fill="none"><path d="M11 3L4 12L11 21" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg aria-hidden="true" viewBox="0 0 16 24" className="h-9 w-6" fill="none"><path d="M11 3L4 12L11 21" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
 
       <div
@@ -85,9 +85,9 @@ export default function CategoryCarousel({ categories }: { categories: Category[
         onClick={() => move(1)}
         disabled={!canGoForward}
         aria-label="Voir les catégories suivantes"
-        className="absolute right-3 top-[41px] z-10 flex h-8 w-6 items-center justify-center bg-transparent text-[#9A6B22] transition hover:text-plum disabled:pointer-events-none disabled:opacity-60 sm:right-3 sm:top-[53px] sm:h-8 sm:w-6"
+        className="absolute right-3 top-[41px] z-10 flex h-10 w-7 items-center justify-center bg-transparent text-[#70420F] transition hover:text-plum disabled:pointer-events-none disabled:opacity-90 sm:right-3 sm:top-[53px] sm:h-10 sm:w-7"
       >
-        <svg aria-hidden="true" viewBox="0 0 16 24" className="h-8 w-5" fill="none"><path d="M5 3L12 12L5 21" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg aria-hidden="true" viewBox="0 0 16 24" className="h-9 w-6" fill="none"><path d="M5 3L12 12L5 21" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
 
       <p className="mt-1 text-center text-[10px] tracking-wide text-[#98783b] sm:hidden">
