@@ -151,41 +151,29 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO ''
 AS $function$
+DECLARE
+  item jsonb;
+  offer_id uuid;
 BEGIN
-  -- Match place_order2 + offers_discount lock order exactly:
-  -- pack offers first (same order as automatic pack discovery), then
-  -- buy-X-get-1 offers, then variant discounts. Locking only the applied
-  -- subset in UUID order could invert the checkout order for multi-offer carts.
-  PERFORM o.id
-  FROM public.offers AS o
-  WHERE o.kind = 'pack'
-    AND o.active
-    AND o.pack_price IS NOT NULL
-    AND (o.starts_at IS NULL OR o.starts_at <= pg_catalog.now())
-    AND (o.ends_at IS NULL OR o.ends_at > pg_catalog.now())
-  ORDER BY o.position NULLS FIRST, o.created_at, o.id
-  FOR UPDATE OF o;
+  -- Follow the exact offers_applied order created by place_order2:
+  -- explicit packs in cart order, then automatic offers in their SQL order.
+  -- This avoids introducing a different lock sequence during cancellation.
+  IF pg_catalog.jsonb_typeof(p_applied) <> 'array' THEN
+    RETURN;
+  END IF;
 
-  PERFORM o.id
-  FROM public.offers AS o
-  WHERE o.kind = 'buy_x_get_1'
-    AND o.active
-    AND o.buy_qty IS NOT NULL
-    AND (o.starts_at IS NULL OR o.starts_at <= pg_catalog.now())
-    AND (o.ends_at IS NULL OR o.ends_at > pg_catalog.now())
-  ORDER BY o.created_at, o.id
-  FOR UPDATE OF o;
-
-  PERFORM o.id
-  FROM public.offers AS o
-  WHERE o.kind = 'variant_discount'
-    AND o.active
-    AND o.discount_value IS NOT NULL
-    AND o.discount_value > 0
-    AND (o.starts_at IS NULL OR o.starts_at <= pg_catalog.now())
-    AND (o.ends_at IS NULL OR o.ends_at > pg_catalog.now())
-  ORDER BY o.created_at, o.id
-  FOR UPDATE OF o;
+  FOR item IN
+    SELECT value
+    FROM pg_catalog.jsonb_array_elements(p_applied)
+  LOOP
+    offer_id := (item->>'offer_id')::uuid;
+    IF offer_id IS NOT NULL THEN
+      PERFORM 1
+      FROM public.offers
+      WHERE id = offer_id
+      FOR UPDATE;
+    END IF;
+  END LOOP;
 END;
 $function$;
 
