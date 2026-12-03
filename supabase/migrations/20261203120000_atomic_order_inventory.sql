@@ -34,7 +34,7 @@ DECLARE
   v_new text;
 BEGIN
   v_definition := pg_get_functiondef('public.place_order2(jsonb,jsonb,text)'::regprocedure);
-  v_definition := replace(v_definition, E'\\r\\n', E'\\n');
+  v_definition := replace(v_definition, E'\r\n', E'\n');
 
   v_old := $old$      WHERE kind = 'pack'
         AND active$old$;
@@ -57,7 +57,7 @@ BEGIN
   EXECUTE v_definition;
 
   v_definition := pg_get_functiondef('public.offers_discount(uuid[],numeric[],boolean)'::regprocedure);
-  v_definition := replace(v_definition, E'\\r\\n', E'\\n');
+  v_definition := replace(v_definition, E'\r\n', E'\n');
 
   v_old := $old$    where kind = 'buy_x_get_1'
       and active$old$;
