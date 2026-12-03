@@ -7,6 +7,9 @@ BEGIN
   IF to_regclass('public.products') IS NULL
      OR to_regclass('public.orders') IS NULL
      OR to_regclass('public.offers') IS NULL
+     OR to_regclass('public.offer_items') IS NULL
+     OR to_regprocedure('public.place_order2(jsonb,jsonb,text)') IS NULL
+     OR to_regprocedure('public.offers_discount(uuid[],numeric[],boolean)') IS NULL
      OR to_regprocedure('public.apply_stock(jsonb,integer)') IS NULL
      OR to_regprocedure('public.set_order_status(uuid,text)') IS NULL
      OR to_regprocedure('public.cancel_order(integer,text)') IS NULL
