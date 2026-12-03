@@ -42,7 +42,7 @@ DECLARE
   total_stock integer;
   new_stock integer;
 BEGIN
-  IF p_sign NOT IN (-1, 1) THEN
+  IF p_sign IS NULL OR p_sign NOT IN (-1, 1) THEN
     RAISE EXCEPTION 'Invalid stock movement';
   END IF;
 
@@ -219,9 +219,9 @@ BEGIN
     END IF;
 
     UPDATE public.offers
-    SET sold = sold + units
+    SET sold = coalesce(sold, 0) + units
     WHERE id = offer_id
-      AND (stock IS NULL OR stock - sold >= units)
+      AND (stock IS NULL OR stock - coalesce(sold, 0) >= units)
     RETURNING id INTO changed_id;
 
     IF changed_id IS NULL THEN
