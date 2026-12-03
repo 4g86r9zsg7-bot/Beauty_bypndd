@@ -47,19 +47,13 @@ DECLARE
 
       UNION
 
-      -- Lock only automatic offers that can match individually selected
-      -- products; unrelated active offers must not serialize all checkouts.
-      SELECT DISTINCT oi.offer_id
-      FROM public.offer_items AS oi
-      JOIN public.offers AS candidate ON candidate.id = oi.offer_id
+      -- Checkout evaluates all active automatic pack and discount offers.
+      -- Lock their rows together in UUID order before place_order2 starts its
+      -- legacy position/created_at scans, avoiding cross-kind lock inversions.
+      SELECT candidate.id
+      FROM public.offers AS candidate
       WHERE candidate.active
         AND candidate.kind IN ('pack', 'buy_x_get_1', 'variant_discount')
-        AND oi.product_id IN (
-          SELECT (entry.value->>'id')::uuid
-          FROM jsonb_array_elements(p_items) AS entry(value)
-          WHERE entry.value->>'offer_id' IS NULL
-            AND entry.value->>'id' IS NOT NULL
-        )
     )
     ORDER BY id
     FOR UPDATE
