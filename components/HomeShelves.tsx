@@ -72,7 +72,7 @@ export default function HomeShelves({groups,olderItems}:{groups:Group[];olderIte
         });
     };
 
-    const selected=groups.map(group=>{
+    const selected=orderGroups(groups).map(group=>{
       const candidates=rank(group.items,group.tone);
       const unseen=candidates.filter((p:any)=>!viewed.has(p.id)&&!used.has(p.id));
       const seen=candidates.filter((p:any)=>viewed.has(p.id)&&!used.has(p.id));
