@@ -17,14 +17,15 @@ export default function HeroCarousel({
 }){
   const [active,setActive]=useState(0);
   const [paused,setPaused]=useState(false);
+  const [interacting,setInteracting]=useState(false);
 
   useEffect(()=>{
-    if(paused)return;
+    if(paused||interacting)return;
     const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduceMotion)return;
     const timer=setInterval(()=>setActive(current=>(current+1)%3),7000);
     return ()=>clearInterval(timer);
-  },[paused]);
+  },[paused,interacting]);
 
   const slides=[
     {
@@ -65,9 +66,9 @@ export default function HeroCarousel({
     <section
       className="relative left-1/2 w-screen -translate-x-1/2 overflow-hidden bg-[#f7f1eb] text-[#351528]"
       aria-label="À la une de BeautyByPND"
-      onMouseEnter={()=>setPaused(true)}
-      onMouseLeave={()=>setPaused(false)}
-      onFocusCapture={()=>setPaused(true)}
+      onMouseEnter={()=>setInteracting(true)}
+      onMouseLeave={()=>setInteracting(false)}
+      onFocusCapture={()=>setInteracting(true)}
       onBlurCapture={event=>{
         if(!event.currentTarget.contains(event.relatedTarget as Node|null))setPaused(false);
       }}
