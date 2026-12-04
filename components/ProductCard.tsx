@@ -46,7 +46,7 @@ export default function ProductCard({
   return (
     <div className="group relative isolate min-w-0">
       <div className="block">
-        <div className={`relative overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
+        <div className={`relative overflow-hidden rounded-[1.15rem] bg-[#f6f1eb] ring-1 ring-[#e8ded4] transition duration-300 group-hover:ring-[#c5ad83] ${
           imageFit==='contain'?'aspect-square':'aspect-[4/5]'
         }`}>
           {imgs[0]?(
@@ -60,7 +60,7 @@ export default function ProductCard({
               } ${sold?'opacity-60':''}`}
             />
           ):(
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#FCF4F6] to-white">
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#f6f1eb] to-[#fffdf9]">
               <span className="font-serif text-4xl text-plum/35">{String(p.name||'B').charAt(0)}</span>
             </div>
           )}
@@ -77,7 +77,7 @@ export default function ProductCard({
 
           <div className="absolute left-2 top-2 flex max-w-[85%] flex-col items-start gap-1.5">
             {badges.slice(0,2).map(b=>(
-              <span key={b.t} className={`rounded-full px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.1em] shadow-sm ${b.c}`}>
+              <span key={b.t} className={`rounded-full px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.08em] ${b.c}`}>
                 {b.t}
               </span>
             ))}

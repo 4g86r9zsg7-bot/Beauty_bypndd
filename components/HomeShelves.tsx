@@ -10,6 +10,12 @@ type Group={
   items:any[];
 };
 
+const DISPLAY_ORDER=['coeur','nouveautes','ventes','immediat','promo','arrivages','precommandes','cadeaux','anciens'];
+const orderGroups=(groups:Group[])=>[...groups].sort((a,b)=>{
+  const ai=DISPLAY_ORDER.indexOf(a.tone),bi=DISPLAY_ORDER.indexOf(b.tone);
+  return (ai<0?DISPLAY_ORDER.length:ai)-(bi<0?DISPLAY_ORDER.length:bi);
+});
+
 const VIEWED_KEY='beautybypndd_viewed_products';
 function hash(value:string){
   let h=2166136261;
@@ -31,7 +37,7 @@ function readViewed(){
 
 function initialSelection(groups:Group[],olderItems:any[]){
   const used=new Set<string>();
-  const selected=groups.map(group=>{
+  const selected=orderGroups(groups).map(group=>{
     const items=group.items
       .filter((p:any)=>p&&p.id&&p.availability!=='soldout')
       .filter((p:any)=>group.tone!=='promo'||(Number(p.old_price)>Number(p.price)&&Number(p.price)>0))

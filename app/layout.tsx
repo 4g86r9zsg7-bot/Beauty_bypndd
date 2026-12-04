@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {CartProvider} from '@/lib/cart';
 import {WA} from '@/lib/supabase';
 import CartLink from '@/components/CartLink';
+import BellLink from '@/components/BellLink';
 import SideMenu from '@/components/SideMenu';
 import Shortcuts from '@/components/Shortcuts';
 import HeaderSearch from '@/components/HeaderSearch';
@@ -124,21 +125,21 @@ export default function L({children}:{children:React.ReactNode}){
       </noscript>
       <ClientProvider>
         <CartProvider>
-          <div className="flex flex-col items-center justify-center gap-1 bg-[#0c0208] px-4 py-2.5 text-center text-white">
-            <div className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em]">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EE6FB0" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <div className="flex flex-col items-center justify-center gap-1 bg-[#f2e8da] px-4 py-2 text-center text-[#54283f]">
+            <div className="flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em]">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9a7743" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/>
                 <circle cx="7" cy="17.5" r="1.8"/>
                 <circle cx="17" cy="17.5" r="1.8"/>
               </svg>
               <span>Livraison partout au Maroc</span>
             </div>
-            <p className="text-[10px] tracking-[0.08em] text-white/85">
-              Paiement à la livraison <span className="px-1 text-[#EE6FB0]">·</span> Commandez en toute sérénité
+            <p className="text-[10px] tracking-[0.04em] text-[#65585b]">
+              Paiement à la livraison <span className="px-1 text-[#9a7743]">·</span> Commandez en toute sérénité
             </p>
           </div>
 
-          <header className="relative z-[500] border-b border-white/10 bg-[#14040c]/95 text-white backdrop-blur">
+          <header className="relative z-[500] border-b border-[#e8ded4] bg-[#54283f] text-white backdrop-blur">
             <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-4 py-3 lg:gap-6 lg:px-8">
               <SideMenu/>
               <Link href="/" className="mx-auto text-center leading-none lg:mx-0 lg:text-left">
@@ -150,6 +151,7 @@ export default function L({children}:{children:React.ReactNode}){
               </div>
               <div className="flex items-center gap-0.5">
                 <HeaderSearch/>
+                <BellLink/>
                 <Link href="/compte" aria-label="Espace client" title="Espace client" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10 hover:text-[#EE6FB0]">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.5"/>

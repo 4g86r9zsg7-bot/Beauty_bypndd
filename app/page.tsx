@@ -262,12 +262,12 @@ export default async function Home(){
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
 
         {/* OFFRES ET PRECOMMANDES */}
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 grid gap-3 border-t border-[#e9dfd4] pt-8 lg:grid-cols-[1.35fr_.85fr]">
 
           {(offerCount||0)>0&&(
             <Link
               href="/offres"
-              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#fff8fa] via-white to-[#f8e8ee] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-[1.35rem] border border-[#e8ded4] bg-[#fffdf9] p-5 transition-colors duration-300 hover:border-[#b18a4a] sm:p-7"
             >
               <div className="relative z-10 max-w-[85%]">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
@@ -294,19 +294,19 @@ export default async function Home(){
 
           <Link
             href="/precommande-shein"
-            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#14040c] via-[#351126] to-[#501b37] p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-[1.35rem] border border-[#e8ded4] bg-[#f5efe8] p-5 text-[#351528] transition-colors duration-300 hover:border-[#b18a4a] sm:p-7"
           >
             <div className="relative z-10 max-w-[85%]">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-[#EE6FB0]">
+              <span className="text-[10px] uppercase tracking-[0.3em] text-[#9a7743]">
                 SHEIN
               </span>
               <span className="mt-2 block font-serif text-2xl italic sm:text-3xl">
                 Précommande SHEIN
               </span>
-              <span className="mt-2 block text-xs leading-relaxed text-white/75">
+              <span className="mt-2 block text-xs leading-relaxed text-[#584a50]/75">
                 Collez votre panier, obtenez votre prix final en dirhams
               </span>
-              <span className="mt-4 inline-block border-b border-[#EE6FB0] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
+              <span className="mt-4 inline-block border-b border-[#b18a4a] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
                 Commander maintenant
               </span>
             </div>
@@ -322,7 +322,7 @@ export default async function Home(){
 
 
         {/* CATEGORIES */}
-        <section aria-labelledby="home-categories-title" className="mt-16 rounded-3xl bg-[#FCF8F8] px-4 py-10 sm:px-6 md:py-12">
+        <section aria-labelledby="home-categories-title" className="mt-12 rounded-[1.65rem] border border-[#eee5db] bg-[#f8f3ed] px-4 py-8 sm:px-7 sm:py-10 md:mt-16">
           <div className="text-center">
             <p className="text-[10px] uppercase tracking-[0.35em] text-rose">
               Inspiration élégante
@@ -335,14 +335,14 @@ export default async function Home(){
             </p>
             <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-5">
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-5">
             {top.map((x:any)=>(
               <Link
                 key={x.id}
                 href={`/categorie/${x.slug}`}
-                className="group min-w-0 overflow-hidden rounded-2xl border border-[#EAD9E0] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#C6A15B]/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
+                className="group min-w-0 overflow-hidden rounded-[1.2rem] border border-[#e8ded4] bg-[#fffdf9] transition duration-300 hover:-translate-y-0.5 hover:border-[#b18a4a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
               >
-                <span className="relative block aspect-[5/4] overflow-hidden bg-gradient-to-br from-[#f4e6eb] to-white">
+                <span className="relative block aspect-[4/3] overflow-hidden bg-[#eee4d8]">
                   <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl text-plum/35">
                     {x.name.charAt(0)}
                   </span>
@@ -353,7 +353,7 @@ export default async function Home(){
                     decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#210d19]/55 to-transparent"/>
+                  <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#351528]/50 to-transparent"/>
                   <span className="absolute bottom-2.5 left-2.5 right-2.5 text-left text-sm font-semibold leading-tight text-white drop-shadow sm:bottom-3 sm:left-3 sm:right-3 sm:text-base">
                     {x.name}
                   </span>
@@ -371,7 +371,7 @@ export default async function Home(){
 
       {/* MARQUES */}
       {brands.length>0&&(
-        <section className="relative left-1/2 mt-16 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-b from-white to-[#FCF8F8] py-14 text-center">
+        <section className="relative left-1/2 mt-12 w-screen -translate-x-1/2 overflow-hidden border-y border-[#eee5db] bg-[#fbf8f3] py-11 text-center sm:mt-16 sm:py-14">
 
           <div className="mx-auto max-w-6xl px-4">
 
@@ -396,7 +396,7 @@ export default async function Home(){
                   key={x.id}
                   href={`/categorie/tous?brand=${x.id}`}
                   aria-label={x.name}
-                  className="flex h-16 w-[132px] shrink-0 items-center justify-center rounded-xl bg-white px-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md md:w-[148px]"
+                  className="flex h-16 w-[132px] shrink-0 items-center justify-center rounded-xl border border-[#eee5db] bg-[#fffdf9] px-3 transition-colors duration-300 hover:border-[#b18a4a] md:w-[148px]"
                 >
                   {x.logo_url?(
                     <img
@@ -407,7 +407,7 @@ export default async function Home(){
                       className="max-h-10 max-w-full object-contain mix-blend-multiply"
                     />
                   ):(
-                    <span className="text-center font-serif text-[15px] uppercase leading-tight tracking-[0.12em] text-black">
+                    <span className="text-center font-serif text-[15px] uppercase leading-tight tracking-[0.12em] text-[#54283f]">
                       {x.name}
                     </span>
                   )}

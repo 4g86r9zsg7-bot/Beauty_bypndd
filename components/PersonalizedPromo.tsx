@@ -62,7 +62,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
   const message='Code promo '+promo.code+' : '+saving+' à saisir dans votre panier';
 
   return (
-    <div className="promo-ticker relative mb-2 mt-0 overflow-hidden border-y border-[#eadde2] bg-gradient-to-r from-[#fffafb] via-[#f9eff3] to-[#fffafb] py-2" aria-label="Codes promotionnels disponibles">
+    <div className="promo-ticker relative mb-2 mt-0 overflow-hidden border-y border-[#e9dfd4] bg-[#fbf8f3] py-2" aria-label="Codes promotionnels disponibles">
       <div className="promo-ticker-track" aria-live="polite">
         {[0,1].map(copy=>(
           <span key={copy} className="promo-ticker-message" aria-hidden={copy===1}>

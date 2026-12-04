@@ -9,18 +9,18 @@ const items=[
 
 export default function HomeTrust(){
   return (
-    <section aria-label="Nos engagements" className="mx-auto mt-8 w-full max-w-6xl px-3 pb-0 sm:px-6 lg:px-8">
-      <div className="bg-[#FCF6F8]">
-        <div className="grid grid-cols-4 items-center gap-1 px-1 py-3 sm:px-4 sm:py-4">
+    <section aria-label="Nos engagements" className="mx-auto mt-5 w-full max-w-6xl px-4 sm:mt-7 sm:px-6 lg:px-8">
+      <div className="rounded-2xl border-y border-[#e9dfd4] bg-[#fbf8f3] px-3 py-3 sm:rounded-[1.25rem] sm:border">
+        <div className="grid grid-cols-2 gap-y-3 sm:grid-cols-4 sm:gap-2 sm:py-1">
           {items.map(item=>(
-            <div key={item.title} className="flex min-w-0 flex-col items-center justify-center gap-1 text-center">
-              <span aria-hidden="true" className="text-base leading-none text-[#98783b] sm:text-lg">{item.icon}</span>
-              <span className="text-[8px] font-semibold uppercase leading-tight tracking-[0.01em] text-plum min-[380px]:text-[9px] sm:text-[11px] sm:tracking-[0.06em]">{item.title}</span>
+            <div key={item.title} className="flex min-w-0 items-center justify-center gap-2.5 px-1 text-center sm:flex-col sm:gap-1.5">
+              <span aria-hidden="true" className="text-base leading-none text-[#9a7743] sm:text-lg">{item.icon}</span>
+              <span className="text-[9px] font-semibold uppercase leading-tight tracking-[.06em] text-[#54283f] sm:text-[10px]">{item.title}</span>
             </div>
           ))}
         </div>
-        <div className="pb-1 text-center">
-          <Link href="/livraison" className="text-[8px] font-medium text-plum/70 underline decoration-[#C6A15B] underline-offset-2 sm:text-[9px]">
+        <div className="mt-2 text-center sm:mt-3">
+          <Link href="/livraison" className="text-[10px] font-medium text-[#65585b] underline decoration-[#b18a4a] underline-offset-4 hover:text-[#54283f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b18a4a]">
             Voir les conditions de livraison
           </Link>
         </div>

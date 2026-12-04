@@ -7,21 +7,20 @@ type Pick={product:any;reason:string};
 export default function HomePicks({items}:{items:Pick[]}){
   if(!items.length)return null;
   return (
-    <section aria-labelledby="home-picks-title" className="relative left-1/2 mt-8 w-screen -translate-x-1/2 overflow-hidden border-y border-[#ead9df] bg-gradient-to-b from-[#fffdfd] via-[#FCF7F8] to-[#f8eef1] py-10 sm:py-14">
+    <section aria-labelledby="home-picks-title" className="relative left-1/2 mt-8 w-screen -translate-x-1/2 border-y border-[#e9dfd4] bg-[#f7f2ec] py-9 sm:mt-10 sm:py-12">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mx-auto max-w-xl text-center">
-          <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-[#98783b]">La sélection BeautyByPND</p>
-          <h2 id="home-picks-title" className="mt-3 font-serif text-3xl text-plum sm:text-4xl">Nos pépites du moment</h2>
-          <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink/65 sm:text-sm">Quatre belles découvertes à retrouver pendant votre visite.</p>
-          <span className="mx-auto mt-5 block h-px w-16 bg-[#C6A15B]"/>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#8a6b45]">La sélection BeautyByPND</p>
+            <h2 id="home-picks-title" className="mt-2 font-serif text-3xl leading-tight text-[#351528] sm:text-4xl">Nos pépites du moment</h2>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#65585b]">Quatre belles découvertes choisies dans notre sélection.</p>
+          </div>
+          <span aria-hidden="true" className="hidden h-px w-20 bg-[#b18a4a] sm:block"/>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-4">
-          {items.map(({product,reason},index)=>(
+        <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:mt-8 sm:gap-x-5 sm:gap-y-9 lg:grid-cols-4">
+          {items.map(({product,reason})=>(
             <article key={product.id} className="min-w-0">
-              <div className="mb-3 flex min-h-[34px] items-center gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C6A15B]/50 bg-white font-serif text-sm text-[#98783b]">{index+1}</span>
-                <p className="text-[10px] leading-snug text-plum/75 sm:text-[11px]">{reason}</p>
-              </div>
+              <p className="mb-2 min-h-8 border-l border-[#b18a4a] pl-2.5 text-[10px] leading-snug text-[#65585b] sm:text-[11px]">{reason}</p>
               <ProductCard p={product}/>
             </article>
           ))}

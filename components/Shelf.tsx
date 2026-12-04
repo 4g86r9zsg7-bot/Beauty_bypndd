@@ -5,17 +5,17 @@ import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
 
 type Tone={band:string;kicker:string;center?:boolean;btn:string;line:string};
-const OUT='border-plum text-plum hover:bg-plum hover:text-white';
+const OUT='border-[#d9cbbd] text-[#54283f] hover:border-[#54283f] hover:bg-[#54283f] hover:text-white';
 const TONES:Record<string,Tone>={
-  nouveautes:{band:'',kicker:'Tout juste arrivé',btn:OUT,line:'bg-rose'},
-  immediat:{band:'bg-[#f6efe6]',kicker:'Livraison en 24 à 48 h',btn:OUT,line:'bg-plum'},
-  coeur:{band:'',kicker:'Notre sélection',center:true,btn:OUT,line:'bg-rose'},
-  ventes:{band:'bg-sand/40',kicker:'Les plus aimés',btn:OUT,line:'bg-plum'},
-  promo:{band:'bg-rose/10',kicker:'Offres à saisir',btn:'border-rose bg-rose text-white hover:brightness-110',line:'bg-rose'},
-  arrivages:{band:'border-y border-dashed border-plum/30',kicker:'Bientôt disponible',btn:OUT,line:'bg-plum'},
-  precommandes:{band:'bg-plum/5',kicker:'Réservez dès maintenant',btn:OUT,line:'bg-rose'},
-  cadeaux:{band:'bg-[#f6efe6]',kicker:'Pour offrir',center:true,btn:OUT,line:'bg-plum'},
-  anciens:{band:'bg-[#FCF8F8]',kicker:'Des références à redécouvrir',btn:OUT,line:'bg-plum'},
+  nouveautes:{band:'',kicker:'Tout juste arrivé',btn:OUT,line:'bg-[#b18a4a']},
+  immediat:{band:'bg-[#f7f2ec]',kicker:'Livraison en 24 à 48 h',btn:OUT,line:'bg-[#b18a4a']},
+  coeur:{band:'',kicker:'Notre sélection',center:true,btn:OUT,line:'bg-[#b18a4a']},
+  ventes:{band:'bg-[#fbf8f3]',kicker:'Les plus aimés',btn:OUT,line:'bg-[#b18a4a']},
+  promo:{band:'bg-[#f7f2ec]',kicker:'Offres à saisir',btn:'border-[#b18a4a] bg-[#54283f] text-white hover:bg-[#351528]',line:'bg-[#b18a4a']},
+  arrivages:{band:'border-y border-[#e9dfd4]',kicker:'Bientôt disponible',btn:OUT,line:'bg-[#b18a4a']},
+  precommandes:{band:'bg-[#fbf8f3]',kicker:'Réservez dès maintenant',btn:OUT,line:'bg-[#b18a4a']},
+  cadeaux:{band:'bg-[#f7f2ec]',kicker:'Pour offrir',center:true,btn:OUT,line:'bg-[#b18a4a']},
+  anciens:{band:'bg-[#fbf8f3]',kicker:'Des références à redécouvrir',btn:OUT,line:'bg-[#b18a4a']},
 };
 
 export default function Shelf({tone,title,href,items}:{tone:string;title:string;href:string;items:any[]}){
@@ -31,15 +31,15 @@ export default function Shelf({tone,title,href,items}:{tone:string;title:string;
     el.scrollBy({left:dir*step,behavior:'smooth'});
   };
 
-  const arrow='flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/30 bg-white text-xl leading-none text-plum transition hover:border-plum hover:bg-plum hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2';
+  const arrow='flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d9cbbd] bg-[#fffdf9] text-xl leading-none text-plum transition hover:border-plum hover:bg-plum hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b18a4a] focus-visible:ring-offset-2';
 
   return (
-    <section aria-labelledby={shelfId+'-title'} className={'relative left-1/2 mt-10 w-screen -translate-x-1/2 py-8 sm:py-10 '+t.band}>
+    <section aria-labelledby={shelfId+'-title'} className={'relative left-1/2 mt-7 w-screen -translate-x-1/2 py-7 sm:py-9 '+t.band}>
       <div className="mx-auto max-w-6xl px-4">
         <div className={'flex flex-col gap-4 '+(t.center?'items-center text-center':'sm:flex-row sm:items-end sm:justify-between')}>
           <div>
-            <p className="text-[11px] uppercase tracking-[0.3em] text-rose">{t.kicker}</p>
-            <h2 id={shelfId+'-title'} className="mt-2 font-serif text-3xl text-plum md:text-4xl">{title}</h2>
+            <p className="text-[10px] font-medium uppercase tracking-[.22em] text-[#8a6b45]">{t.kicker}</p>
+            <h2 id={shelfId+'-title'} className="mt-2 font-serif text-2xl text-[#351528] sm:text-3xl">{title}</h2>
             <span className={'mt-3 block h-px w-14 '+t.line+(t.center?' mx-auto':'')}/>
           </div>
           <div className="flex items-center gap-2">

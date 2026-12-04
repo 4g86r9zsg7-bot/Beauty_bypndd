@@ -144,10 +144,10 @@ export default function SearchBox({compact=false}:{compact?:boolean}){
       ref={ref}
       className={compact
         ?'relative z-30 w-full rounded-2xl bg-white p-3 text-ink shadow-2xl'
-         :'relative z-30 mx-auto mt-8 w-full max-w-xl'}
+         :'relative z-30 mx-auto mt-3 w-full max-w-2xl'}
     >
       {!compact&&(
-        <p className="mb-2 text-[11px] uppercase tracking-[0.25em] text-blush">
+        <p className="mb-2 text-[10px] font-medium uppercase tracking-[.18em] text-[#8a6b45]">
           Rechercher un produit
         </p>
       )}
@@ -186,7 +186,7 @@ export default function SearchBox({compact=false}:{compact?:boolean}){
           }}
           aria-label="Rechercher un produit, une marque ou une catégorie"
           placeholder="Nom, marque ou catégorie"
-          className={`w-full rounded-full bg-white/95 py-3.5 pl-11 pr-24 text-base text-ink shadow-sm placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-rose ${compact?'border border-sand':''}`}
+          className={`w-full rounded-full border border-[#e8ded4] bg-[#fffdf9] py-4 pl-12 pr-24 text-base text-ink shadow-sm placeholder:text-[#7b7070]/65 focus:outline-none focus:ring-2 focus:ring-[#b18a4a] ${compact?'border border-sand':''}`}
         />
 
         {v&&(
@@ -194,14 +194,14 @@ export default function SearchBox({compact=false}:{compact?:boolean}){
             type="button"
             aria-label="Effacer la recherche"
             onClick={()=>{setV('');setItems([]);setOpen(false);inp.current?.focus()}}
-            className="absolute right-14 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-sand text-lg leading-none text-plum"
+            className="absolute right-14 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[#f2e8da] text-lg leading-none text-[#54283f]"
           >×</button>
         )}
 
         <button
           type="submit"
           aria-label="Rechercher"
-          className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#EE6FB0] text-[#2a0a1b]"
+          className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#54283f] text-white"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12h14M13 6l6 6-6 6"/>
