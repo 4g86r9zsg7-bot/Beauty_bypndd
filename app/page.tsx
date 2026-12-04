@@ -306,7 +306,7 @@ export default async function Home(){
               <span className="mt-2 block text-xs leading-relaxed text-[#584a50]/75">
                 Collez votre panier, obtenez votre prix final en dirhams
               </span>
-              <span className="mt-4 inline-block border-b border-[#b18a4a] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
+              <span className="mt-4 inline-block border-b border-[#b18a4a] pb-1 text-[10px] uppercase tracking-[0.18em] text-[#54283f]">
                 Commander maintenant
               </span>
             </div>
