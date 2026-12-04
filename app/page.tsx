@@ -50,7 +50,7 @@ export default async function Home(){
       .order('position',{nullsFirst:false})
       .order('name'),
     supabase.from('brands')
-      .select('id,name')
+      .select('id,name,logo_url')
       .order('name'),
     supabase.from('promo_codes')
       .select('code,kind,percent,amount,expires_at,target_type,target_id,target_variant,starts_at,created_at')
@@ -251,12 +251,13 @@ export default async function Home(){
   return (
     <>
       <Shortcuts/>
-      <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
       <Hero/>
+      <HomeTrust/>
+      <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
 
-      {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
-      <HomeShelves groups={groups} olderItems={olderItems}/>
+      {/* Sélection éditoriale, puis toutes les vitrines catalogue conservées. */}
       <HomePicks items={homePicks}/>
+      <HomeShelves groups={groups} olderItems={olderItems}/>
 
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
 
@@ -432,7 +433,6 @@ export default async function Home(){
         <Suggestions title="Vous aimerez aussi" exclude={[]} limit={4}/>
       </div>
 
-      <HomeTrust/>
       <HomeReviews list={homeReviews}/>
 
     </>
