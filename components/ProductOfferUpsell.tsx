@@ -198,7 +198,7 @@ export default function ProductOfferUpsell({
   };
 
   return(
-    <section className="mx-auto mt-8 max-w-7xl px-4 md:px-8">
+    <section className="mx-auto mt-4 max-w-7xl px-4 md:px-8">
       <div className="overflow-hidden rounded-[28px] border border-[#eadccf] bg-[#fffaf8] shadow-[0_12px_40px_rgba(89,59,72,0.06)]">
 
         <div className="px-5 pb-4 pt-6 text-center sm:px-8 sm:pb-5">
