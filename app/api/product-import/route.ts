@@ -1008,9 +1008,6 @@ export async function POST(request: NextRequest) {
   try {
     const body = JSON.parse(rawBody || '{}');
     const input = String(body?.url || '').trim();
-  try {
-    const body = await request.json();
-    const input = String(body?.url || '').trim();
 
     if (!input) {
       return NextResponse.json(
