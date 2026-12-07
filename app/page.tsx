@@ -32,17 +32,17 @@ export const metadata={
   }
 };
 
-// Photos professionnelles réelles, libres d’utilisation via la licence Unsplash.
+// Photos de stock Pexels : tons chauds, crème, beige et rose poudré.
 const categoryPhotoBySlug:Record<string,string>={
-  'maquillage':'https://images.unsplash.com/photo-1569385210018-127685230669?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'parfums-brumes':'https://images.unsplash.com/photo-1666621630026-862eea07236c?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'soins-visage':'https://images.unsplash.com/photo-1774620714979-2c258294fa48?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'soins-corps':'https://images.unsplash.com/photo-1556228720-210aabb357b7?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'cheveux':'https://images.unsplash.com/photo-1754272465517-40a81b4b9f13?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'mode':'https://images.unsplash.com/photo-1777462985111-9da64fb2e6e6?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'compl-ments':'https://images.unsplash.com/photo-1528272252360-5efd274e36fb?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'mercadona':'https://images.unsplash.com/photo-1760463921956-b21cfa5cb2ac?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
-  'coffrets-et-packs':'https://images.unsplash.com/photo-1759563871375-d5b140f6646e?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000'
+  'maquillage':'https://images.pexels.com/photos/7256151/pexels-photo-7256151.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'parfums-brumes':'https://images.pexels.com/photos/5492767/pexels-photo-5492767.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'soins-visage':'https://images.pexels.com/photos/6223482/pexels-photo-6223482.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'soins-corps':'https://images.pexels.com/photos/7795396/pexels-photo-7795396.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'cheveux':'https://images.pexels.com/photos/33756896/pexels-photo-33756896.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'mode':'https://images.pexels.com/photos/23531833/pexels-photo-23531833.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'compl-ments':'https://images.pexels.com/photos/28988963/pexels-photo-28988963.jpeg?auto=compress&cs=tinysrgb&w=900',
+  'mercadona':'https://i.blogs.es/1cb41d/linea-sensitive_a-la-venta-en-mercadona_8/840_560.jpeg',
+  'coffrets-et-packs':'https://images.pexels.com/photos/5485173/pexels-photo-5485173.jpeg?auto=compress&cs=tinysrgb&w=900'
 };
 
 const uniq=(a:any[]|null)=>{
@@ -363,7 +363,7 @@ export default async function Home(){
                     alt={x.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full rounded-full object-cover transition duration-500 group-hover:scale-110"
+                    className="absolute inset-0 h-full w-full rounded-full object-cover [filter:sepia(0.07)_saturate(0.9)_contrast(0.98)] transition duration-500 group-hover:scale-110"
                   />
                 </span>
                 <span className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 text-center font-serif text-base font-semibold leading-tight text-plum transition-colors group-hover:text-rose sm:text-lg">
