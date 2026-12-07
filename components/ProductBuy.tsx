@@ -512,20 +512,20 @@ export default function ProductBuy({p}:{p:any}) {
       </div>
 
       {/* INFORMATIONS PRODUIT */}
-      <div className="min-w-0 md:pt-4">
+      <div className="min-w-0 md:pt-2 lg:pt-4">
 
         {p.brands?.name&&(
           <Link href={`/categorie/tous?brand=${p.brand_id}`}
-            className="inline-block text-xs font-semibold uppercase tracking-[0.22em] text-plum underline decoration-rose/50 underline-offset-4">
+            className="inline-flex items-center rounded-full border border-plum/10 bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-plum">
             {p.brands.name}
           </Link>
         )}
 
-        <h1 className="mt-3 font-serif text-3xl leading-tight text-ink md:text-4xl">{p.name}</h1>
+        <h1 className="mt-2 font-serif text-3xl leading-[1.12] tracking-tight text-ink md:text-4xl">{p.name}</h1>
 
         <button type="button"
           onClick={shareProduct}
-          className="mt-4 inline-flex items-center gap-2 rounded-full border border-plum/25 bg-white px-4 py-2.5 text-xs font-semibold tracking-wide text-plum transition hover:border-plum hover:bg-blush/30 active:scale-[0.98]"
+          className="mt-3 inline-flex items-center gap-2 rounded-full border border-transparent px-0 py-1 text-[11px] font-medium tracking-wide text-ink/60 transition hover:text-plum active:scale-[0.98]"
           aria-label={`Partager ${p.name}`}>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="18" cy="5" r="3"/>
@@ -551,9 +551,9 @@ export default function ProductBuy({p}:{p:any}) {
           </a>
         )}
 
-        <div className="mt-5 rounded-2xl border border-sand bg-[#fcf9f8] p-4 sm:p-5">
+        <div className="mt-4 rounded-2xl border border-sand/90 bg-[#fbf7f5] p-4 sm:p-5">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1.5">
-            <span className="font-serif text-3xl leading-none text-plum">{hasPriceRange?`À partir de ${eur(price)}`:eur(price)}</span>
+            <span className="font-serif text-3xl leading-none tracking-tight text-plum sm:text-4xl">{hasPriceRange?`À partir de ${eur(price)}`:eur(price)}</span>
             {promo&&(
               <s className="pb-0.5 text-sm text-ink/40">{eur(p.old_price)}</s>
             )}
@@ -576,7 +576,7 @@ export default function ProductBuy({p}:{p:any}) {
         </div>
 
         {!needV&&(
-          <div className={`mt-4 flex flex-col gap-1.5 rounded-xl border p-3.5 ${
+          <div className={`mt-3 flex flex-col gap-1.5 rounded-xl border p-3.5 shadow-[0_2px_12px_rgba(35,15,25,0.03)] ${
             status.tone==='green'?'border-green-200 bg-green-50/80':
             status.tone==='amber'?'border-amber-200 bg-amber-50/80':
             status.tone==='blue'?'border-sky-200 bg-sky-50/80':
@@ -638,7 +638,7 @@ export default function ProductBuy({p}:{p:any}) {
 
         {/* VARIANTES AVEC OPTIONS */}
         {hasOptionGroups&&(
-          <div className="mt-7 space-y-6">
+          <div className="mt-6 space-y-5">
             {optionGroups.map(group=>{
               const colorGroup=isColorGroup(group.name);
               const sizeGroup=isSizeGroup(group.name);
@@ -754,7 +754,7 @@ export default function ProductBuy({p}:{p:any}) {
 
         {/* ANCIEN SYSTÈME DE VARIANTES */}
         {hasV&&!hasOptionGroups&&(
-          <div className="mt-7">
+          <div className="mt-6">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-ink">
               Choisissez votre variante
             </p>
@@ -839,7 +839,7 @@ export default function ProductBuy({p}:{p:any}) {
         )}
 
         {/* ACHAT */}
-        <div id="product-purchase" className="mt-7 space-y-3">
+        <div id="product-purchase" className="mt-6 space-y-3">
 
           {needV?(
             <p className="rounded-xl bg-blush/40 p-4 text-sm text-plum">
@@ -898,7 +898,7 @@ export default function ProductBuy({p}:{p:any}) {
                   });
                   setDone(true);
                 }}
-                className={`${btn} bg-rose text-white shadow-md hover:bg-plum`}>
+                className={`${btn} bg-rose text-white shadow-[0_8px_20px_rgba(145,55,91,0.18)] hover:bg-plum`}>
                 {full?'Stock maximum atteint':mode==='reserve'?'Réserver sur le site':needAck?'Précommander':'Ajouter au panier'}
               </button>
               {full&&(
