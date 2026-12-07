@@ -273,6 +273,7 @@ export default function Admin(){
   const [orderKind,setOrderKind]=useState<'all'|'regular'|'preorder'>('all');
   const [oq,setOq]=useState('');
   const [customerQuery,setCustomerQuery]=useState('');
+  const [customerFilter,setCustomerFilter]=useState('all');
   const [fb,setFb]=useState('');
   const [fc,setFc]=useState('');
   const [sortProducts,setSortProducts]=useState('recent');
@@ -646,9 +647,17 @@ export default function Admin(){
       new Date(b.lastOrder||0).getTime()-new Date(a.lastOrder||0).getTime()
     );
   })();
-  const filteredCustomers=customerRows.filter(customer=>
-    !customerQuery||norm(String(customer.name)+' '+String(customer.phone)+' '+String(customer.city)).includes(norm(customerQuery))
-  );
+  const filteredCustomers=customerRows.filter(customer=>{
+    const matchesQuery=!customerQuery||norm(String(customer.name)+' '+String(customer.phone)+' '+String(customer.city)).includes(norm(customerQuery));
+    const hasUndelivered=customer.orders.some((order:any)=>!['delivered','cancelled'].includes(order.status));
+    const matchesFilter=
+      customerFilter==='all'||
+      (customerFilter==='loyal'&&customer.orders.length>1)||
+      (customerFilter==='new'&&customer.orders.length===1)||
+      (customerFilter==='delivered'&&customer.deliveredCount>0)||
+      (customerFilter==='pending'&&hasUndelivered);
+    return matchesQuery&&matchesFilter;
+  });
 
   const lowS=prods.filter(p=>stockAlertInfo(p).low);
 
@@ -1505,12 +1514,26 @@ export default function Admin(){
             <h2 className="font-serif text-2xl text-plum">Répertoire clientes</h2>
             <p className="text-xs text-ink/60">{customerRows.length} cliente(s) regroupée(s) à partir des commandes existantes</p>
           </div>
-          <input
-            value={customerQuery}
-            onChange={e=>setCustomerQuery(e.target.value)}
-            placeholder="Rechercher par nom, téléphone ou ville"
-            className="w-full rounded-xl border border-sand bg-white p-3 text-sm"
-          />
+          <div className="grid gap-2 sm:grid-cols-[1fr_240px]">
+            <input
+              value={customerQuery}
+              onChange={e=>setCustomerQuery(e.target.value)}
+              placeholder="Rechercher par nom, téléphone ou ville"
+              className="w-full rounded-xl border border-sand bg-white p-3 text-sm"
+            />
+            <select
+              value={customerFilter}
+              onChange={e=>setCustomerFilter(e.target.value)}
+              className="w-full rounded-xl border border-sand bg-white p-3 text-sm"
+              aria-label="Filtrer les clientes"
+            >
+              <option value="all">Toutes les clientes</option>
+              <option value="loyal">Clientes fidèles · plusieurs commandes</option>
+              <option value="new">Nouvelles clientes · 1 commande</option>
+              <option value="delivered">Au moins une commande livrée</option>
+              <option value="pending">Commandes à traiter ou en cours</option>
+            </select>
+          </div>
           <p className="text-xs text-ink/60">{filteredCustomers.length} résultat(s)</p>
           {filteredCustomers.length===0?(
             <p className="rounded-xl border border-sand bg-white p-4 text-sm">Aucune cliente trouvée.</p>
