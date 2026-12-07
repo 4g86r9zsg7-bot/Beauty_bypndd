@@ -621,7 +621,7 @@ export default function Admin(){
   const customerRows=(()=>{
     const groups=new Map<string,any>();
     for(const order of orders){
-      const phone=String(order.phone||'').replace(/\\D/g,'');
+      const phone=String(order.phone||'').replace(/\D/g,'');
       const fallback=norm(String(order.name||'')+' '+String(order.city||''));
       const key=phone||fallback;
       if(!key)continue;
