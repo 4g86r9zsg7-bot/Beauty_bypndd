@@ -134,6 +134,34 @@ const toRows=(p:any)=>(p?.variants||[]).map((x:any)=>
 const hasObjVars=(p:any)=>
   Array.isArray(p.variants)&&p.variants.some((x:any)=>typeof x==='object');
 
+const stockAlertInfo=(p:any)=>{
+  const variants=Array.isArray(p?.variants)?p.variants:[];
+  const objectVariants=variants.filter((v:any)=>v&&typeof v==='object');
+  if(!objectVariants.length){
+    const stock=Number(p?.stock)||0;
+    return {
+      low:!!p?.active&&!['preorder','arrival','soldout'].includes(p?.availability)&&stock>0&&stock<=3,
+      out:!!p?.active&&p?.availability==='soldout',
+      lowVariants:[],
+      outVariants:[]
+    };
+  }
+  const lowVariants=objectVariants.filter((v:any)=>
+    ['available','last'].includes(v.status||'available')&&Number(v.stock)>0&&Number(v.stock)<=3
+  );
+  const outVariants=objectVariants.filter((v:any)=>
+    v.status==='soldout'||(Number(v.stock)<=0&&!['preorder','arrival'].includes(v.status||''))
+  );
+  const hasLegacyVariants=variants.some((v:any)=>typeof v==='string');
+  return {
+    low:!!p?.active&&lowVariants.length>0,
+    out:!!p?.active&&(p?.availability==='soldout'||(!hasLegacyVariants&&outVariants.length===objectVariants.length)),
+    lowVariants,
+    outVariants
+  };
+};
+
+
 const normalizeBrand=(value:any)=>
   String(value||'')
     .toLowerCase()
@@ -417,7 +445,7 @@ export default function Admin(){
     (!fc||p.category_id===fc)&&
     (
       flt==='all'||
-      (flt==='out'&&p.availability==='soldout')||
+      (flt==='out'&&stockAlertInfo(p).out)||
       (flt==='hidden'&&!p.active)||
       (flt==='stock'&&p.availability!=='soldout'&&p.active)||
       (flt==='preorder'&&p.availability==='preorder')||
@@ -431,7 +459,7 @@ export default function Admin(){
       (flt==='bestseller'&&!!p.is_bestseller)||
       (flt==='featured'&&!!p.featured)||
       (flt==='promo'&&Number(p.old_price)>Number(p.price))||
-      (flt==='lowstock'&&p.active&&!['preorder','arrival','soldout'].includes(p.availability)&&Number(p.stock)>0&&Number(p.stock)<=3)||
+      (flt==='lowstock'&&stockAlertInfo(p).low)||
       (flt==='variants'&&Array.isArray(p.variants)&&p.variants.length>0)||
       (flt==='novariants'&&(!Array.isArray(p.variants)||p.variants.length===0))
     )
@@ -576,14 +604,9 @@ export default function Admin(){
     return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
 
-  const lowS=prods.filter(p=>
-    p.active&&
-    !['preorder','arrival','soldout'].includes(p.availability)&&
-    p.stock>0&&
-    p.stock<=3
-  );
+  const lowS=prods.filter(p=>stockAlertInfo(p).low);
 
-  const outS=prods.filter(p=>p.active&&p.availability==='soldout');
+  const outS=prods.filter(p=>stockAlertInfo(p).out);
 
   const exportCsv=()=>{
     const r=[

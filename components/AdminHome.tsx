@@ -23,6 +23,7 @@ type Product={
   stock?:number;
   availability?:string;
   active?:boolean;
+  variants?:any[];
 };
 
 type S={
@@ -47,6 +48,34 @@ type Card={
   icon:string;
   tab?:string;
   href?:string;
+};
+
+
+const stockAlertInfo=(p:Product)=>{
+  const variants=Array.isArray(p.variants)?p.variants:[];
+  const objectVariants=variants.filter((v:any)=>v&&typeof v==='object');
+  if(!objectVariants.length){
+    const stock=Number(p.stock)||0;
+    return {
+      low:!!p.active&&!['preorder','arrival','soldout'].includes(p.availability||'')&&stock>0&&stock<=3,
+      out:!!p.active&&p.availability==='soldout',
+      lowVariants:[] as any[],
+      outVariants:[] as any[]
+    };
+  }
+  const lowVariants=objectVariants.filter((v:any)=>
+    ['available','last'].includes(v.status||'available')&&Number(v.stock)>0&&Number(v.stock)<=3
+  );
+  const outVariants=objectVariants.filter((v:any)=>
+    v.status==='soldout'||(Number(v.stock)<=0&&!['preorder','arrival'].includes(v.status||''))
+  );
+  const hasLegacyVariants=variants.some((v:any)=>typeof v==='string');
+  return {
+    low:!!p.active&&lowVariants.length>0,
+    out:!!p.active&&(p.availability==='soldout'||(!hasLegacyVariants&&outVariants.length===objectVariants.length)),
+    lowVariants,
+    outVariants
+  };
 };
 
 const money=(n:number)=>new Intl.NumberFormat('fr-MA',{
@@ -137,13 +166,9 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
     .sort((a,b)=>Number(b.sold||0)-Number(a.sold||0))
     .slice(0,5);
 
-  const low=products.filter(p=>
-    p.active&&
-    !['preorder','arrival','soldout'].includes(p.availability||'')&&
-    Number(p.stock)>0&&Number(p.stock)<=3
-  );
+  const low=products.filter(p=>stockAlertInfo(p).low);
 
-  const out=products.filter(p=>p.active&&p.availability==='soldout');
+  const out=products.filter(p=>stockAlertInfo(p).out);
 
   const recentOrders=[...orders]
     .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())
@@ -419,11 +444,19 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
 
         {(low.length>0||out.length>0)&&<div className="mt-5 space-y-2 border-t border-sand pt-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-ink/60">Stocks à vérifier</p>
-          {[...out,...low].slice(0,5).map(p=><div key={p.id} className="flex items-center justify-between gap-2 text-sm">
-            <span className="min-w-0 flex-1 truncate">{p.name}</span>
-            <span className="text-xs text-rose">{p.availability==="soldout"?"Épuisé":String(p.stock)+" restant(s)"}</span>
-            <button type="button" onClick={()=>editProduct(p)} className="text-xs underline">Modifier</button>
-          </div>)}
+          {[...out,...low].slice(0,5).map(p=>{
+            const info=stockAlertInfo(p);
+            const details=info.lowVariants.length
+              ?info.lowVariants.map((v:any)=>`${v.name||'Variante'} : ${Number(v.stock)||0} restant(s)`).join(' · ')
+              :info.outVariants.length&&info.outVariants.length===((p.variants||[]).filter((v:any)=>v&&typeof v==='object').length)
+              ?'Toutes les variantes sont épuisées'
+              :String(p.stock||0)+' restant(s)';
+            return <div key={p.id} className="flex items-center justify-between gap-2 text-sm">
+              <span className="min-w-0 flex-1 truncate">{p.name}</span>
+              <span className="text-xs text-rose">{info.out?'Épuisé':details}</span>
+              <button type="button" onClick={()=>editProduct(p)} className="text-xs underline">Modifier</button>
+            </div>;
+          })}
         </div>}
       </section>
 
@@ -439,16 +472,20 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
             <p className="mt-4 text-sm text-ink/60">Aucune alerte de stock.</p>
           ):(
             <div className="mt-3 space-y-3">
-              {low.slice(0,4).map(p=>(
-                <div key={p.id} className="flex justify-between gap-2 text-sm">
+              {low.slice(0,4).map(p=>{
+                const info=stockAlertInfo(p);
+                const detail=info.lowVariants.length
+                  ?info.lowVariants.map((v:any)=>`${v.name||'Variante'} : ${Number(v.stock)||0}`).join(' · ')
+                  :String(p.stock||0)+' restant(s)';
+                return <div key={p.id} className="flex justify-between gap-2 text-sm">
                   <span className="truncate">{p.name}</span>
-                  <span className="shrink-0 text-rose">{p.stock} restant(s)</span>
-                </div>
-              ))}
+                  <span className="shrink-0 text-rose">{detail}</span>
+                </div>;
+              })}
               {out.slice(0,3).map(p=>(
                 <div key={p.id} className="flex justify-between gap-2 text-sm">
                   <span className="truncate">{p.name}</span>
-                  <span className="shrink-0 text-red-700">Épuisé</span>
+                  <span className="shrink-0 text-red-700">Épuisé{stockAlertInfo(p).outVariants.length?' · variantes':''}</span>
                 </div>
               ))}
             </div>
