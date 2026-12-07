@@ -7,7 +7,7 @@ type Pick={product:any;reason:string};
 export default function HomePicks({items}:{items:Pick[]}){
   if(!items.length)return null;
   return (
-    <section aria-labelledby="home-picks-title" className="relative left-1/2 mt-8 w-screen -translate-x-1/2 overflow-hidden border-y border-[#ead9df] bg-gradient-to-b from-[#fffdfd] via-[#FCF7F8] to-[#f8eef1] py-10 sm:py-14">
+    <section aria-labelledby="home-picks-title" className="relative left-1/2 mt-6 w-screen -translate-x-1/2 overflow-hidden border-y border-[#ead9df] bg-gradient-to-b from-[#fffdfd] via-[#FCF7F8] to-[#f8eef1] py-7 sm:py-9">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-xl text-center">
           <p className="text-[10px] font-medium uppercase tracking-[0.35em] text-[#98783b]">La sélection BeautyByPND</p>
