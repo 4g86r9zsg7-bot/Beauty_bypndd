@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from 'react';
 import Shelf from '@/components/Shelf';
+import HomePicks from '@/components/HomePicks';
 
 type Group={
   tone:string;
@@ -29,13 +30,12 @@ function readViewed(){
   }
 }
 
-function initialSelection(groups:Group[],olderItems:any[]){
-  const used=new Set<string>();
+function initialSelection(groups:Group[],olderItems:any[],picks:Pick[]){
+  const used=new Set<string>(picks.map(pick=>pick.product?.id).filter(Boolean));
   const selected=groups.map(group=>{
     const items=group.items
-      .filter((p:any)=>p&&p.id&&p.availability!=='soldout')
+      .filter((p:any)=>p&&p.id&&p.availability!=='soldout'&&!used.has(p.id))
       .filter((p:any)=>group.tone!=='promo'||(Number(p.old_price)>Number(p.price)&&Number(p.price)>0))
-      .filter((p:any)=>!used.has(p.id))
       .slice(0,8);
     items.forEach((p:any)=>used.add(p.id));
     return {...group,items};
@@ -46,17 +46,19 @@ function initialSelection(groups:Group[],olderItems:any[]){
   return {groups:selected,older};
 }
 
-export default function HomeShelves({groups,olderItems}:{groups:Group[];olderItems:any[]}){
-  const [selection,setSelection]=useState<{groups:Group[];older:any[]}>(()=>initialSelection(groups,olderItems));
+type Pick={product:any;reason:string};
+
+export default function HomeShelves({groups,olderItems,picks}:{groups:Group[];olderItems:any[];picks:Pick[]}){
+  const [selection,setSelection]=useState<{groups:Group[];older:any[]}>(()=>initialSelection(groups,olderItems,picks));
 
   useEffect(()=>{
     const viewed=readViewed();
     const seed=String(Math.random()).slice(2);
-    const used=new Set<string>();
+    const used=new Set<string>(picks.map(pick=>pick.product?.id).filter(Boolean));
 
     const rank=(items:any[],tone:string)=>{
       return [...items]
-        .filter((p:any)=>p&&p.id&&p.availability!=='soldout')
+        .filter((p:any)=>p&&p.id&&p.availability!=='soldout'&&!used.has(p.id))
         .filter((p:any)=>tone!=='promo'||(Number(p.old_price)>Number(p.price)&&Number(p.price)>0))
         .sort((a:any,b:any)=>{
           const aSeen=viewed.has(a.id)?1:0;
@@ -82,19 +84,26 @@ export default function HomeShelves({groups,olderItems}:{groups:Group[];olderIte
     const older=[...olderUnseen,...olderSeen].slice(0,8);
 
     setSelection({groups:selected,older});
-  },[groups,olderItems]);
+  },[groups,olderItems,picks]);
+
+  const promoIndex=selection.groups.findIndex(group=>group.tone==='promo');
+  const noveltyIndex=selection.groups.findIndex(group=>group.tone==='nouveautes');
+  const anchorIndex=promoIndex>=0?promoIndex:noveltyIndex>=0?noveltyIndex:selection.groups.length-1;
 
   return (
-    <div className="mt-8 space-y-2">
-      {selection.groups.map(group=>(
-        <Shelf
-          key={group.tone}
-          tone={group.tone}
-          title={group.title}
-          href={group.href}
-          items={group.items}
-        />
+    <div className="mt-6 space-y-1">
+      {selection.groups.map((group,index)=>(
+        <div key={group.tone}>
+          <Shelf
+            tone={group.tone}
+            title={group.title}
+            href={group.href}
+            items={group.items}
+          />
+          {index===anchorIndex&&<HomePicks items={picks}/>}
+        </div>
       ))}
+      {selection.groups.length===0&&<HomePicks items={picks}/>}
       {selection.older.length>0&&(
         <Shelf
           tone="anciens"

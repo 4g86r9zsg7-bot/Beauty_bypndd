@@ -7,7 +7,6 @@ import Hero from '@/components/Hero';
 import HomeShelves from '@/components/HomeShelves';
 import Suggestions from '@/components/Suggestions';
 import PersonalizedPromo from '@/components/PersonalizedPromo';
-import HomePicks from '@/components/HomePicks';
 import HomeTrust from '@/components/HomeTrust';
 import HomeReviews from '@/components/HomeReviews';
 
@@ -146,16 +145,16 @@ export default async function Home(){
       f:q=>q.not('old_price','is',null).not('availability','in','(arrival,preorder)')
     },
     {
-      tone:'immediat',
-      title:'Disponibles immédiatement',
-      href:'/categorie/tous',
-      f:q=>q.in('availability',['available','last']).gt('stock',0)
-    },
-    {
       tone:'coeur',
       title:'Coups de cœur',
       href:'/categorie/coups-de-coeur',
       f:q=>q.eq('featured',true)
+    },
+    {
+      tone:'immediat',
+      title:'Disponibles immédiatement',
+      href:'/categorie/tous',
+      f:q=>q.in('availability',['available','last']).gt('stock',0)
     },
     {
       tone:'precommandes',
@@ -267,8 +266,7 @@ export default async function Home(){
       <Hero/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
-      <HomeShelves groups={groups} olderItems={olderItems}/>
-      <HomePicks items={homePicks}/>
+      <HomeShelves groups={groups} olderItems={olderItems} picks={homePicks}/>
       <HomeReviews list={homeReviews}/>
 
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
