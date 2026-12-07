@@ -272,6 +272,7 @@ export default function Admin(){
   const [of,setOf]=useState('all');
   const [orderKind,setOrderKind]=useState<'all'|'regular'|'preorder'>('all');
   const [oq,setOq]=useState('');
+  const [customerQuery,setCustomerQuery]=useState('');
   const [fb,setFb]=useState('');
   const [fc,setFc]=useState('');
   const [sortProducts,setSortProducts]=useState('recent');
@@ -325,7 +326,7 @@ export default function Admin(){
     try{
       const t=new URLSearchParams(window.location.search).get('tab');
 
-      if(t&&['home','orders','products','history','reviews','promos','new','security'].includes(t)){
+      if(t&&['home','orders','products','customers','history','reviews','promos','new','security'].includes(t)){
         setTab(t);
       }
     }catch{}
@@ -616,6 +617,38 @@ export default function Admin(){
     if(pendingOrder!==0)return pendingOrder;
     return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
+
+  const customerRows=(()=>{
+    const groups=new Map<string,any>();
+    for(const order of orders){
+      const phone=String(order.phone||'').replace(/\\D/g,'');
+      const fallback=norm(String(order.name||'')+' '+String(order.city||''));
+      const key=phone||fallback;
+      if(!key)continue;
+      const current=groups.get(key)||{
+        key,name:order.name||'Cliente',phone:order.phone||'',city:order.city||'',
+        orders:[],deliveredCount:0,deliveredTotal:0,lastOrder:order.created_at
+      };
+      current.orders.push(order);
+      if(order.status==='delivered'){
+        current.deliveredCount++;
+        current.deliveredTotal+=Number(order.total)||0;
+      }
+      if(new Date(order.created_at||0)>new Date(current.lastOrder||0)){
+        current.name=order.name||current.name;
+        current.phone=order.phone||current.phone;
+        current.city=order.city||current.city;
+        current.lastOrder=order.created_at;
+      }
+      groups.set(key,current);
+    }
+    return Array.from(groups.values()).sort((a,b)=>
+      new Date(b.lastOrder||0).getTime()-new Date(a.lastOrder||0).getTime()
+    );
+  })();
+  const filteredCustomers=customerRows.filter(customer=>
+    !customerQuery||norm(String(customer.name)+' '+String(customer.phone)+' '+String(customer.city)).includes(norm(customerQuery))
+  );
 
   const lowS=prods.filter(p=>stockAlertInfo(p).low);
 
@@ -1327,6 +1360,7 @@ export default function Admin(){
           ['home','Tableau de bord'],
           ['orders',`Commandes${orders.filter(o=>o.status==='pending').length?` · ${orders.filter(o=>o.status==='pending').length} à traiter`:''}`],
           ['products',`Produits${lowS.length+outS.length?` · ${lowS.length+outS.length} alertes stock`:''}`],
+          ['customers','Clientes'],
           ['history','Historique'],
           ['reviews',`Avis (${revs.filter(r=>!r.published).length?revs.filter(r=>!r.published).length+' à valider':revs.length})`],
           ['promos','Codes promo'],
@@ -1462,6 +1496,81 @@ export default function Admin(){
               {passwordBusy?'Modification en cours…':'Modifier mon mot de passe'}
             </button>
           </form>
+        </section>
+      )}
+
+      {tab==='customers'&&(
+        <section className="space-y-4">
+          <div>
+            <h2 className="font-serif text-2xl text-plum">Répertoire clientes</h2>
+            <p className="text-xs text-ink/60">{customerRows.length} cliente(s) regroupée(s) à partir des commandes existantes</p>
+          </div>
+          <input
+            value={customerQuery}
+            onChange={e=>setCustomerQuery(e.target.value)}
+            placeholder="Rechercher par nom, téléphone ou ville"
+            className="w-full rounded-xl border border-sand bg-white p-3 text-sm"
+          />
+          <p className="text-xs text-ink/60">{filteredCustomers.length} résultat(s)</p>
+          {filteredCustomers.length===0?(
+            <p className="rounded-xl border border-sand bg-white p-4 text-sm">Aucune cliente trouvée.</p>
+          ):(
+            <div className="space-y-3">
+              {filteredCustomers.map(customer=>(
+                <article key={customer.key} className="rounded-2xl border border-sand bg-white p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-plum">{customer.name}</h3>
+                      <p className="mt-1 text-xs text-ink/60">
+                        {[customer.phone,customer.city].filter(Boolean).join(' · ')||'Coordonnées non renseignées'}
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-blush px-3 py-1 text-xs font-semibold text-plum">
+                      {customer.orders.length} commande(s)
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-[#FCFAF8] p-3">
+                    <div>
+                      <p className="text-[11px] text-ink/55">Commandes livrées</p>
+                      <p className="mt-1 font-semibold text-plum">{customer.deliveredCount}</p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-ink/55">Total livré</p>
+                      <p className="mt-1 font-semibold text-plum">{eur(customer.deliveredTotal)}</p>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-[11px] text-ink/50">
+                    Dernière commande : {customer.lastOrder?new Date(customer.lastOrder).toLocaleDateString('fr-FR'):'—'}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={()=>{
+                        setOq(customer.phone||customer.name);
+                        setOrderKind('all');
+                        setOf('all');
+                        setTab('orders');
+                        window.scrollTo({top:0,behavior:'smooth'});
+                      }}
+                      className="rounded-full border border-sand px-4 py-2 text-xs font-semibold text-plum hover:border-plum"
+                    >
+                      Voir ses commandes
+                    </button>
+                    {waNum(customer.phone)&&(
+                      <a
+                        href={"https://wa.me/"+waNum(customer.phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-full bg-plum px-4 py-2 text-xs font-semibold text-white"
+                      >
+                        Contacter sur WhatsApp
+                      </a>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
