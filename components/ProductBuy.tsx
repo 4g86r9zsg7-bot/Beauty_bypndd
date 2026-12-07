@@ -392,7 +392,7 @@ export default function ProductBuy({p}:{p:any}) {
   const note="mt-4 rounded-2xl border border-plum/20 bg-blush/40 p-4 text-sm leading-relaxed";
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 pb-28 md:grid-cols-2 md:gap-12 md:px-8 md:py-12 md:pb-12">
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 pb-28 md:grid-cols-2 md:gap-12 md:px-8 md:py-12 md:pb-12">
 
       {/* GALERIE PHOTOS */}
       <div className="min-w-0 md:sticky md:top-24 md:self-start">
@@ -965,7 +965,7 @@ export default function ProductBuy({p}:{p:any}) {
         </a>
 
         {productBenefits&&(
-          <section className="mt-6 rounded-2xl border border-rose/20 bg-blush/20 p-5 sm:p-6">
+          <section className="mt-5 md:mt-6 rounded-2xl border border-rose/20 bg-blush/20 p-5 sm:p-6">
             <h2 className="font-serif text-xl text-plum">
               Bénéfices
             </h2>
@@ -979,7 +979,7 @@ export default function ProductBuy({p}:{p:any}) {
         )}
 
         {productIngredients&&(
-          <section className="mt-6 rounded-2xl border border-sand bg-white p-5 sm:p-6">
+          <section className="mt-5 md:mt-6 rounded-2xl border border-sand bg-white p-5 sm:p-6">
             <h2 className="font-serif text-xl text-plum">
               Ingrédients
             </h2>
@@ -994,7 +994,7 @@ export default function ProductBuy({p}:{p:any}) {
 
         {/* DESCRIPTION REPLIABLE */}
         {productDescription&&(
-          <section className="mt-9 rounded-2xl border border-sand bg-white p-5 sm:p-6">
+          <section className="mt-6 md:mt-9 rounded-2xl border border-sand bg-white p-5 sm:p-6">
             <h2 className="font-serif text-xl text-plum">
               Description du produit
             </h2>

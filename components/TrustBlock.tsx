@@ -42,7 +42,7 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
   ];
 
   return (
-    <section className="mx-auto mt-8 w-full max-w-6xl px-4 md:px-8" aria-label="Informations utiles">
+    <section className="mx-auto mt-6 md:mt-8 w-full max-w-6xl px-4 md:px-8" aria-label="Informations utiles">
       <div className="overflow-hidden rounded-2xl border border-sand bg-white">
         <div className="border-b border-sand px-5 py-4 sm:px-6">
           <h2 className="font-serif text-xl text-plum">Informations utiles</h2>
