@@ -114,9 +114,10 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
 
   if(!p)notFound();
 
-  const {data:allCategories}=await supabase
-    .from('categories')
-    .select('id,name,slug,parent_id');
+  const [{data:allCategories},{data:deliverySetting}]=await Promise.all([
+    supabase.from('categories').select('id,name,slug,parent_id'),
+    supabase.from('settings').select('value').eq('key','delivery').single()
+  ]);
 
   const categoryMap=new Map((allCategories||[]).map((category:any)=>[category.id,category]));
   const categoryTrail:any[]=[];
@@ -290,7 +291,7 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
         offers={activeOffers}
       />
 
-      <TrustBlock p={p}/>
+      <TrustBlock p={p} deliveryInfo={deliverySetting?.value||{}}/>
       <Reviews list={rl} avg={avg}/>
 
       <Suggestions
