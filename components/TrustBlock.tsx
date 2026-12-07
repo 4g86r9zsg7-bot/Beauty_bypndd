@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import {DELIVERY,PREORDER} from '@/lib/shop';
+import {eur} from '@/lib/supabase';
 
-export default function TrustBlock({p}:{p:any}){
+export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
   const availability=p.availability;
 
   let availabilityText=`En stock : livraison à domicile en ${DELIVERY}.`;
@@ -12,6 +13,18 @@ export default function TrustBlock({p}:{p:any}){
   }else if(availability==='soldout'||Number(p.stock||0)<=0){
     availabilityText='Article actuellement indisponible. Contactez-nous pour connaître son retour.';
   }
+
+  const zones=Array.isArray(deliveryInfo?.zones)?deliveryInfo.zones:[];
+  const standardZone=zones.find((zone:any)=>zone.city==='*');
+  const cityZones=zones.filter((zone:any)=>zone.city!=='*');
+  const deliveryFees=[
+    standardZone?.fee!=null?`Standard : ${eur(standardZone.fee)}`:null,
+    ...cityZones.map((zone:any)=>`${zone.city} : ${eur(zone.fee)}`)
+  ].filter(Boolean);
+  const shippingText=[
+    ...deliveryFees,
+    deliveryInfo?.free_over!=null?`Offerte dès ${eur(deliveryInfo.free_over)} d’achat`:null
+  ].filter(Boolean).join(' · ');
 
   const sections=[
     {
@@ -24,7 +37,7 @@ export default function TrustBlock({p}:{p:any}){
     },
     {
       title:'Livraison et paiement',
-      content:<>Paiement à la livraison. <Link href="/livraison" className="font-medium text-plum underline underline-offset-4">Voir les frais et conditions</Link>.</>
+      content:<>{shippingText&&<span className="mb-1 block">{shippingText}.</span>}Paiement à la livraison. <Link href="/livraison" className="font-medium text-plum underline underline-offset-4">Voir les frais et conditions</Link>.</>
     }
   ];
 
