@@ -206,7 +206,6 @@ export default function ProductBuy({p}:{p:any}) {
   const [touchStartX,setTouchStartX]=useState<number|null>(null);
   const [done,setDone]=useState(false);
   const [ack,setAck]=useState(false);
-  const [descriptionExpanded,setDescriptionExpanded]=useState(false);
   const productDescription=String(p.description??'').trim();
   const productIngredients=String(p.ingredients??'').trim();
   const productBenefits=String(p.benefits??'').trim();
@@ -954,60 +953,49 @@ export default function ProductBuy({p}:{p:any}) {
           <svg className="shrink-0 text-plum/45 transition group-hover:translate-x-0.5 group-hover:text-plum" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
 
-        {productBenefits&&(
-          <section className="mt-6 rounded-2xl border border-rose/20 bg-blush/20 p-5 sm:p-6">
-            <h2 className="font-serif text-xl text-plum">
-              Bénéfices
-            </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-ink/75">
-              {productBenefits}
-            </p>
-            <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
-              Bénéfices communiqués par le fabricant. Consultez l’emballage pour les informations et précautions les plus récentes.
-            </p>
-          </section>
-        )}
+        <div className="mt-6 space-y-3">
+          {productBenefits&&(
+            <details className="group overflow-hidden rounded-2xl border border-rose/20 bg-blush/20">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="font-serif text-lg text-plum">Bénéfices</span>
+                <span aria-hidden="true" className="text-lg text-plum transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="border-t border-rose/15 px-5 pb-5 pt-4">
+                <p className="whitespace-pre-line text-sm leading-7 text-ink/75">{productBenefits}</p>
+                <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
+                  Bénéfices communiqués par le fabricant. Consultez l’emballage pour les informations et précautions les plus récentes.
+                </p>
+              </div>
+            </details>
+          )}
 
-        {productIngredients&&(
-          <section className="mt-6 rounded-2xl border border-sand bg-white p-5 sm:p-6">
-            <h2 className="font-serif text-xl text-plum">
-              Ingrédients
-            </h2>
-            <p className="mt-3 whitespace-pre-line text-sm leading-7 text-ink/75">
-              {productIngredients}
-            </p>
-            <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
-              Consultez l’emballage du produit pour la liste la plus récente et les éventuelles précautions d’utilisation.
-            </p>
-          </section>
-        )}
+          {productIngredients&&(
+            <details className="group overflow-hidden rounded-2xl border border-sand bg-white">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="font-serif text-lg text-plum">Ingrédients</span>
+                <span aria-hidden="true" className="text-lg text-plum transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="border-t border-sand px-5 pb-5 pt-4">
+                <p className="whitespace-pre-line text-sm leading-7 text-ink/75">{productIngredients}</p>
+                <p className="mt-3 text-[11px] leading-relaxed text-ink/50">
+                  Consultez l’emballage du produit pour la liste la plus récente et les éventuelles précautions d’utilisation.
+                </p>
+              </div>
+            </details>
+          )}
 
-        {/* DESCRIPTION REPLIABLE */}
-        {productDescription&&(
-          <section className="mt-9 rounded-2xl border border-sand bg-white p-5 sm:p-6">
-            <h2 className="font-serif text-xl text-plum">
-              Description du produit
-            </h2>
-
-            <div className="relative mt-3">
-              <p className={`whitespace-pre-line text-sm leading-7 text-ink/75 ${
-                descriptionExpanded?'':'line-clamp-4'
-              }`}>
-                {productDescription}
-              </p>
-            </div>
-
-            {productDescription.length>220&&(
-              <button type="button"
-                onClick={()=>setDescriptionExpanded(value=>!value)}
-                aria-expanded={descriptionExpanded}
-                className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-plum underline decoration-rose/50 underline-offset-4 hover:text-rose">
-                {descriptionExpanded?'Voir moins':'Voir plus'}
-                <span>{descriptionExpanded?'↑':'↓'}</span>
-              </button>
-            )}
-          </section>
-        )}
+          {productDescription&&(
+            <details className="group overflow-hidden rounded-2xl border border-sand bg-white">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                <span className="font-serif text-lg text-plum">Description du produit</span>
+                <span aria-hidden="true" className="text-lg text-plum transition-transform group-open:rotate-180">⌄</span>
+              </summary>
+              <div className="border-t border-sand px-5 pb-5 pt-4">
+                <p className="whitespace-pre-line text-sm leading-7 text-ink/75">{productDescription}</p>
+              </div>
+            </details>
+          )}
+        </div>
 
       </div>
     </div>
