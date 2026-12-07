@@ -15,7 +15,7 @@ const lab=(p:any)=>
     :p.availability==='preorder'?'Précommande'
     :p.availability==='arrival'?'Arrivage':'';
 
-const norm=(s:any)=>String(s??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const norm=(s:any)=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
 const editDistance=(a:string,b:string)=>{
   const prev=Array.from({length:b.length+1},(_,i)=>i);
