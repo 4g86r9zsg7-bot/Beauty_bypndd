@@ -36,7 +36,6 @@ function initialSelection(groups:Group[],olderItems:any[],picks:Pick[]){
     const items=group.items
       .filter((p:any)=>p&&p.id&&p.availability!=='soldout'&&!used.has(p.id))
       .filter((p:any)=>group.tone!=='promo'||(Number(p.old_price)>Number(p.price)&&Number(p.price)>0))
-      .filter((p:any)=>!used.has(p.id))
       .slice(0,8);
     items.forEach((p:any)=>used.add(p.id));
     return {...group,items};
