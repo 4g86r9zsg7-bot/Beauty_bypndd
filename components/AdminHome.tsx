@@ -386,8 +386,48 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
             return 'Reçue il y a '+days+' j';
           };
           const isLate=(o:Order)=>Date.now()-new Date(o.created_at).getTime()>(o.status==='pending'?24:48)*3600000;
+          const lateOrders=taskGroups.flatMap(group=>group.orders).filter(isLate).sort(oldestFirst);
           return (
             <>
+              {lateOrders.length>0&&(
+                <div className="mt-4 rounded-xl border border-rose/30 bg-blush/40 p-3 sm:p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-rose">Priorité du jour</p>
+                      <p className="mt-1 text-sm font-semibold text-plum">
+                        {lateOrders.length} commande(s) à surveiller
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-ink/60">
+                        En attente depuis plus de 24 h ou en cours depuis plus de 48 h
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-rose px-3 py-1 text-xs font-semibold text-white">
+                      {lateOrders.length}
+                    </span>
+                  </div>
+                  <div className="mt-3 divide-y divide-rose/10 rounded-lg border border-rose/15 bg-white">
+                    {lateOrders.slice(0,3).map(o=>(
+                      <button key={o.id} type="button" onClick={()=>openOrder(o)} className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-blush/20">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose text-sm font-semibold text-white">!</span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-plum">
+                            {o.number?'#'+o.number:'Commande'} · {o.name||'Cliente'}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-ink/55">
+                            {statusLabels[o.status]||o.status} · {ageLabel(o.created_at)}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-plum">Ouvrir ›</span>
+                      </button>
+                    ))}
+                  </div>
+                  {lateOrders.length>3&&(
+                    <button type="button" onClick={()=>go('orders')} className="mt-2 text-xs font-semibold text-plum underline">
+                      Voir les {lateOrders.length} commandes à surveiller
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {taskGroups.map(group=>(
                   <div key={group.key} className="rounded-xl bg-blush/40 p-3">
