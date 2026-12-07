@@ -525,15 +525,15 @@ export default function Admin(){
   };
 
   const contactWhatsApp=(o:any)=>{
-    const firstName=String(o.name||'').trim().split(/\\s+/)[0]||'';
-    const message=`Bonjour ${firstName} 😊\\n\\nJe vous contacte au sujet de votre commande BeautyByPND. N’hésitez pas à nous répondre ici si vous avez une question.\\n\\nBeautyByPND 💕`;
+    const firstName=String(o.name||'').trim().split(/\s+/)[0]||'';
+    const message=`Bonjour ${firstName} 😊\n\nJe vous contacte au sujet de votre commande BeautyByPND. N’hésitez pas à nous répondre ici si vous avez une question.\n\nBeautyByPND 💕`;
     const phone=waNum(o.phone);
     if(!phone){setMsg('Numéro de téléphone manquant pour cette commande.');return;}
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
   };
 
   const copyOrderSummary=async(o:any)=>{
-    const items=(o.items||[]).map((item:any)=>`- ${item.qty} × ${item.name}${item.variant?` (${item.variant})`:''}${item.preorder?' [PRÉCOMMANDE]':''} : ${eur(Number(item.price||0)*Number(item.qty||0))}`).join('\\n');
+    const items=(o.items||[]).map((item:any)=>`- ${item.qty} × ${item.name}${item.variant?` (${item.variant})`:''}${item.preorder?' [PRÉCOMMANDE]':''} : ${eur(Number(item.price||0)*Number(item.qty||0))}`).join('\n');
     const summary=[
       `Commande #${o.number}`,
       `Client : ${o.name||'—'}`,
@@ -546,7 +546,7 @@ export default function Admin(){
       '',
       `Livraison : ${Number(o.delivery_fee)?eur(o.delivery_fee):'Offerte'}`,
       `Total : ${eur(o.total)}`
-    ].join('\\n');
+    ].join('\n');
     try{
       await navigator.clipboard.writeText(summary);
       setMsg(`Récapitulatif de la commande #${o.number} copié.`);
