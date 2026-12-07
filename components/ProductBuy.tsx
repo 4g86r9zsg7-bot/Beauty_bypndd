@@ -148,6 +148,8 @@ export default function ProductBuy({p}:{p:any}) {
 
   const viewContentSent=useRef(false);
   const purchaseButtonRef=useRef<HTMLButtonElement|null>(null);
+  const purchaseSectionRef=useRef<HTMLDivElement|null>(null);
+  const [showStickyPurchase,setShowStickyPurchase]=useState(false);
 
   useEffect(()=>{
     let cancelled=false;
@@ -198,6 +200,23 @@ export default function ProductBuy({p}:{p:any}) {
       if(timer)clearTimeout(timer);
     };
   },[p.id,p.name,p.price]);
+
+  useEffect(()=>{
+    const target=purchaseSectionRef.current;
+    if(!target)return;
+
+    if(!('IntersectionObserver' in window)){
+      setShowStickyPurchase(true);
+      return;
+    }
+
+    const observer=new IntersectionObserver(([entry])=>{
+      setShowStickyPurchase(!entry.isIntersecting);
+    },{threshold:0.1});
+
+    observer.observe(target);
+    return ()=>observer.disconnect();
+  },[]);
 
   const [legacyV,setLegacyV]=useState('');
   const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>({});
@@ -849,7 +868,7 @@ export default function ProductBuy({p}:{p:any}) {
         )}
 
         {/* ACHAT */}
-        <div id="product-purchase" className="mt-6 space-y-3">
+        <div id="product-purchase" ref={purchaseSectionRef} className="mt-6 space-y-3">
 
           {needV?(
             <p className="rounded-xl bg-blush/40 p-4 text-sm text-plum">
@@ -930,28 +949,32 @@ export default function ProductBuy({p}:{p:any}) {
           )}
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/90 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(35,15,25,0.08)] backdrop-blur-md md:hidden">
-          <div className="mx-auto flex max-w-xl items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/50">Prix</p>
-              <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
+        {showStickyPurchase&&(
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/90 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(35,15,25,0.08)] backdrop-blur-md md:hidden">
+            <div className="mx-auto flex max-w-xl items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/50">Prix</p>
+                <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
+              </div>
+              <button type="button"
+                onClick={()=>{
+                  if(needV|| (needAck&&!ack)){
+                    document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'});
+                    return;
+                  }
+                  purchaseButtonRef.current?.click();
+                }}
+                disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
+                className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+                {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
+              </button>
             </div>
-            <button type="button"
-              onClick={()=>{
-                if(needV|| (needAck&&!ack)){
-                  document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'});
-                  return;
-                }
-                purchaseButtonRef.current?.click();
-              }}
-              disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
-              className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
-              {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
-            </button>
           </div>
-        </div>
 
-        <a href={waQuestion()} className="group mt-3 flex w-full items-center gap-3 rounded-2xl border border-[#25D366]/20 bg-[#25D366]/[0.06] px-4 py-3 text-left transition hover:border-[#25D366]/40 hover:bg-[#25D366]/[0.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]">
+
+        )}
+
+        <a href={waQuestion()}        <a href={waQuestion()} className="group mt-3 flex w-full items-center gap-3 rounded-2xl border border-[#25D366]/20 bg-[#25D366]/[0.06] px-4 py-3 text-left transition hover:border-[#25D366]/40 hover:bg-[#25D366]/[0.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25D366]/10 text-[#159D50]">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M20.52 3.48A11.82 11.82 0 0 0 12.08 0C5.53 0 .2 5.33.2 11.88c0 2.1.55 4.16 1.6 5.98L.1 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.88-5.33 11.88-11.88 0-3.17-1.24-6.15-3.45-8.44ZM12.09 21.78a9.86 9.86 0 0 1-5.02-1.37l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 1 1 8.36 4.62Zm5.41-7.38c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.79-1.68-2.09-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.07-.8.38-.28.3-1.05 1.02-1.05 2.48s1.08 2.88 1.23 3.08c.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.13-.28-.2-.58-.35Z"/>
