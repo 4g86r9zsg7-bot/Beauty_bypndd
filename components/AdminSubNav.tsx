@@ -7,6 +7,7 @@ const ITEMS:[string,string,string][]=[
   ['/admin','/admin','Tableau de bord'],
   ['/admin?tab=orders','','Commandes'],
   ['/admin?tab=products','','Produits'],
+  ['/admin/gestion-produits','/admin/gestion-produits','Gestion groupée'],
   ['/admin/offres','/admin/offres','Offres & Packs'],
   ['/admin/categories','/admin/categories','Catégories & marques'],
   ['/admin/banniere','/admin/banniere','Bannière'],
