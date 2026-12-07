@@ -13,7 +13,7 @@ export default function Reviews({list,avg}:{list:any[];avg:number}){
   const count=reviews.length;
 
   return (
-    <section id="avis" aria-labelledby="reviews-title" className="mx-auto mt-12 w-full max-w-6xl scroll-mt-24 px-4 pb-4 md:px-8">
+    <section id="avis" aria-labelledby="reviews-title" className="mx-auto mt-8 md:mt-12 w-full max-w-6xl scroll-mt-24 px-4 pb-4 md:px-8">
       <div className="border-t border-sand pt-8 sm:pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
