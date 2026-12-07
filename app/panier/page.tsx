@@ -538,7 +538,7 @@ export default function Panier(){
 
   return(
     <>
-      <div className="mx-auto max-w-6xl px-4 py-8 md:py-12">
+      <div className="mx-auto max-w-6xl px-4 pt-8 pb-28 md:py-12">
 
         <div className="mb-7">
           <p className="text-xs uppercase tracking-[0.22em] text-rose">
@@ -555,6 +555,7 @@ export default function Panier(){
         </div>
 
         <form
+          id="checkout-form"
           onSubmit={submit}
           className="grid items-start gap-6 lg:grid-cols-[1.45fr_0.85fr]"
         >
@@ -962,7 +963,7 @@ export default function Panier(){
 
               <button
                 disabled={busy}
-                className={`${btn} mt-5 w-full bg-rose text-white shadow-md hover:bg-plum disabled:opacity-50`}
+                className={`${btn} mt-5 hidden w-full bg-rose text-white shadow-md hover:bg-plum disabled:opacity-50 sm:block`}
               >
                 {busy?'Validation…':'Valider ma commande'}
               </button>
@@ -990,6 +991,26 @@ export default function Panier(){
             </div>
           </aside>
         </form>
+      </div>
+
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/80 bg-white/95 px-4 pt-3 shadow-[0_-8px_24px_rgba(65,35,50,0.08)] backdrop-blur sm:hidden"
+        style={{paddingBottom:"max(0.75rem, env(safe-area-inset-bottom))"}}
+      >
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-[10px] uppercase tracking-[0.14em] text-ink/50">Total à payer</p>
+            <p className="truncate font-serif text-xl font-semibold text-plum">{eur(finalTotal,cur)}</p>
+          </div>
+          <button
+            type="submit"
+            form="checkout-form"
+            disabled={busy}
+            className="shrink-0 rounded-full bg-rose px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-plum active:scale-[0.98] disabled:opacity-50"
+          >
+            {busy?'Validation…':'Valider ma commande'}
+          </button>
+        </div>
       </div>
 
       <Suggestions title="Complétez votre commande" excludeCart limit={4}/>
