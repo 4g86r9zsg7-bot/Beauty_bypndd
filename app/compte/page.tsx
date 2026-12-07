@@ -98,7 +98,7 @@ export default function ComptePage(){
       {error&&<p role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message&&<p role="status" className="mt-5 rounded-xl border border-rose/20 bg-blush/40 p-3 text-sm text-plum">{message}</p>}
 
-      {!session?(
+      {!session||mode==='reset'?(
         <section className="mt-7 rounded-2xl border border-sand bg-white p-5 shadow-sm sm:p-7">
           {mode!=='forgot'&&mode!=='reset'&&<div className="flex gap-2 rounded-full bg-blush/40 p-1">
             <button type="button" onClick={()=>{setMode('login');setError('');setMessage('');}} className={`flex-1 rounded-full py-3 text-xs font-semibold uppercase tracking-wider ${mode==='login'?'bg-white text-plum shadow-sm':'text-ink/55'}`}>Connexion</button>
@@ -113,7 +113,6 @@ export default function ComptePage(){
             </label>}
             {mode==='reset'&&<label className="block text-sm text-ink/75">Confirmer le nouveau mot de passe
               <input required minLength={6} type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-sand px-4 py-3.5 outline-none focus:border-rose"/>
-            </label>
             </label>
             <button disabled={busy} className="w-full rounded-full bg-rose py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:bg-plum disabled:opacity-50">{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':mode==='forgot'?'Envoyer le lien':mode==='reset'?'Enregistrer le mot de passe':'Me connecter'}</button>
           </form>
