@@ -1154,13 +1154,58 @@ export default function Admin(){
 
   const upd=async(id:string,patch:any)=>{
     const product=prods.find(p=>p.id===id);
+    if(!product){setMsg('Produit introuvable. Actualise la liste puis réessaie.');return;}
+
     if(product&&hasObjVars(product)&&Object.prototype.hasOwnProperty.call(patch,'availability')){
       setMsg('Pour un produit avec variantes, modifie la disponibilité de chaque variante dans sa fiche produit. La disponibilité générale est calculée automatiquement.');
+      await load();
       return;
     }
+
+    if(Object.prototype.hasOwnProperty.call(patch,'price')){
+      const price=Number(patch.price);
+      if(!Number.isFinite(price)||price<0){
+        setMsg('Prix invalide : saisis un montant positif ou égal à zéro.');
+        await load();
+        return;
+      }
+      if(product.old_price!=null&&Number(product.old_price)>0&&Number(product.old_price)<=price){
+        setMsg('Le prix de vente doit rester inférieur à l’ancien prix. Corrige la promotion avant d’enregistrer.');
+        await load();
+        return;
+      }
+      patch={...patch,price};
+    }
+
+    if(Object.prototype.hasOwnProperty.call(patch,'old_price')){
+      const oldPrice=patch.old_price===null?null:Number(patch.old_price);
+      if(oldPrice!==null&&(!Number.isFinite(oldPrice)||oldPrice<0)){
+        setMsg('Ancien prix invalide : saisis un montant positif ou supprime-le.');
+        await load();
+        return;
+      }
+      const currentPrice=Object.prototype.hasOwnProperty.call(patch,'price')?Number(patch.price):Number(product.price||0);
+      if(oldPrice!==null&&oldPrice>0&&oldPrice<=currentPrice){
+        setMsg('L’ancien prix doit être supérieur au prix de vente.');
+        await load();
+        return;
+      }
+      patch={...patch,old_price:oldPrice};
+    }
+
+    if(Object.prototype.hasOwnProperty.call(patch,'stock')){
+      const stock=Number(patch.stock);
+      if(!Number.isInteger(stock)||stock<0){
+        setMsg('Stock invalide : saisis un nombre entier supérieur ou égal à zéro.');
+        await load();
+        return;
+      }
+      patch={...patch,stock};
+    }
+
     const {error}=await supabase.from('products').update(patch).eq('id',id);
-    if(error){setMsg('Modification impossible : '+error.message);return;}
-    await logActivity('Modification rapide produit','produit',id,product?.name||'Produit',patch);
+    if(error){setMsg('Modification impossible : '+error.message);await load();return;}
+    await logActivity('Modification rapide produit','produit',id,product.name||'Produit',patch);
     setMsg('Modification enregistrée.');
     await load();
   };
