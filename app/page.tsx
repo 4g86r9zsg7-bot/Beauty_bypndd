@@ -145,16 +145,16 @@ export default async function Home(){
       f:q=>q.not('old_price','is',null).not('availability','in','(arrival,preorder)')
     },
     {
-      tone:'immediat',
-      title:'Disponibles immédiatement',
-      href:'/categorie/tous',
-      f:q=>q.in('availability',['available','last']).gt('stock',0)
-    },
-    {
       tone:'coeur',
       title:'Coups de cœur',
       href:'/categorie/coups-de-coeur',
       f:q=>q.eq('featured',true)
+    },
+    {
+      tone:'immediat',
+      title:'Disponibles immédiatement',
+      href:'/categorie/tous',
+      f:q=>q.in('availability',['available','last']).gt('stock',0)
     },
     {
       tone:'precommandes',
