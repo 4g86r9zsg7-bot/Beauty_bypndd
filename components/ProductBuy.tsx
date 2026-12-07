@@ -390,7 +390,7 @@ export default function ProductBuy({p}:{p:any}) {
   const note="mt-4 rounded-2xl border border-plum/20 bg-blush/40 p-4 text-sm leading-relaxed";
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 pb-28 md:grid-cols-2 md:gap-12 md:px-8 md:py-12 md:pb-12">
+    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-6 pb-20 md:grid-cols-2 md:gap-12 md:px-8 md:py-12 md:pb-12">
 
       {/* GALERIE PHOTOS */}
       <div className="min-w-0 md:sticky md:top-24 md:self-start">
