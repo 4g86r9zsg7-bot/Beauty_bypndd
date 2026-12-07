@@ -1579,7 +1579,7 @@ export default function Admin(){
                     </button>
                     {waNum(customer.phone)&&(()=>{
                       const hasActiveOrder=customer.orders.some((order:any)=>!['delivered','cancelled'].includes(order.status));
-                      const firstName=String(customer.name||'').trim().split(/\\s+/)[0]||'Bonjour';
+                      const firstName=String(customer.name||'').trim().split(/\s+/)[0]||'Bonjour';
                       const message=hasActiveOrder
                         ?`Bonjour ${firstName} 😊 Nous revenons vers vous concernant votre commande BeautyByPND. N’hésitez pas à nous contacter si vous avez une question. 💕`
                         :customer.deliveredCount>0
