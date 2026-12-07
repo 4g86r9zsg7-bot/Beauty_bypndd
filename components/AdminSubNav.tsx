@@ -6,6 +6,7 @@ import {usePathname} from 'next/navigation';
 const ITEMS:[string,string,string][]=[
   ['/admin','/admin','Tableau de bord'],
   ['/admin?tab=orders','','Commandes'],
+  ['/admin/clients','/admin/clients','Clients'],
   ['/admin?tab=products','','Produits'],
   ['/admin/gestion-produits','/admin/gestion-produits','Gestion groupée'],
   ['/admin/offres','/admin/offres','Offres & Packs'],
