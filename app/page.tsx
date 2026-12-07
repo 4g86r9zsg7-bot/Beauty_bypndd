@@ -334,32 +334,28 @@ export default async function Home(){
             </p>
             <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:gap-5">
+          <div className="mt-9 grid grid-cols-2 justify-items-center gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4 xl:gap-x-8">
             {top.map((x:any)=>(
               <Link
                 key={x.id}
                 href={`/categorie/${x.slug}`}
-                className="group min-w-0 overflow-hidden rounded-2xl border border-[#EAD9E0] bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#C6A15B]/70 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
+                className="group flex w-full min-w-0 flex-col items-center rounded-2xl px-2 py-2 text-center transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
               >
-                <span className="relative block aspect-[5/4] overflow-hidden bg-gradient-to-br from-[#f4e6eb] to-white">
+                <span className="relative block aspect-square w-32 overflow-hidden rounded-full border-[3px] border-white bg-gradient-to-br from-[#f4e6eb] to-[#fffafc] shadow-[0_3px_14px_rgba(75,28,53,0.12)] ring-1 ring-[#C6A15B]/55 transition duration-300 group-hover:shadow-[0_7px_22px_rgba(75,28,53,0.18)] group-hover:ring-[#C6A15B] sm:w-36 lg:w-40">
                   <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl text-plum/35">
                     {x.name.charAt(0)}
                   </span>
                   <img
                     src={x.image_url||`/categories/${x.slug}.jpg`}
-                    alt=""
+                    alt={x.name}
                     loading="lazy"
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full rounded-full object-cover transition duration-500 group-hover:scale-110"
                   />
-                  <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#210d19]/55 to-transparent"/>
-                  <span className="absolute bottom-2.5 left-2.5 right-2.5 text-left text-sm font-semibold leading-tight text-white drop-shadow sm:bottom-3 sm:left-3 sm:right-3 sm:text-base">
-                    {x.name}
-                  </span>
                 </span>
-                <span className="flex min-h-10 items-center justify-between gap-2 px-3 py-2 text-[10px] font-medium uppercase tracking-[0.12em] text-plum sm:px-4 sm:text-[11px]">
-                  <span className="truncate">Découvrir</span>
-                  <span aria-hidden="true" className="shrink-0 text-base transition-transform group-hover:translate-x-1">→</span>
+                <span className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 text-center font-serif text-base font-semibold leading-tight text-plum transition-colors group-hover:text-rose sm:text-lg">
+                  <span className="line-clamp-2">{x.name}</span>
+                  <span aria-hidden="true" className="shrink-0 text-sm text-[#C6A15B] transition-transform group-hover:translate-x-1">→</span>
                 </span>
               </Link>
             ))}
