@@ -909,7 +909,8 @@ function normalizeWooCommerceProduct(data: any, sourceUrl: string) {
 
 /* ROUTE API */
 
-// Best-effort only: this in-memory limit is per serverless instance, not global.\nconst importRateLimit = new Map<string, { count: number; resetAt: number }>();
+// Best-effort only: this in-memory limit is per serverless instance, not global.
+const importRateLimit = new Map<string, { count: number; resetAt: number }>();
 const IMPORT_RATE_WINDOW_MS = 60_000;
 const IMPORT_RATE_MAX = 8;
 const MAX_REQUEST_BODY = 4_096;
