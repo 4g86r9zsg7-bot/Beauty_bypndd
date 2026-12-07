@@ -148,6 +148,8 @@ export default function ProductBuy({p}:{p:any}) {
 
   const viewContentSent=useRef(false);
   const purchaseButtonRef=useRef<HTMLButtonElement|null>(null);
+  const purchaseSectionRef=useRef<HTMLDivElement|null>(null);
+  const [showStickyPurchase,setShowStickyPurchase]=useState(false);
 
   useEffect(()=>{
     let cancelled=false;
@@ -198,6 +200,23 @@ export default function ProductBuy({p}:{p:any}) {
       if(timer)clearTimeout(timer);
     };
   },[p.id,p.name,p.price]);
+
+  useEffect(()=>{
+    const target=purchaseSectionRef.current;
+    if(!target)return;
+
+    if(!('IntersectionObserver' in window)){
+      setShowStickyPurchase(true);
+      return;
+    }
+
+    const observer=new IntersectionObserver(([entry])=>{
+      setShowStickyPurchase(!entry.isIntersecting);
+    },{threshold:0.1});
+
+    observer.observe(target);
+    return ()=>observer.disconnect();
+  },[]);
 
   const [legacyV,setLegacyV]=useState('');
   const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>({});
@@ -849,7 +868,7 @@ export default function ProductBuy({p}:{p:any}) {
         )}
 
         {/* ACHAT */}
-        <div id="product-purchase" className="mt-6 space-y-3">
+        <div id="product-purchase" ref={purchaseSectionRef} className="mt-6 space-y-3">
 
           {needV?(
             <p className="rounded-xl bg-blush/40 p-4 text-sm text-plum">
@@ -930,26 +949,30 @@ export default function ProductBuy({p}:{p:any}) {
           )}
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/90 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(35,15,25,0.08)] backdrop-blur-md md:hidden">
-          <div className="mx-auto flex max-w-xl items-center gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/50">Prix</p>
-              <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
+        {showStickyPurchase&&(
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-sand/90 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_28px_rgba(35,15,25,0.08)] backdrop-blur-md md:hidden">
+            <div className="mx-auto flex max-w-xl items-center gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/50">Prix</p>
+                <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
+              </div>
+              <button type="button"
+                onClick={()=>{
+                  if(needV|| (needAck&&!ack)){
+                    document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'});
+                    return;
+                  }
+                  purchaseButtonRef.current?.click();
+                }}
+                disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
+                className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+                {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
+              </button>
             </div>
-            <button type="button"
-              onClick={()=>{
-                if(needV|| (needAck&&!ack)){
-                  document.getElementById('product-purchase')?.scrollIntoView({behavior:'smooth',block:'center'});
-                  return;
-                }
-                purchaseButtonRef.current?.click();
-              }}
-              disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
-              className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
-              {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
-            </button>
           </div>
-        </div>
+
+
+        )}
 
         <a href={waQuestion()} className="group mt-3 flex w-full items-center gap-3 rounded-2xl border border-[#25D366]/20 bg-[#25D366]/[0.06] px-4 py-3 text-left transition hover:border-[#25D366]/40 hover:bg-[#25D366]/[0.10] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#25D366]/10 text-[#159D50]">
