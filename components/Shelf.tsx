@@ -58,7 +58,7 @@ export default function Shelf({tone,title,href,items}:{tone:string;title:string;
           tabIndex={0}
           className="-mx-4 mt-7 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth scroll-pl-4 px-4 pb-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose/60 md:mx-0 md:scroll-pl-0 md:gap-x-5 md:px-0 [scrollbar-width:thin] [scrollbar-color:#b78b9d_transparent]"
         >
-          {items.map((p:any)=><div data-shelf-card key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[42%] md:w-[calc(25%-15px)]"><ProductCard p={p}/></div>)}
+          {items.map((p:any)=><div data-shelf-card key={p.id} className="w-[46%] shrink-0 snap-start sm:w-[42%] md:w-[calc(25%-15px)]"><ProductCard p={p} presentation="home"/></div>)}
         </div>
         <p className="mt-1 text-center text-[10px] text-ink/55">Faites glisser les produits ou utilisez les flèches pour parcourir la sélection.</p>
       </div>

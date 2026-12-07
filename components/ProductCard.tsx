@@ -6,11 +6,13 @@ import HeartButton from '@/components/HeartButton';
 export default function ProductCard({
   p,
   imageFit='cover',
-  highlightPromo=false
+  highlightPromo=false,
+  presentation='default'
 }:{
   p:any;
   imageFit?:'cover'|'contain';
   highlightPromo?:boolean;
+  presentation?:'default'|'home';
 }){
   const imgs:string[]=p.images||[];
   const variants=Array.isArray(p.variants)?p.variants:[];
@@ -43,8 +45,10 @@ export default function ProductCard({
     p.commercial_range==='petit_prix'?'Petit prix':p.commercial_range==='marques'?'Marques':p.commercial_range==='premium'?'Premium':null
   ].filter(Boolean).join(' · ');
 
+  const homePresentation=presentation==='home';
+
   return (
-    <div className="group relative isolate min-w-0">
+    <div className={`group relative isolate min-w-0 ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
       <div className="block">
         <div className={`relative overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
           imageFit==='contain'?'aspect-square':'aspect-[4/5]'
@@ -75,9 +79,9 @@ export default function ProductCard({
             />
           )}
 
-          <div className="absolute left-2 top-2 flex max-w-[85%] flex-col items-start gap-1.5">
+          <div className={`absolute left-2 top-2 flex max-w-[92%] items-start ${homePresentation?'flex-row flex-wrap gap-1':'flex-col gap-1.5'}`}>
             {badges.slice(0,2).map(b=>(
-              <span key={b.t} className={`rounded-full px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.1em] shadow-sm ${b.c}`}>
+              <span key={b.t} className={`rounded-full font-semibold shadow-sm whitespace-nowrap ${homePresentation?'px-2 py-1 text-[8px] tracking-[0.04em]':'px-2.5 py-1.5 text-[9px] tracking-[0.1em]'} ${b.c}`}>
                 {b.t}
               </span>
             ))}
