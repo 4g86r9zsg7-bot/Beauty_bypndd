@@ -517,24 +517,31 @@ export default function Admin(){
 
   const exportCsv=()=>{
     const r=[
-      ['N','Date','Client','Tel','Ville','Adresse','Total','Statut'],
-      ...orders.map(o=>[
-        o.number,o.created_at,o.name,o.phone,o.city,o.address,o.total,o.status
+      ['N°','Date','Client','Téléphone','Ville','Adresse','Articles','Frais de livraison (DH)','Total (DH)','Statut'],
+      ...shownO.map(o=>[
+        o.number,
+        o.created_at?new Date(o.created_at).toLocaleString('fr-FR'):'',
+        o.name,
+        o.phone,
+        o.city,
+        o.address,
+        (o.items||[]).map((item:any)=>`${item.qty} × ${item.name}${item.variant?` (${item.variant})`:''}`).join(' | '),
+        Number(o.delivery_fee)||0,
+        Number(o.total)||0,
+        SL[o.status]||o.status
       ])
     ];
 
+    const csv='\\uFEFF'+r.map(x=>
+      x.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(';')
+    ).join('\\r\\n');
+
     const a=document.createElement('a');
-
-    a.href=URL.createObjectURL(
-      new Blob([
-        r.map(x=>
-          x.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')
-        ).join('\n')
-      ],{type:'text/csv'})
-    );
-
-    a.download='commandes.csv';
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.href=url;
+    a.download='commandes-beautybypnd.csv';
     a.click();
+    URL.revokeObjectURL(url);
   };
 
   // Importation du produit et de ses variantes, couleurs comprises.
