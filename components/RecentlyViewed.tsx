@@ -65,7 +65,7 @@ export default function RecentlyViewed({product}:{product:any}){
   if(!recent.length)return null;
 
   return (
-    <section aria-label="Produits récemment consultés" className="mx-auto mt-12 w-full max-w-6xl px-4 md:px-8">
+    <section aria-label="Produits récemment consultés" className="mx-auto mt-8 md:mt-12 w-full max-w-6xl px-4 md:px-8">
       <div className="mb-6">
         <p className="text-[10px] uppercase tracking-[0.3em] text-rose">Votre historique</p>
         <h2 className="mt-2 font-serif text-3xl text-plum md:text-4xl">Récemment consultés</h2>
