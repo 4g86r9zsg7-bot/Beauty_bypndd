@@ -6,9 +6,10 @@ import {supabase,eur} from '@/lib/supabase';
 
 export default function ComptePage(){
   const [session,setSession]=useState<any>(null);
-  const [mode,setMode]=useState<'login'|'signup'>('login');
+  const [mode,setMode]=useState<'login'|'signup'|'forgot'|'reset'>('login');
   const [email,setEmail]=useState('');
   const [password,setPassword]=useState('');
+  const [confirmPassword,setConfirmPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
@@ -25,7 +26,14 @@ export default function ComptePage(){
 
   useEffect(()=>{
     supabase.auth.getSession().then(({data})=>setSession(data.session));
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>setSession(next));
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{
+      setSession(next);
+      if(event==='PASSWORD_RECOVERY'){
+        setMode('reset');
+        setError('');
+        setMessage('Choisissez votre nouveau mot de passe.');
+      }
+    });
     return ()=>subscription.unsubscribe();
   },[]);
 
@@ -40,7 +48,23 @@ export default function ComptePage(){
     setError('');
     setMessage('');
     try{
-      if(mode==='signup'){
+      if(mode==='forgot'){
+        const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{
+          redirectTo:`${window.location.origin}/compte`
+        });
+        if(error)throw error;
+        setMessage('Si cette adresse possède un compte, un lien de réinitialisation vient de lui être envoyé. Vérifiez aussi vos courriers indésirables.');
+      }else if(mode==='reset'){
+        if(password.length<6)throw new Error('Le mot de passe doit contenir au moins 6 caractères.');
+        if(password!==confirmPassword)throw new Error('Les deux mots de passe ne correspondent pas.');
+        const {error}=await supabase.auth.updateUser({password});
+        if(error)throw error;
+        setPassword('');
+        setConfirmPassword('');
+        setMode('login');
+        setMessage('Votre mot de passe a été modifié. Vous pouvez maintenant vous connecter.');
+        await supabase.auth.signOut();
+      }else if(mode==='signup'){
         const {data,error}=await supabase.auth.signUp({email:email.trim(),password});
         if(error)throw error;
         if(data.session)setSession(data.session);
@@ -76,19 +100,25 @@ export default function ComptePage(){
 
       {!session?(
         <section className="mt-7 rounded-2xl border border-sand bg-white p-5 shadow-sm sm:p-7">
-          <div className="flex gap-2 rounded-full bg-blush/40 p-1">
+          {mode!=='forgot'&&mode!=='reset'&&<div className="flex gap-2 rounded-full bg-blush/40 p-1">
             <button type="button" onClick={()=>{setMode('login');setError('');setMessage('');}} className={`flex-1 rounded-full py-3 text-xs font-semibold uppercase tracking-wider ${mode==='login'?'bg-white text-plum shadow-sm':'text-ink/55'}`}>Connexion</button>
             <button type="button" onClick={()=>{setMode('signup');setError('');setMessage('');}} className={`flex-1 rounded-full py-3 text-xs font-semibold uppercase tracking-wider ${mode==='signup'?'bg-white text-plum shadow-sm':'text-ink/55'}`}>Créer un compte</button>
-          </div>
+          </div>}
           <form onSubmit={submit} className="mt-6 space-y-4">
             <label className="block text-sm text-ink/75">Adresse e-mail
               <input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-sand px-4 py-3.5 outline-none focus:border-rose"/>
             </label>
-            <label className="block text-sm text-ink/75">Mot de passe
-              <input required minLength={6} type="password" autoComplete={mode==='signup'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-sand px-4 py-3.5 outline-none focus:border-rose"/>
+            {mode!=='forgot'&&<label className="block text-sm text-ink/75">{mode==='reset'?'Nouveau mot de passe':'Mot de passe'}
+              <input required minLength={6} type="password" autoComplete={mode==='signup'||mode==='reset'?'new-password':'current-password'} value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-sand px-4 py-3.5 outline-none focus:border-rose"/>
+            </label>}
+            {mode==='reset'&&<label className="block text-sm text-ink/75">Confirmer le nouveau mot de passe
+              <input required minLength={6} type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-sand px-4 py-3.5 outline-none focus:border-rose"/>
             </label>
-            <button disabled={busy} className="w-full rounded-full bg-rose py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:bg-plum disabled:opacity-50">{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':'Me connecter'}</button>
+            </label>
+            <button disabled={busy} className="w-full rounded-full bg-rose py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:bg-plum disabled:opacity-50">{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':mode==='forgot'?'Envoyer le lien':mode==='reset'?'Enregistrer le mot de passe':'Me connecter'}</button>
           </form>
+          {mode==='login'&&<button type="button" onClick={()=>{setMode('forgot');setError('');setMessage('');}} className="mt-4 w-full text-center text-xs text-rose underline">Mot de passe oublié ?</button>}
+          {(mode==='forgot'||mode==='reset')&&<button type="button" onClick={()=>{setMode('login');setError('');setMessage('');}} className="mt-4 w-full text-center text-xs text-rose underline">Retour à la connexion</button>}
           <p className="mt-4 text-center text-xs leading-relaxed text-ink/50">Vos données et commandes restent accessibles uniquement après connexion à votre compte.</p>
         </section>
       ):(
