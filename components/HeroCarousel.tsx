@@ -33,19 +33,19 @@ export default function HeroCarousel({
 
   const slides=[
     {
-      eyebrow:'Nouveauté exclusive',
-      title:'Le luxe à petit prix',
-      subtitle:'Votre beauté, vos marques préférées, vos petits prix.',
-      button:'Voir les nouveautés',
-      href:'/categorie/nouveautes',
-      second:'Voir les bonnes affaires',
-      secondHref:'/categorie/promotions',
+      eyebrow:'Bienvenue chez BeautyByPND',
+      title:'L’élégance au féminin',
+      subtitle:'Beauté, parfums et mode : découvrez vos marques préférées, soigneusement sélectionnées.',
+      button:'Découvrir la boutique',
+      href:'/categorie/tous',
+      second:'Voir les nouveautés',
+      secondHref:'/categorie/nouveautes',
       image:src
     },
     {
       eyebrow:'Les dernières tendances',
       title:'Nouveautés',
-      subtitle:'Découvrez toutes nos dernières nouveautés : beauté, mode et accessoires.',
+      subtitle:'Découvrez nos dernières sélections beauté, mode et accessoires.',
       button:'Découvrir les nouveautés',
       href:'/categorie/nouveautes',
       second:'Nos coups de cœur',
@@ -80,7 +80,7 @@ export default function HeroCarousel({
       }}
     >
       <div
-        className="relative min-h-[520px] overflow-hidden sm:min-h-[540px]"
+        className="relative min-h-[455px] overflow-hidden sm:min-h-[470px] md:min-h-[490px]"
         role="region"
         aria-roledescription="carrousel"
         aria-label="Sélection à la une"
@@ -91,7 +91,7 @@ export default function HeroCarousel({
             style={{
               background:active===2
                 ?'radial-gradient(60% 70% at 78% 35%,rgba(198,161,91,.22),transparent 62%),linear-gradient(118deg,#14040c 0%,#3B0F27 45%,#2a0a1b 100%)'
-                :'radial-gradient(60% 70% at 78% 35%,rgba(238,111,176,.28),transparent 62%),linear-gradient(118deg,#14040c 0%,#3B0F27 45%,#2a0a1b 100%)'
+                :'radial-gradient(60% 70% at 78% 35%,rgba(238,111,176,.24),transparent 62%),linear-gradient(118deg,#14040c 0%,#3B0F27 45%,#2a0a1b 100%)'
             }}
           />
           {slide.image?(
@@ -102,50 +102,51 @@ export default function HeroCarousel({
               aria-hidden="true"
               fetchPriority={active===0?'high':'auto'}
               decoding="async"
-              className="absolute bottom-0 left-0 h-[245px] w-full object-cover object-center opacity-85 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none sm:h-[270px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[62%] md:object-center"
+              className="absolute bottom-0 left-0 h-[205px] w-full object-cover object-center opacity-75 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none sm:h-[225px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[59%] md:object-center"
             />
           ):(
-            <div className="absolute bottom-0 right-0 hidden h-full w-[62%] items-center justify-center md:flex">
+            <div className="absolute bottom-0 right-0 hidden h-full w-[59%] items-center justify-center md:flex">
               <span className="font-serif text-7xl italic text-[#EE6FB0]/50">
                 {active===1?'Nouveautés':'Offres exclusives'}
               </span>
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#14040c]/95 via-[#240817]/65 to-[#240817]/10 md:to-transparent"/>
-          <div className="absolute inset-x-0 bottom-0 h-[290px] bg-gradient-to-t from-[#14040c]/35 via-[#14040c]/15 to-transparent md:hidden"/>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#14040c]/95 via-[#240817]/70 to-[#240817]/15 md:to-transparent"/>
+          <div className="absolute inset-x-0 bottom-0 h-[235px] bg-gradient-to-t from-[#14040c]/55 via-[#14040c]/15 to-transparent md:hidden"/>
+          <div className="absolute inset-y-0 left-0 hidden w-1 bg-gradient-to-b from-[#EE6FB0]/0 via-[#EE6FB0]/70 to-[#C6A15B]/0 md:block"/>
         </div>
 
-        <div className="relative mx-auto flex min-h-[520px] max-w-[1500px] items-start px-5 pb-28 pt-9 sm:min-h-[540px] sm:px-6 sm:pt-12 md:items-center md:pb-20 md:pt-14 lg:px-10">
+        <div className="relative mx-auto flex min-h-[455px] max-w-[1500px] items-start px-5 pb-24 pt-8 sm:min-h-[470px] sm:px-6 sm:pt-10 md:min-h-[490px] md:items-center md:pb-20 md:pt-12 lg:px-10">
           <div className="w-full md:max-w-[54%]">
-            <span className="inline-flex max-w-full items-center rounded-full border border-white/30 bg-white/[0.08] px-4 py-2 text-[9px] uppercase tracking-[0.2em] backdrop-blur-sm sm:px-5 sm:text-[10px] sm:tracking-[0.28em]">
+            <span className="inline-flex max-w-full items-center rounded-full border border-[#EE6FB0]/45 bg-white/[0.08] px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-sm sm:text-[10px] sm:tracking-[0.26em]">
               {slide.eyebrow}
             </span>
 
-            <p className="mt-6 text-[9px] uppercase tracking-[0.22em] text-white/75 sm:mt-7 sm:text-[11px] sm:tracking-[0.32em]">
-              Beauté, mode &amp; accessoires
+            <p className="mt-5 text-[9px] uppercase tracking-[0.22em] text-[#F3C5D8] sm:mt-6 sm:text-[10px] sm:tracking-[0.3em]">
+              Beauté · Parfums · Mode
             </p>
 
-            <h1 className="mt-3 max-w-2xl break-words font-serif text-[2.65rem] leading-[1.04] sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="mt-3 max-w-2xl break-words font-serif text-[2.55rem] leading-[1.02] sm:text-5xl md:text-6xl lg:text-7xl">
               {slide.title}
             </h1>
 
-            <div className="mt-4 h-[2px] w-32 bg-gradient-to-r from-[#EE6FB0] to-transparent sm:w-44"/>
+            <div className="mt-4 h-px w-24 bg-gradient-to-r from-[#C6A15B] via-[#EE6FB0] to-transparent sm:w-36"/>
 
-            <p className="mt-4 max-w-md font-serif text-base leading-relaxed text-white/90 sm:mt-5 sm:text-xl">
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:mt-5 sm:text-base">
               {slide.subtitle}
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
               <Link
                 href={slide.href}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#EE6FB0] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#2a0a1b] shadow-[0_0_30px_rgba(238,111,176,.35)] transition hover:brightness-110 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#EE6FB0] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#2a0a1b] shadow-[0_0_26px_rgba(238,111,176,.25)] transition hover:brightness-110 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
               >
                 {slide.button} →
               </Link>
 
               <Link
                 href={slide.secondHref}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#EE6FB0]/80 bg-[#14040c]/35 px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-sm transition hover:bg-white/10 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/45 bg-[#14040c]/30 px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-sm transition hover:border-[#EE6FB0] hover:bg-white/10 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
               >
                 {slide.second}
               </Link>
@@ -153,12 +154,12 @@ export default function HeroCarousel({
           </div>
         </div>
 
-        <div className="absolute bottom-5 left-0 right-0 z-20 flex items-center justify-center gap-4 md:bottom-7">
+        <div className="absolute bottom-4 left-0 right-0 z-20 flex items-center justify-center gap-4 md:bottom-6">
           <button
             type="button"
             aria-label="Bannière précédente"
             onClick={()=>setActive(current=>(current+2)%3)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE6FB0]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE6FB0]"
           >‹</button>
 
           <div className="flex items-center gap-2" aria-label={`Bannière ${active+1} sur 3`}>
@@ -180,12 +181,12 @@ export default function HeroCarousel({
             type="button"
             aria-label="Bannière suivante"
             onClick={()=>setActive(current=>(current+1)%3)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE6FB0]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE6FB0]"
           >›</button>
         </div>
       </div>
 
-      <div className="relative mx-auto -mt-1 w-full max-w-2xl px-4 pb-6 sm:px-5 md:pb-7">
+      <div className="relative mx-auto -mt-1 w-full max-w-2xl px-4 pb-5 sm:px-5 md:pb-6">
         {search}
       </div>
     </section>
