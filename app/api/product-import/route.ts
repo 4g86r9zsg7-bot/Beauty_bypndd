@@ -926,6 +926,12 @@ function allowImportRequest(ip: string): boolean {
   const now = Date.now();
   const current = importRateLimit.get(ip);
 
+  if (importRateLimit.size > 1_000) {
+    for (const [key, value] of importRateLimit) {
+      if (value.resetAt <= now) importRateLimit.delete(key);
+    }
+  }
+
   if (!current || current.resetAt <= now) {
     importRateLimit.set(ip, { count: 1, resetAt: now + IMPORT_RATE_WINDOW_MS });
     return true;
@@ -938,7 +944,7 @@ function allowImportRequest(ip: string): boolean {
 
 async function requireAdmin(request: NextRequest): Promise<boolean> {
   const authorization = request.headers.get('authorization') || '';
-  const token = authorization.match(/^Bearer\\s+(.+)$/i)?.[1]?.trim();
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
   if (!token) return false;
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://aiuraeivdfihnialarfz.supabase.co';
@@ -950,6 +956,7 @@ async function requireAdmin(request: NextRequest): Promise<boolean> {
   try {
     const client = createClient(supabaseUrl, supabaseKey, {
       auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
     });
     const { data: { user }, error: userError } = await client.auth.getUser(token);
     if (userError || !user) return false;
