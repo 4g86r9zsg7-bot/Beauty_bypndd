@@ -80,7 +80,7 @@ export default function HeroCarousel({
       }}
     >
       <div
-        className="relative min-h-[455px] overflow-hidden sm:min-h-[470px] md:min-h-[490px]"
+        className="relative min-h-[420px] overflow-hidden sm:min-h-[440px] md:min-h-[490px]"
         role="region"
         aria-roledescription="carrousel"
         aria-label="Sélection à la une"
@@ -102,7 +102,7 @@ export default function HeroCarousel({
               aria-hidden="true"
               fetchPriority={active===0?'high':'auto'}
               decoding="async"
-              className="absolute bottom-0 left-0 h-[205px] w-full object-cover object-center opacity-75 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none sm:h-[225px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[59%] md:object-center"
+              className="absolute bottom-0 left-0 h-[185px] w-full object-cover object-center opacity-75 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none sm:h-[200px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[59%] md:object-center"
             />
           ):(
             <div className="absolute bottom-0 right-0 hidden h-full w-[59%] items-center justify-center md:flex">
@@ -116,7 +116,7 @@ export default function HeroCarousel({
           <div className="absolute inset-y-0 left-0 hidden w-1 bg-gradient-to-b from-[#EE6FB0]/0 via-[#EE6FB0]/70 to-[#C6A15B]/0 md:block"/>
         </div>
 
-        <div className="relative mx-auto flex min-h-[455px] max-w-[1500px] items-start px-5 pb-24 pt-8 sm:min-h-[470px] sm:px-6 sm:pt-10 md:min-h-[490px] md:items-center md:pb-20 md:pt-12 lg:px-10">
+        <div className="relative mx-auto flex min-h-[420px] max-w-[1500px] items-start px-5 pb-24 pt-8 sm:min-h-[440px] sm:px-6 sm:pt-10 md:min-h-[490px] md:items-center md:pb-20 md:pt-12 lg:px-10">
           <div className="w-full md:max-w-[54%]">
             <span className="inline-flex max-w-full items-center rounded-full border border-[#EE6FB0]/45 bg-white/[0.08] px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-sm sm:text-[10px] sm:tracking-[0.26em]">
               {slide.eyebrow}
