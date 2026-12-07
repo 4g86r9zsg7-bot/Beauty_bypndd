@@ -378,7 +378,7 @@ export default async function Home(){
 
       {/* MARQUES */}
       {brands.length>0&&(
-        <section className="relative left-1/2 mt-16 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-b from-white to-[#FCF8F8] py-14 text-center">
+        <section className="relative left-1/2 mt-14 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-b from-white to-[#FCF8F8] py-12 text-center">
 
           <div className="mx-auto max-w-6xl px-4">
 
@@ -396,14 +396,14 @@ export default async function Home(){
 
             <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
 
-            <div className="mt-9 -mx-4 flex items-center gap-6 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:justify-center md:gap-x-12 md:gap-y-7 md:overflow-visible md:px-0">
+            <div className="mt-8 -mx-4 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-4 pb-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-4 md:overflow-visible md:px-0">
 
               {brands.map((x:any)=>(
                 <Link
                   key={x.id}
                   href={`/categorie/tous?brand=${x.id}`}
                   aria-label={x.name}
-                  className="flex h-16 w-[132px] shrink-0 items-center justify-center rounded-xl bg-white px-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md md:w-[148px]"
+                  className="group flex h-[76px] w-[142px] shrink-0 snap-start items-center justify-center rounded-2xl border border-[#eadde2] bg-white/80 px-4 transition duration-300 hover:-translate-y-1 hover:border-[#C6A15B]/70 hover:bg-white hover:shadow-[0_8px_22px_rgba(75,28,53,0.08)] md:w-[156px]"
                 >
                   {x.logo_url?(
                     <img
@@ -411,10 +411,10 @@ export default async function Home(){
                       alt={x.name}
                       loading="lazy"
                       decoding="async"
-                      className="max-h-10 max-w-full object-contain mix-blend-multiply"
+                      className="max-h-11 max-w-full object-contain mix-blend-multiply transition duration-300 group-hover:scale-[1.04]"
                     />
                   ):(
-                    <span className="text-center font-serif text-[15px] uppercase leading-tight tracking-[0.12em] text-black">
+                    <span className="text-center font-serif text-[14px] uppercase leading-tight tracking-[0.13em] text-plum transition-colors group-hover:text-rose">
                       {x.name}
                     </span>
                   )}
