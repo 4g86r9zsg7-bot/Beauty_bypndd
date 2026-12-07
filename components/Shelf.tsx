@@ -34,12 +34,12 @@ export default function Shelf({tone,title,href,items}:{tone:string;title:string;
   const arrow='flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/30 bg-white text-xl leading-none text-plum transition hover:border-plum hover:bg-plum hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2';
 
   return (
-    <section aria-labelledby={shelfId+'-title'} className={'relative left-1/2 mt-10 w-screen -translate-x-1/2 py-8 sm:py-10 '+t.band}>
+    <section aria-labelledby={shelfId+'-title'} className={'relative left-1/2 mt-7 w-screen -translate-x-1/2 py-6 sm:py-8 '+t.band}>
       <div className="mx-auto max-w-6xl px-4">
         <div className={'flex flex-col gap-4 '+(t.center?'items-center text-center':'sm:flex-row sm:items-end sm:justify-between')}>
           <div>
             <p className="text-[11px] uppercase tracking-[0.3em] text-rose">{t.kicker}</p>
-            <h2 id={shelfId+'-title'} className="mt-2 font-serif text-3xl text-plum md:text-4xl">{title}</h2>
+            <h2 id={shelfId+'-title'} className="mt-2 font-serif text-2xl text-plum md:text-3xl">{title}</h2>
             <span className={'mt-3 block h-px w-14 '+t.line+(t.center?' mx-auto':'')}/>
           </div>
           <div className="flex items-center gap-2">
