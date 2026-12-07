@@ -1218,6 +1218,13 @@ export default function Admin(){
             window.scrollTo({top:0});
           }}
           editProduct={(p:any)=>startEdit(p)}
+          openOrder={(o:any)=>{
+            setTab('orders');
+            setOrderKind(orderIsPreorder(o)?'preorder':'all');
+            setOf('all');
+            setOq(String(o.number||o.phone||o.name||''));
+            window.scrollTo({top:0,behavior:'smooth'});
+          }}
           stats={{
             orders:orders.length,
             pending:orders.filter(o=>o.status==='pending').length,
