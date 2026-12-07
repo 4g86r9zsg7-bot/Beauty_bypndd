@@ -12,6 +12,8 @@ type Order={
   status:string;
   created_at:string;
   items?:any[];
+  phone?:string;
+  city?:string;
 };
 
 type Product={
@@ -53,10 +55,11 @@ const money=(n:number)=>new Intl.NumberFormat('fr-MA',{
   maximumFractionDigits:0
 }).format(n);
 
-export default function AdminHome({stats:s,go,editProduct}:{
+export default function AdminHome({stats:s,go,editProduct,openOrder}:{
   stats:S;
   go:(t:string)=>void;
-  editProduct:(p:Product)=>void
+  editProduct:(p:Product)=>void;
+  openOrder:(o:Order)=>void;
 }){
   const [period,setPeriod]=useState<'today'|'7'|'30'|'all'>('7');
 
@@ -325,24 +328,97 @@ export default function AdminHome({stats:s,go,editProduct}:{
         </div>
       </section>
 
-      <section className="rounded-2xl border border-sand bg-white p-4">
-        <h2 className="font-serif text-xl text-plum">À faire aujourd’hui</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <button type="button" onClick={()=>go("orders")} className="rounded-xl border border-sand p-3 text-left">
-            <b className="block text-2xl text-plum">{pending.length}</b>
-            <span className="text-sm">Commandes à confirmer</span>
-          </button>
-          <button type="button" onClick={()=>go("orders")} className="rounded-xl border border-sand p-3 text-left">
-            <b className="block text-2xl text-plum">{ongoing.length}</b>
-            <span className="text-sm">Commandes à préparer / suivre</span>
-          </button>
-          <button type="button" onClick={()=>go("orders")} className="rounded-xl border border-sand p-3 text-left">
-            <b className="block text-2xl text-plum">{preorderOrders.length}</b>
-            <span className="text-sm">Précommandes à suivre</span>
+      <section className="rounded-2xl border border-sand bg-white p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-rose">Organisation</p>
+            <h2 className="mt-1 font-serif text-xl text-plum">Centre des tâches</h2>
+            <p className="mt-1 text-xs text-ink/60">Les commandes qui nécessitent une action, classées par priorité.</p>
+          </div>
+          <button type="button" onClick={()=>go('orders')} className="rounded-full border border-sand px-3 py-2 text-xs font-semibold text-plum hover:border-plum">
+            Toutes les commandes
           </button>
         </div>
-        {(low.length>0||out.length>0)&&<div className="mt-4 space-y-2">
-          <p className="text-xs font-semibold uppercase text-ink/60">Stocks à vérifier</p>
+
+        {(()=>{
+          const isPreorder=(o:Order)=>(o.items||[]).some(i=>i.preorder===true);
+          const oldestFirst=(a:Order,b:Order)=>new Date(a.created_at).getTime()-new Date(b.created_at).getTime();
+          const taskGroups=[
+            {key:'pending',title:'À confirmer',hint:'Nouvelles commandes',orders:orders.filter(o=>o.status==='pending').sort(oldestFirst),tone:'rose'},
+            {key:'prepare',title:'À préparer',hint:'Commandes classiques confirmées',orders:orders.filter(o=>o.status==='confirmed'&&!isPreorder(o)).sort(oldestFirst),tone:'plum'},
+            {key:'dispatch',title:'À expédier',hint:'Préparation terminée',orders:orders.filter(o=>o.status==='preparing'&&!isPreorder(o)).sort(oldestFirst),tone:'plum'},
+            {key:'delivery',title:'Livraison à finaliser',hint:'Commandes en livraison',orders:orders.filter(o=>o.status==='shipped'&&!isPreorder(o)).sort(oldestFirst),tone:'plum'},
+            {key:'preorder',title:'Précommandes à suivre',hint:'Commandes actives contenant une précommande',orders:preorderOrders.sort(oldestFirst),tone:'sand'}
+          ];
+          const totalTasks=taskGroups.reduce((sum,g)=>sum+g.orders.length,0);
+          const ageLabel=(createdAt:string)=>{
+            const time=new Date(createdAt).getTime();
+            if(!Number.isFinite(time))return '';
+            const hours=Math.max(0,Math.floor((Date.now()-time)/3600000));
+            if(hours<1)return 'Reçue il y a moins d’1 h';
+            if(hours<24)return 'Reçue il y a '+hours+' h';
+            const days=Math.floor(hours/24);
+            return 'Reçue il y a '+days+' j';
+          };
+          const isLate=(o:Order)=>Date.now()-new Date(o.created_at).getTime()>(o.status==='pending'?24:48)*3600000;
+          return (
+            <>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {taskGroups.map(group=>(
+                  <div key={group.key} className="rounded-xl bg-blush/40 p-3">
+                    <p className="text-xl font-semibold text-plum">{group.orders.length}</p>
+                    <p className="text-[11px] font-medium text-ink/70">{group.title}</p>
+                  </div>
+                ))}
+              </div>
+              {totalTasks===0?(
+                <p className="mt-4 rounded-xl border border-sand bg-[#FCFAF8] p-4 text-sm text-ink/65">Tout est à jour. Aucune commande ne nécessite d’action pour le moment.</p>
+              ):(
+                <div className="mt-4 space-y-4">
+                  {taskGroups.filter(group=>group.orders.length>0).map(group=>(
+                    <div key={group.key}>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm font-semibold text-plum">{group.title}</h3>
+                          <p className="text-[11px] text-ink/50">{group.hint}</p>
+                        </div>
+                        <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] text-ink/70">{group.orders.length}</span>
+                      </div>
+                      <div className="divide-y divide-sand rounded-xl border border-sand">
+                        {group.orders.slice(0,3).map(o=>{
+                          const late=isLate(o);
+                          const preorder=isPreorder(o);
+                          return (
+                            <button key={o.id} type="button" onClick={()=>openOrder(o)} className="flex w-full items-center gap-3 p-3 text-left transition hover:bg-blush/20">
+                              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${late?'bg-rose text-white':'bg-blush text-plum'}`}>
+                                {late?'!':'›'}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="flex flex-wrap items-center gap-2">
+                                  <span className="truncate text-sm font-semibold text-plum">{o.number?'#'+o.number:'Commande'} · {o.name||'Cliente'}</span>
+                                  {late&&<span className="rounded-full bg-rose/10 px-2 py-0.5 text-[10px] font-semibold text-rose">À surveiller</span>}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] text-ink/55">{ageLabel(o.created_at)} · {preorder?'Précommande':'Classique'}</span>
+                              </span>
+                              <span className="shrink-0 text-right">
+                                <span className="block text-sm font-semibold text-plum">{money(Number(o.total||0))}</span>
+                                <span className="text-[10px] text-ink/45">Ouvrir</span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {group.orders.length>3&&<button type="button" onClick={()=>go('orders')} className="mt-2 text-xs font-semibold text-plum underline">Voir les {group.orders.length} commandes</button>}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          );
+        })()}
+
+        {(low.length>0||out.length>0)&&<div className="mt-5 space-y-2 border-t border-sand pt-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-ink/60">Stocks à vérifier</p>
           {[...out,...low].slice(0,5).map(p=><div key={p.id} className="flex items-center justify-between gap-2 text-sm">
             <span className="min-w-0 flex-1 truncate">{p.name}</span>
             <span className="text-xs text-rose">{p.availability==="soldout"?"Épuisé":String(p.stock)+" restant(s)"}</span>
