@@ -32,6 +32,19 @@ export const metadata={
   }
 };
 
+// Photos professionnelles réelles, libres d’utilisation via la licence Unsplash.
+const categoryPhotoBySlug:Record<string,string>={
+  'maquillage':'https://images.unsplash.com/photo-1569385210018-127685230669?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'parfums-brumes':'https://images.unsplash.com/photo-1666621630026-862eea07236c?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'soins-visage':'https://images.unsplash.com/photo-1774620714979-2c258294fa48?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'soins-corps':'https://images.unsplash.com/photo-1556228720-210aabb357b7?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'cheveux':'https://images.unsplash.com/photo-1754272465517-40a81b4b9f13?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'mode':'https://images.unsplash.com/photo-1777462985111-9da64fb2e6e6?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'compl-ments':'https://images.unsplash.com/photo-1528272252360-5efd274e36fb?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'mercadona':'https://images.unsplash.com/photo-1760463921956-b21cfa5cb2ac?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000',
+  'coffrets-et-packs':'https://images.unsplash.com/photo-1759563871375-d5b140f6646e?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=60&w=3000'
+};
+
 const uniq=(a:any[]|null)=>{
   const s=new Set<string>();
   return (a||[]).filter(x=>{
@@ -346,7 +359,7 @@ export default async function Home(){
                     {x.name.charAt(0)}
                   </span>
                   <img
-                    src={x.image_url||`/categories/${x.slug}.jpg`}
+                    src={categoryPhotoBySlug[x.slug]||x.image_url||`/categories/${x.slug}.jpg`}
                     alt={x.name}
                     loading="lazy"
                     decoding="async"
