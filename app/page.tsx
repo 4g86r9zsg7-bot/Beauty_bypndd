@@ -269,6 +269,7 @@ export default async function Home(){
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
       <HomeShelves groups={groups} olderItems={olderItems}/>
       <HomePicks items={homePicks}/>
+      <HomeReviews list={homeReviews}/>
 
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
 
@@ -441,7 +442,6 @@ export default async function Home(){
       </div>
 
       <HomeTrust/>
-      <HomeReviews list={homeReviews}/>
 
     </>
   );
