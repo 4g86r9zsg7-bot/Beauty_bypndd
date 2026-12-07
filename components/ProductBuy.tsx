@@ -202,6 +202,7 @@ export default function ProductBuy({p}:{p:any}) {
   const [legacyV,setLegacyV]=useState('');
   const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>({});
   const [pic,setPic]=useState<string|null>(null);
+  const [loadedPhoto,setLoadedPhoto]=useState<string|null>(null);
   const [galleryOpen,setGalleryOpen]=useState(false);
   const [touchStartX,setTouchStartX]=useState<number|null>(null);
   const [done,setDone]=useState(false);
@@ -402,10 +403,19 @@ export default function ProductBuy({p}:{p:any}) {
             aria-label="Agrandir la photo du produit"
             className="group relative block aspect-[4/5] w-full cursor-zoom-in bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose">
             {shown&&(
-              <img src={shown} alt={p.name}
-                loading="eager" fetchPriority="high" decoding="async"
-                draggable={false}
-                className="h-full w-full bg-white object-contain transition duration-500 group-hover:scale-[1.02]"/>
+              <>
+                {loadedPhoto!==shown&&(
+                  <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-[#faf7f2]">
+                    <span className="h-8 w-8 animate-spin rounded-full border-2 border-plum/15 border-t-rose/70"/>
+                  </span>
+                )}
+                <img src={shown} alt={p.name}
+                  loading="eager" fetchPriority="high" decoding="async"
+                  onLoad={()=>setLoadedPhoto(shown)}
+                  onError={()=>setLoadedPhoto(shown)}
+                  draggable={false}
+                  className={`absolute inset-0 h-full w-full bg-white object-contain transition-opacity duration-300 group-hover:scale-[1.02] ${loadedPhoto===shown?'opacity-100':'opacity-0'}`}/>
+              </>
             )}
             {thumbs.length>0&&(
               <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-[#14040c]/75 px-3 py-2 text-[10px] font-semibold tracking-wider text-white shadow-sm backdrop-blur-sm">
