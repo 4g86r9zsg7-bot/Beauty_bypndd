@@ -597,7 +597,6 @@ export default function Admin(){
       setMsg('Copie impossible sur cet appareil. Utilise le numéro et les détails affichés sur la commande.');
     }
   };
-
   const orderIsPreorder=(o:any)=>(o.items||[]).some((i:any)=>i.preorder===true);
   const pendingAge=(createdAt:string)=>{
     const timestamp=new Date(createdAt).getTime();
@@ -1198,7 +1197,6 @@ export default function Admin(){
     setMsg(error?'Modification du code promo impossible : '+error.message:(c.active?'Code promo désactivé.':'Code promo activé.'));
     if(!error)await load();
   };
-
   const delPromo=async(c:any)=>{
     if(confirm(`Supprimer le code ${c.code} ?`)){
       const {error}=await supabase.from('promo_codes').delete().eq('code',c.code);
@@ -1579,16 +1577,25 @@ export default function Admin(){
                     >
                       Voir ses commandes
                     </button>
-                    {waNum(customer.phone)&&(
-                      <a
-                        href={"https://wa.me/"+waNum(customer.phone)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="rounded-full bg-plum px-4 py-2 text-xs font-semibold text-white"
-                      >
-                        Contacter sur WhatsApp
-                      </a>
-                    )}
+                    {waNum(customer.phone)&&(()=>{
+                      const hasActiveOrder=customer.orders.some((order:any)=>!['delivered','cancelled'].includes(order.status));
+                      const firstName=String(customer.name||'').trim().split(/\\s+/)[0]||'Bonjour';
+                      const message=hasActiveOrder
+                        ?`Bonjour ${firstName} 😊 Nous revenons vers vous concernant votre commande BeautyByPND. N’hésitez pas à nous contacter si vous avez une question. 💕`
+                        :customer.deliveredCount>0
+                        ?`Bonjour ${firstName} 💕 Merci encore pour votre confiance et votre commande chez BeautyByPND. Nous serons ravis de vous retrouver bientôt !`
+                        :`Bonjour ${firstName} 😊 Nous restons à votre disposition si vous avez la moindre question concernant BeautyByPND. À bientôt !`;
+                      return (
+                        <a
+                          href={"https://wa.me/"+waNum(customer.phone)+"?text="+encodeURIComponent(message)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full bg-plum px-4 py-2 text-xs font-semibold text-white"
+                        >
+                          {hasActiveOrder?'Suivre sa commande':'Message fidélité'}
+                        </a>
+                      );
+                    })()}
                   </div>
                 </article>
               ))}
@@ -1798,7 +1805,6 @@ export default function Admin(){
                 >
                   {r.published?'Masquer':'Publier'}
                 </button>
-
                 <button
                   type="button"
                   onClick={()=>delRev(r.id)}
@@ -2398,7 +2404,6 @@ export default function Admin(){
                     placeholder="Nom du groupe (ex : Couleur)"
                     className="min-w-0 flex-1 border p-2"
                   />
-
                   <button
                     type="button"
                     onClick={()=>setOptionGroups(previous=>previous.filter((_,j)=>j!==i))}
