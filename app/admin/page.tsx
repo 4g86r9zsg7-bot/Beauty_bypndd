@@ -524,6 +524,37 @@ export default function Admin(){
     popup.location.href=url;
   };
 
+  const contactWhatsApp=(o:any)=>{
+    const firstName=String(o.name||'').trim().split(/\\s+/)[0]||'';
+    const message=`Bonjour ${firstName} 😊\\n\\nJe vous contacte au sujet de votre commande BeautyByPND. N’hésitez pas à nous répondre ici si vous avez une question.\\n\\nBeautyByPND 💕`;
+    const phone=waNum(o.phone);
+    if(!phone){setMsg('Numéro de téléphone manquant pour cette commande.');return;}
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');
+  };
+
+  const copyOrderSummary=async(o:any)=>{
+    const items=(o.items||[]).map((item:any)=>`- ${item.qty} × ${item.name}${item.variant?` (${item.variant})`:''}${item.preorder?' [PRÉCOMMANDE]':''} : ${eur(Number(item.price||0)*Number(item.qty||0))}`).join('\\n');
+    const summary=[
+      `Commande #${o.number}`,
+      `Client : ${o.name||'—'}`,
+      `Téléphone : ${o.phone||'—'}`,
+      `Adresse : ${[o.address,o.city].filter(Boolean).join(', ')||'—'}`,
+      `Statut : ${SL[o.status]||o.status}`,
+      '',
+      'Articles :',
+      items||'—',
+      '',
+      `Livraison : ${Number(o.delivery_fee)?eur(o.delivery_fee):'Offerte'}`,
+      `Total : ${eur(o.total)}`
+    ].join('\\n');
+    try{
+      await navigator.clipboard.writeText(summary);
+      setMsg(`Récapitulatif de la commande #${o.number} copié.`);
+    }catch{
+      setMsg('Copie impossible sur cet appareil. Utilise le numéro et les détails affichés sur la commande.');
+    }
+  };
+
   const orderIsPreorder=(o:any)=>(o.items||[]).some((i:any)=>i.preorder===true);
   const pendingAge=(createdAt:string)=>{
     const timestamp=new Date(createdAt).getTime();
@@ -1746,13 +1777,27 @@ export default function Admin(){
                   </button>
                 ))}
 
+                <button
+                  type="button"
+                  onClick={()=>contactWhatsApp(o)}
+                  className="rounded-full border border-green-700/40 px-4 py-2 text-xs text-green-800"
+                >
+                  Contacter sur WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={()=>copyOrderSummary(o)}
+                  className="rounded-full border border-sand px-4 py-2 text-xs"
+                >
+                  Copier le récapitulatif
+                </button>
                 {NMSG[o.status]&&(
                   <button
                     type="button"
                     onClick={()=>openWhatsApp(o)}
                     className="rounded-full border border-plum px-4 py-2 text-xs text-plum"
                   >
-                    Prévenir sur WhatsApp
+                    Envoyer la mise à jour
                   </button>
                 )}
               </div>
