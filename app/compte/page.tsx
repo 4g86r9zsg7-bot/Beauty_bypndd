@@ -114,7 +114,7 @@ export default function ComptePage(){
             {mode==='reset'&&<label className="block text-sm text-ink/75">Confirmer le nouveau mot de passe
               <input required minLength={6} type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-sand px-4 py-3.5 outline-none focus:border-rose"/>
             </label>
-            <button disabled={busy} className="w-full rounded-full bg-rose py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:bg-plum disabled:opacity-50">{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':mode==='forgot'?'Envoyer le lien':mode==='reset'?'Enregistrer le mot de passe':'Me connecter'}</button>
+            }<button disabled={busy} className="w-full rounded-full bg-rose py-4 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-md transition hover:bg-plum disabled:opacity-50">{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':mode==='forgot'?'Envoyer le lien':mode==='reset'?'Enregistrer le mot de passe':'Me connecter'}</button>
           </form>
           {mode==='login'&&<button type="button" onClick={()=>{setMode('forgot');setError('');setMessage('');}} className="mt-4 w-full text-center text-xs text-rose underline">Mot de passe oublié ?</button>}
           {(mode==='forgot'||mode==='reset')&&<button type="button" onClick={()=>{setMode('login');setError('');setMessage('');}} className="mt-4 w-full text-center text-xs text-rose underline">Retour à la connexion</button>}
