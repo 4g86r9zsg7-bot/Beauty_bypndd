@@ -266,6 +266,8 @@ export default function Admin(){
   const [revs,setRevs]=useState<any[]>([]);
   const [promos,setPromos]=useState<any[]>([]);
   const [activity,setActivity]=useState<any[]>([]);
+  const [historyQuery,setHistoryQuery]=useState('');
+  const [historyType,setHistoryType]=useState('all');
   const [pf,setPf]=useState<any>({kind:'percent',active:true});
   const [of,setOf]=useState('all');
   const [orderKind,setOrderKind]=useState<'all'|'regular'|'preorder'>('all');
@@ -323,7 +325,7 @@ export default function Admin(){
     try{
       const t=new URLSearchParams(window.location.search).get('tab');
 
-      if(t&&['home','orders','products','reviews','promos','new'].includes(t)){
+      if(t&&['home','orders','products','history','reviews','promos','new','security'].includes(t)){
         setTab(t);
       }
     }catch{}
@@ -464,6 +466,17 @@ export default function Admin(){
       (flt==='novariants'&&(!Array.isArray(p.variants)||p.variants.length===0))
     )
   );
+  const filteredActivity=activity.filter((a:any)=>{
+    const type=String(a.entity_type||'').toLowerCase();
+    const matchesType=historyType==='all'||
+      (historyType==='orders'&&type.includes('commande'))||
+      (historyType==='products'&&type.includes('produit'))||
+      (historyType==='reviews'&&type.includes('avis'))||
+      (historyType==='promos'&&(type.includes('promo')||type.includes('code')));
+    const haystack=[a.action,a.entity_label,a.entity_type,JSON.stringify(a.details||{})].join(' ').toLowerCase();
+    return matchesType&&(!historyQuery||haystack.includes(historyQuery.toLowerCase().trim()));
+  });
+
   const shown=[...filteredProducts].sort((a,b)=>{
     if(sortProducts==='name_asc')return String(a.name||'').localeCompare(String(b.name||''),'fr');
     if(sortProducts==='name_desc')return String(b.name||'').localeCompare(String(a.name||''),'fr');
@@ -1454,8 +1467,14 @@ export default function Admin(){
 
       {tab==='history'&&(
         <section className="space-y-3">
-          <div><h2 className="font-serif text-2xl text-plum">Historique de gestion</h2><p className="text-xs text-ink/60">100 dernières opérations enregistrées</p></div>
-          {activity.length===0?<p className="rounded-xl border border-sand bg-white p-4 text-sm">Aucune opération enregistrée pour le moment.</p>:activity.map((a:any)=>(<article key={a.id} className="rounded-xl border border-sand bg-white p-3 text-sm">
+          <div><h2 className="font-serif text-2xl text-plum">Historique de gestion</h2><p className="text-xs text-ink/60">100 dernières opérations enregistrées · {filteredActivity.length} affichée(s)</p></div>
+          <div className="grid gap-2 sm:grid-cols-[1fr_220px]">
+            <input value={historyQuery} onChange={e=>setHistoryQuery(e.target.value)} placeholder="Rechercher une opération, un produit, une commande…" className="w-full rounded-lg border border-sand bg-white p-3 text-sm" />
+            <select value={historyType} onChange={e=>setHistoryType(e.target.value)} className="rounded-lg border border-sand bg-white p-3 text-sm">
+              <option value="all">Toutes les opérations</option><option value="orders">Commandes</option><option value="products">Produits et stocks</option><option value="reviews">Avis clients</option><option value="promos">Codes promo</option>
+            </select>
+          </div>
+          {activity.length===0?<p className="rounded-xl border border-sand bg-white p-4 text-sm">Aucune opération enregistrée pour le moment.</p>:filteredActivity.length===0?<p className="rounded-xl border border-sand bg-white p-4 text-sm">Aucune opération ne correspond à cette recherche.</p>:filteredActivity.map((a:any)=>(<article key={a.id} className="rounded-xl border border-sand bg-white p-3 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2"><b>{a.action}</b><time className="text-xs text-ink/50">{new Date(a.created_at).toLocaleString('fr-FR')}</time></div>
             <p className="mt-1">{a.entity_label||a.entity_type}</p>
             {a.details&&Object.keys(a.details).length>0&&<pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-ink/60">{JSON.stringify(a.details,null,2)}</pre>}
