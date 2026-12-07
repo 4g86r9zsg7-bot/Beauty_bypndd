@@ -22,7 +22,7 @@ export default function HomePicks({items}:{items:Pick[]}){
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#C6A15B]/50 bg-white font-serif text-sm text-[#98783b]">{index+1}</span>
                 <p className="text-[10px] leading-snug text-plum/75 sm:text-[11px]">{reason}</p>
               </div>
-              <ProductCard p={product}/>
+              <ProductCard p={product} presentation="home"/>
             </article>
           ))}
         </div>
