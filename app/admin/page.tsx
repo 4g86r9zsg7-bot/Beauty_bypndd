@@ -1796,6 +1796,7 @@ export default function Admin(){
               </label>
               <b className="flex-1 min-w-[10rem]">
                 {p.name}
+                {!p.active&&<span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-normal text-amber-800">Brouillon / masqué</span>}
                 {p.availability==='soldout'
                   ?<span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-normal text-white">Épuisé</span>
                   :(p.stock>0&&p.stock<=3&&!['preorder','arrival'].includes(p.availability))
