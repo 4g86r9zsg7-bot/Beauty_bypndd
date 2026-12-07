@@ -1325,8 +1325,8 @@ export default function Admin(){
       <div className="flex gap-2 flex-wrap mb-4">
         {[
           ['home','Tableau de bord'],
-          ['orders','Commandes'],
-          ['products','Produits'],
+          ['orders',`Commandes${orders.filter(o=>o.status==='pending').length?` · ${orders.filter(o=>o.status==='pending').length} à traiter`:''}`],
+          ['products',`Produits${lowS.length+outS.length?` · ${lowS.length+outS.length} alertes stock`:''}`],
           ['history','Historique'],
           ['reviews',`Avis (${revs.filter(r=>!r.published).length?revs.filter(r=>!r.published).length+' à valider':revs.length})`],
           ['promos','Codes promo'],
