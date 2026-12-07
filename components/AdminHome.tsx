@@ -428,6 +428,47 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
                   )}
                 </div>
               )}
+              {(out.length>0||low.length>0)&&(
+                <div className="mt-4 rounded-xl border border-sand bg-[#FCFAF8] p-3 sm:p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-rose">Stock</p>
+                      <p className="mt-1 text-sm font-semibold text-plum">Réapprovisionnement prioritaire</p>
+                      <p className="mt-0.5 text-[11px] text-ink/60">Produits épuisés et stocks bientôt à renouveler</p>
+                    </div>
+                    <span className="rounded-full bg-blush px-3 py-1 text-xs font-semibold text-plum">{out.length+low.length} produit(s)</span>
+                  </div>
+                  <div className="mt-3 divide-y divide-sand rounded-lg border border-sand bg-white">
+                    {[...out,...low.filter(p=>!out.some(x=>x.id===p.id))].slice(0,4).map(p=>{
+                      const info=stockAlertInfo(p);
+                      const detail=info.out
+                        ?(info.outVariants.length?'Variantes épuisées':'Stock épuisé')
+                        :info.lowVariants.length
+                          ?info.lowVariants.map((v:any)=>`${v.name||'Variante'} : ${Number(v.stock)||0}`).join(' · ')
+                          :String(p.stock||0)+' restant(s)';
+                      return (
+                        <div key={p.id} className="flex items-center gap-3 p-3">
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${info.out?'bg-rose text-white':'bg-blush text-plum'}`}>
+                            {info.out?'!':'↓'}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-semibold text-plum">{p.name}</span>
+                            <span className={`mt-0.5 block text-[11px] ${info.out?'text-rose':'text-ink/55'}`}>{detail}</span>
+                          </span>
+                          <button type="button" onClick={()=>editProduct(p)} className="shrink-0 rounded-full border border-sand px-3 py-1.5 text-xs font-semibold text-plum transition hover:border-plum">
+                            Réapprovisionner
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {out.length+low.filter(p=>!out.some(x=>x.id===p.id)).length>4&&(
+                    <button type="button" onClick={()=>go('products')} className="mt-2 text-xs font-semibold text-plum underline">
+                      Voir toutes les alertes de stock
+                    </button>
+                  )}
+                </div>
+              )}
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {taskGroups.map(group=>(
                   <div key={group.key} className="rounded-xl bg-blush/40 p-3">
