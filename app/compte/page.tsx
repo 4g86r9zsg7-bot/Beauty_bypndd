@@ -15,6 +15,7 @@ export default function ComptePage(){
   const [error,setError]=useState('');
   const [orders,setOrders]=useState<any[]>([]);
   const [loadingOrders,setLoadingOrders]=useState(false);
+  const [orderFilter,setOrderFilter]=useState<'all'|'active'|'done'>('all');
 
   const loadOrders=useCallback(async()=>{
     setLoadingOrders(true);
@@ -82,6 +83,15 @@ export default function ComptePage(){
     }
   };
 
+  const filteredOrders=orders.filter(o=>{
+    const status=String(o.status||'').toLowerCase();
+    if(orderFilter==='active')return !['delivered','cancelled'].includes(status);
+    if(orderFilter==='done')return ['delivered','cancelled'].includes(status);
+    return true;
+  });
+  const orderSteps=[['pending','En attente'],['confirmed','Confirmée'],['preparing','Préparation'],['shipped','En livraison'],['delivered','Livrée']] as const;
+  const statusLabels:Record<string,string>={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'En livraison',delivered:'Livrée',cancelled:'Annulée'};
+
   const signOut=async()=>{
     await supabase.auth.signOut();
     setSession(null);
@@ -129,19 +139,25 @@ export default function ComptePage(){
             <button type="button" onClick={signOut} className="rounded-full border border-sand px-4 py-2 text-xs font-semibold text-plum hover:bg-blush">Déconnexion</button>
           </div>
           <div className="rounded-2xl border border-sand bg-white p-5 sm:p-7">
-            <div className="flex items-center justify-between gap-3"><h2 className="font-serif text-2xl text-plum">Mes commandes</h2><button type="button" onClick={loadOrders} className="text-xs text-rose underline">Actualiser</button></div>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-serif text-2xl text-plum">Mes commandes</h2><p className="mt-1 text-xs text-ink/50">{orders.length} commande{orders.length>1?'s':''} au total</p></div><button type="button" onClick={loadOrders} className="text-xs text-rose underline">Actualiser</button></div>
+            {!loadingOrders&&orders.length>0&&<div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filtrer les commandes">
+              {([['all','Toutes'],['active','En cours'],['done','Terminées']] as const).map(([value,label])=><button key={value} type="button" onClick={()=>setOrderFilter(value)} aria-pressed={orderFilter===value} className={`rounded-full px-4 py-2 text-xs font-semibold transition ${orderFilter===value?'bg-plum text-white':'border border-sand text-ink/65 hover:bg-blush'}`}>{label}{value==='all'?' ('+orders.length+')':value==='active'?' ('+orders.filter(o=>!['delivered','cancelled'].includes(String(o.status||'').toLowerCase())).length+')':' ('+orders.filter(o=>['delivered','cancelled'].includes(String(o.status||'').toLowerCase())).length+')'}</button>)}
+            </div>}
             {loadingOrders?(
               <p className="py-8 text-center text-sm text-ink/55">Chargement de vos commandes…</p>
             ):orders.length===0?(
               <div className="py-8 text-center"><p className="text-sm text-ink/60">Aucune commande associée à ce compte pour le moment.</p><Link href="/" className="mt-4 inline-block rounded-full bg-rose px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white">Découvrir la boutique</Link></div>
             ):(
               <div className="mt-5 space-y-4">
-                {orders.map(o=>(
+                {filteredOrders.length===0?<p className="py-6 text-center text-sm text-ink/55">Aucune commande dans cette catégorie.</p>:filteredOrders.map(o=>(
                   <article key={o.id} className="rounded-xl border border-sand p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div><p className="text-xs text-ink/50">Commande #{o.number}</p><p className="mt-1 text-sm font-semibold text-plum">{new Date(o.created_at).toLocaleDateString('fr-FR')}</p></div>
-                      <span className="rounded-full bg-blush px-3 py-1 text-xs text-plum">{o.status||'En cours'}</span>
+                      <span className={`rounded-full px-3 py-1 text-xs font-medium ${o.status==='cancelled'?'bg-red-50 text-red-700':o.status==='delivered'?'bg-green-50 text-green-700':'bg-blush text-plum'}`}>{statusLabels[String(o.status||'').toLowerCase()]||'En cours'}</span>
                     </div>
+                    {o.status==='cancelled'?<p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">Cette commande a été annulée.</p>:<div className="mt-4">
+                      <div className="grid grid-cols-5 gap-1">{orderSteps.map(([key,label],index)=>{const current=orderSteps.findIndex(([step])=>step===String(o.status||'pending').toLowerCase());const complete=current>=index;return <div key={key} className="min-w-0"><div className={`h-1.5 rounded-full ${complete?'bg-rose':'bg-sand'}`}/><p className={`mt-2 text-center text-[9px] leading-tight sm:text-[10px] ${complete?'font-semibold text-plum':'text-ink/40'}`}>{label}</p></div>})}</div>
+                    </div>}
                     <div className="mt-3 space-y-1 text-xs text-ink/65">
                       {(Array.isArray(o.items)?o.items:[]).map((it:any,i:number)=>(
                         <p key={i}>{it.qty||1} × {it.name||it.title||'Article'}{it.variant? ` · ${it.variant}` : ''}</p>
