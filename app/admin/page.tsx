@@ -891,6 +891,7 @@ export default function Admin(){
         is_new:fd.get('new')==='on',
         is_bestseller:fd.get('best')==='on',
         featured:fd.get('feat')==='on',
+        active:fd.get('publish')==='on',
         images:general.length
           ?general
           :(vars.find((x:any)=>x.image)?[vars.find((x:any)=>x.image).image]:[])
@@ -921,7 +922,11 @@ export default function Admin(){
 
       resetNew();
       setTab('products');
-      setMsg(edit?'Produit modifié avec succès.':'Produit ajouté avec succès.');
+      setMsg(
+        row.active
+          ?(edit?'Produit modifié et publié avec succès.':'Produit ajouté et publié avec succès.')
+          :(edit?'Produit enregistré comme brouillon.':'Brouillon enregistré. Le produit reste masqué de la boutique.')
+      );
 
       // Après l’enregistrement, ne recharge que les produits.
       // load() recharge aussi commandes, avis, promos et historique inutilement ici.
@@ -2335,6 +2340,21 @@ export default function Admin(){
             <input type="checkbox" name="feat" defaultChecked={!!edit?.featured}/>
             {' '}Mettre en avant (accueil)
           </label>
+
+          <div className="rounded-2xl border border-plum/20 bg-blush/30 p-4 space-y-2">
+            <label className="flex items-center gap-2 text-sm font-semibold text-plum">
+              <input
+                type="checkbox"
+                name="publish"
+                defaultChecked={edit?.active!==false}
+                className="h-4 w-4 accent-rose-700"
+              />
+              Publier immédiatement sur la boutique
+            </label>
+            <p className="text-xs leading-5 text-ink/65">
+              Décoche cette option pour enregistrer le produit comme brouillon. Il restera masqué aux clients et tu pourras le publier plus tard depuis sa fiche.
+            </p>
+          </div>
 
           <button
             type="submit"
