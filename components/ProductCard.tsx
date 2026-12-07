@@ -79,9 +79,9 @@ export default function ProductCard({
             />
           )}
 
-          <div className="absolute left-2 top-2 flex max-w-[85%] flex-col items-start gap-1.5">
+          <div className={`absolute left-2 top-2 flex max-w-[92%] items-start ${homePresentation?'flex-row flex-wrap gap-1':'flex-col gap-1.5'}`}>
             {badges.slice(0,2).map(b=>(
-              <span key={b.t} className={`rounded-full px-2.5 py-1.5 text-[9px] font-semibold tracking-[0.1em] shadow-sm ${b.c}`}>
+              <span key={b.t} className={`rounded-full font-semibold shadow-sm whitespace-nowrap ${homePresentation?'px-2 py-1 text-[8px] tracking-[0.04em]':'px-2.5 py-1.5 text-[9px] tracking-[0.1em]'} ${b.c}`}>
                 {b.t}
               </span>
             ))}
