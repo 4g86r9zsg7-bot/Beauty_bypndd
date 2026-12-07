@@ -165,6 +165,7 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
   const brand=getBrand(p.brands);
   const images=getImages(p.images);
   const productUrl=`${SITE}/produit/${p.slug}`;
+  const schemaDescription=cleanText(p.description)||`Découvrez ${cleanText(p.name)}${brand?` de ${brand}`:''} chez BeautyByPND. Commandez en ligne au Maroc avec paiement à la livraison.`;
 
   const schemaVariants=Array.isArray(p.variants)
     ?p.variants.filter((v:any)=>v&&typeof v==='object')
@@ -215,7 +216,7 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
     '@context':'https://schema.org',
     '@type':'Product',
     name:cleanText(p.name),
-    description:cleanText(p.description)||undefined,
+    description:schemaDescription,
     image:images.length?images:undefined,
     brand:brand?{
       '@type':'Brand',
