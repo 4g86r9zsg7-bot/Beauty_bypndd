@@ -348,7 +348,7 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
             {key:'prepare',title:'À préparer',hint:'Commandes classiques confirmées',orders:orders.filter(o=>o.status==='confirmed'&&!isPreorder(o)).sort(oldestFirst),tone:'plum'},
             {key:'dispatch',title:'À expédier',hint:'Préparation terminée',orders:orders.filter(o=>o.status==='preparing'&&!isPreorder(o)).sort(oldestFirst),tone:'plum'},
             {key:'delivery',title:'Livraison à finaliser',hint:'Commandes en livraison',orders:orders.filter(o=>o.status==='shipped'&&!isPreorder(o)).sort(oldestFirst),tone:'plum'},
-            {key:'preorder',title:'Précommandes à suivre',hint:'Commandes actives contenant une précommande',orders:preorderOrders.sort(oldestFirst),tone:'sand'}
+            {key:'preorder',title:'Précommandes à suivre',hint:'Commandes actives contenant une précommande',orders:preorderOrders.filter(o=>o.status!=='pending').sort(oldestFirst),tone:'sand'}
           ];
           const totalTasks=taskGroups.reduce((sum,g)=>sum+g.orders.length,0);
           const ageLabel=(createdAt:string)=>{
