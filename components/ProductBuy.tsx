@@ -849,7 +849,7 @@ export default function ProductBuy({p}:{p:any}) {
             </p>
           ):mode==='notify'?(
             <div className="space-y-2">
-              <button type="button"
+              <button ref={purchaseButtonRef} type="button"
                 onClick={()=>{subscribeRestock(p.id,v||null);}}
                 disabled={Boolean(restockStatus[restockKey])}
                 className={`${btn} ${restockStatus[restockKey]?'border border-rose/30 bg-blush text-plum':'bg-rose text-white shadow-md hover:bg-plum'}`}>
@@ -934,9 +934,9 @@ export default function ProductBuy({p}:{p:any}) {
                 }
                 purchaseButtonRef.current?.click();
               }}
-              disabled={full}
-              className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98]">
-              {mode==='notify'?'Voir la disponibilité':mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
+              disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
+              className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+              {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
             </button>
           </div>
         </div>
