@@ -909,10 +909,40 @@ function normalizeWooCommerceProduct(data: any, sourceUrl: string) {
 
 /* ROUTE API */
 
-const importRateLimit = new Map<string, { count: number; resetAt: number }>();
+// Best-effort only: this in-memory limit is per serverless instance, not global.\nconst importRateLimit = new Map<string, { count: number; resetAt: number }>();
 const IMPORT_RATE_WINDOW_MS = 60_000;
 const IMPORT_RATE_MAX = 8;
 const MAX_REQUEST_BODY = 4_096;
+
+async function readLimitedBody(request: NextRequest): Promise<string | null> {
+  if (!request.body) return '';
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let body = '';
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_REQUEST_BODY) {
+        await reader.cancel();
+        return null;
+      }
+
+      body += decoder.decode(value, { stream: true });
+    }
+
+    body += decoder.decode();
+    return body;
+  } catch {
+    await reader.cancel().catch(() => undefined);
+    throw new Error('Impossible de lire la requête.');
+  }
+}
 
 function getRequestIp(request: NextRequest): string {
   return (
@@ -990,11 +1020,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const rawBody = await request.text();
-  if (rawBody.length > MAX_REQUEST_BODY) {
+  let rawBody: string;
+  try {
+    const limitedBody = await readLimitedBody(request);
+    if (limitedBody === null) {
+      return NextResponse.json(
+        { error: 'La requête est trop volumineuse.' },
+        { status: 413 }
+      );
+    }
+    rawBody = limitedBody;
+  } catch {
     return NextResponse.json(
-      { error: 'La requête est trop volumineuse.' },
-      { status: 413 }
+      { error: 'Impossible de lire la requête.' },
+      { status: 400 }
     );
   }
 
