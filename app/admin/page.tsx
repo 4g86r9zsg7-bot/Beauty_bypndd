@@ -248,6 +248,9 @@ export default function Admin(){
   const [bulkSelected,setBulkSelected]=useState<string[]>([]);
   const [bulkDrafts,setBulkDrafts]=useState<any>({});
   const [bulkBusy,setBulkBusy]=useState(false);
+  const [orderSelected,setOrderSelected]=useState<string[]>([]);
+  const [bulkOrderStatus,setBulkOrderStatus]=useState('confirmed');
+  const [bulkOrderBusy,setBulkOrderBusy]=useState(false);
 
   async function check(){
     const {data:{user},error:userError}=await supabase.auth.getUser();
@@ -464,6 +467,42 @@ export default function Admin(){
     setMsg(error?error.message:`Statut mis à jour : ${SL[status]}`);
     if(!error){const order=orders.find(o=>o.id===id);await logActivity('Changement de statut','commande',id,order?.name||'Commande',{status});}
 
+    await load();
+  };
+
+  const changeSelectedOrderStatuses=async()=>{
+    const selected=shownO.filter(o=>orderSelected.includes(o.id));
+    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus));
+    const skipped=selected.length-eligible.length;
+
+    if(!eligible.length){
+      setMsg('Aucune commande sélectionnée ne peut passer à ce statut depuis son état actuel.');
+      return;
+    }
+
+    if(bulkOrderStatus==='cancelled'&&!confirm('Annuler '+eligible.length+' commande(s) ? Le stock sera remis pour celles qui avaient été confirmées.'))return;
+    if(bulkOrderStatus!=='cancelled'&&!confirm('Passer '+eligible.length+' commande(s) au statut « '+SL[bulkOrderStatus]+' » ?'))return;
+
+    setBulkOrderBusy(true);
+    let updated=0;
+    let failed=0;
+
+    for(const order of eligible){
+      const {error}=await supabase.rpc('set_order_status',{
+        p_id:order.id,
+        p_status:bulkOrderStatus
+      });
+      if(error){
+        failed++;
+        continue;
+      }
+      updated++;
+      await logActivity('Changement groupé de statut','commande',order.id,order.name||'Commande',{status:bulkOrderStatus});
+    }
+
+    setBulkOrderBusy(false);
+    setOrderSelected([]);
+    setMsg('Commandes mises à jour : '+updated+'. Échecs : '+failed+'.'+(skipped?' '+skipped+' commande(s) ignorée(s), car la transition n’est pas autorisée.':''));
     await load();
   };
 
@@ -1587,8 +1626,61 @@ export default function Admin(){
             {shownO.length} résultat(s) · {orderKind==='all'?'toutes les commandes':orderKind==='preorder'?'précommandes':'commandes classiques'}{of!=='all'?` · statut : ${SL[of]}`:''}
           </p>
 
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sand bg-white p-3 text-xs">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={shownO.length>0&&shownO.every(o=>orderSelected.includes(o.id))}
+                onChange={e=>setOrderSelected(current=>e.target.checked
+                  ?Array.from(new Set([...current,...shownO.map(o=>o.id)]))
+                  :current.filter(id=>!shownO.some(o=>o.id===id)))}
+              />
+              Sélectionner les commandes affichées
+            </label>
+            <span>{orderSelected.filter(id=>shownO.some(o=>o.id===id)).length} sélectionnée(s)</span>
+            {orderSelected.some(id=>shownO.some(o=>o.id===id))&&(
+              <div className="flex w-full flex-wrap items-center gap-2">
+                <select
+                  value={bulkOrderStatus}
+                  onChange={e=>setBulkOrderStatus(e.target.value)}
+                  className="min-w-0 flex-1 rounded-lg border border-sand p-2"
+                  disabled={bulkOrderBusy}
+                >
+                  {ST.map(st=><option key={st} value={st}>{SL[st]}</option>)}
+                </select>
+                <button
+                  type="button"
+                  onClick={changeSelectedOrderStatuses}
+                  disabled={bulkOrderBusy}
+                  className="rounded-full bg-ink px-4 py-2 text-white disabled:opacity-50"
+                >
+                  {bulkOrderBusy?'Mise à jour…':'Appliquer'}
+                </button>
+                <button type="button" onClick={()=>setOrderSelected([])} disabled={bulkOrderBusy} className="px-2 py-2 underline">
+                  Effacer
+                </button>
+                <p className="w-full text-[11px] text-ink/60">
+                  Seules les transitions autorisées seront appliquées. Les commandes incompatibles seront ignorées.
+                </p>
+              </div>
+            )}
+          </div>
+
           {shownO.map(o=>(
             <div key={o.id} className="rounded-2xl border border-sand bg-white p-4 text-sm">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <label className="flex items-center gap-2 text-xs font-medium">
+                  <input
+                    type="checkbox"
+                    checked={orderSelected.includes(o.id)}
+                    onChange={e=>setOrderSelected(current=>e.target.checked
+                      ?[...current,o.id]
+                      :current.filter(id=>id!==o.id))}
+                  />
+                  Sélectionner
+                </label>
+                <span className="text-xs text-ink/50">Commande #{o.number}</span>
+              </div>
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <b>#{o.number} · {o.name}</b>
