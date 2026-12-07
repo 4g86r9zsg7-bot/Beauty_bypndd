@@ -99,7 +99,7 @@ export default function Suggestions({
   if(!products.length)return null;
 
   return (
-    <section className="mt-12">
+    <section className="mt-8 md:mt-12">
       <div className="mb-5 text-center">
         <h2 className="font-serif text-3xl text-plum">{title}</h2>
         <div className="mx-auto mt-3 h-px w-16 bg-rose"/>
