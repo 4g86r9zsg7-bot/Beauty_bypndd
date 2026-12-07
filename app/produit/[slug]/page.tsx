@@ -165,6 +165,32 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
   const brand=getBrand(p.brands);
   const images=getImages(p.images);
   const productUrl=`${SITE}/produit/${p.slug}`;
+  const deliveryConfig:any=deliverySetting?.value||{};
+  const deliveryZones=Array.isArray(deliveryConfig.zones)?deliveryConfig.zones:[];
+  const schemaShippingDetails=deliveryZones
+    .filter((zone:any)=>zone&&typeof zone.city==='string'&&Number.isFinite(Number(zone.fee))&&Number(zone.fee)>=0)
+    .map((zone:any)=>({
+      '@type':'OfferShippingDetails',
+      shippingRate:{
+        '@type':'MonetaryAmount',
+        value:Number(zone.fee),
+        currency:'MAD'
+      },
+      shippingDestination:{
+        '@type':'DefinedRegion',
+        addressCountry:'MA',
+        ...(zone.city!=='*'?{addressRegion:cleanText(zone.city)}:{})
+      },
+      deliveryTime:{
+        '@type':'ShippingDeliveryTime',
+        transitTime:{
+          '@type':'QuantitativeValue',
+          minValue:1,
+          maxValue:2,
+          unitCode:'DAY'
+        }
+      }
+    }));
   const schemaDescription=cleanText(p.description)||`Découvrez ${cleanText(p.name)}${brand?` de ${brand}`:''} chez BeautyByPND. Commandez en ligne au Maroc avec paiement à la livraison.`;
 
   const schemaVariants=Array.isArray(p.variants)
@@ -202,6 +228,7 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
     price:Number(variant.price??p.price),
     availability:getSchemaAvailability(variant),
     url:productUrl,
+    shippingDetails:schemaShippingDetails.length?schemaShippingDetails:undefined,
     name:cleanText(variant.name)||undefined
   })).filter((offer:any)=>Number.isFinite(offer.price)&&offer.price>0);
 
@@ -229,7 +256,8 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
         priceCurrency:'MAD',
         price:Number(p.price),
         availability:parentAvailability,
-        url:productUrl
+        url:productUrl,
+        shippingDetails:schemaShippingDetails.length?schemaShippingDetails:undefined
       }
   };
 
