@@ -27,6 +27,7 @@ export default function Panier(){
   const {lines,setQty,remove,clear,subtotal,count}=useCart();
   const {clientKey,setPhone}=useClient();
   const initiateCheckoutSent=useRef(false);
+  const purchaseSentForOrder=useRef<string|null>(null);
 
   const [cfg,setCfg]=useState<any>(null);
   const [f,setF]=useState({
@@ -76,14 +77,6 @@ export default function Panier(){
     if(typeof fbq!=='function')return;
 
     initiateCheckoutSent.current=true;
-    fbq('trackSingle','4706527096330112','InitiateCheckout',{
-
-      content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
-      content_type:'product',
-      value:Number(subtotal)||0,
-      currency:'MAD',
-      num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
-    });
     fbq('trackSingle','1521918709857430','InitiateCheckout',{
       content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
       content_type:'product',
@@ -219,9 +212,11 @@ export default function Panier(){
 
     if(error)return setErr(error.message);
 
-    // Meta Purchase is sent only after Supabase confirms that the order was created.
+    // Meta Purchase is sent only once per confirmed order.
     const fbq=(window as any).fbq;
-    if(typeof fbq==='function'){
+    const purchaseOrderKey=String(data?.access_code||'').trim();
+    if(typeof fbq==='function'&&purchaseOrderKey&&purchaseSentForOrder.current!==purchaseOrderKey){
+      purchaseSentForOrder.current=purchaseOrderKey;
       const purchasePayload={
         content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
         content_type:'product',
@@ -229,11 +224,12 @@ export default function Panier(){
         currency:'MAD',
         num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
       };
-      fbq('trackSingle','4706527096330112','Purchase',purchasePayload);
       fbq('trackSingle','1521918709857430','Purchase',purchasePayload);
       console.info('[BeautyByPND Meta Pixel] Purchase sent',purchasePayload);
-    }else{
+    }else if(typeof fbq!=='function'){
       console.error('[BeautyByPND Meta Pixel] Purchase not sent: fbq unavailable');
+    }else{
+      console.info('[BeautyByPND Meta Pixel] Purchase already sent for this order');
     }
 
     // Send an internal order notification only after Supabase confirms creation.
