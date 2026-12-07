@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import { createClient } from '@supabase/supabase-js';
 
 export const runtime = 'nodejs';
 
@@ -908,9 +909,144 @@ function normalizeWooCommerceProduct(data: any, sourceUrl: string) {
 
 /* ROUTE API */
 
-export async function POST(request: NextRequest) {
+// Best-effort only: this in-memory limit is per serverless instance, not global.
+const importRateLimit = new Map<string, { count: number; resetAt: number }>();
+const IMPORT_RATE_WINDOW_MS = 60_000;
+const IMPORT_RATE_MAX = 8;
+const MAX_REQUEST_BODY = 4_096;
+
+async function readLimitedBody(request: NextRequest): Promise<string | null> {
+  if (!request.body) return '';
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let body = '';
+
   try {
-    const body = await request.json();
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_REQUEST_BODY) {
+        await reader.cancel();
+        return null;
+      }
+
+      body += decoder.decode(value, { stream: true });
+    }
+
+    body += decoder.decode();
+    return body;
+  } catch {
+    await reader.cancel().catch(() => undefined);
+    throw new Error('Impossible de lire la requête.');
+  }
+}
+
+function getRequestIp(request: NextRequest): string {
+  return (
+    request.headers.get('x-real-ip')?.trim() ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown'
+  );
+}
+
+function allowImportRequest(ip: string): boolean {
+  const now = Date.now();
+  const current = importRateLimit.get(ip);
+
+  if (importRateLimit.size > 1_000) {
+    for (const [key, value] of importRateLimit) {
+      if (value.resetAt <= now) importRateLimit.delete(key);
+    }
+  }
+
+  if (!current || current.resetAt <= now) {
+    importRateLimit.set(ip, { count: 1, resetAt: now + IMPORT_RATE_WINDOW_MS });
+    return true;
+  }
+
+  if (current.count >= IMPORT_RATE_MAX) return false;
+  current.count += 1;
+  return true;
+}
+
+async function requireAdmin(request: NextRequest): Promise<boolean> {
+  const authorization = request.headers.get('authorization') || '';
+  const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+  if (!token) return false;
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://aiuraeivdfihnialarfz.supabase.co';
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    'sb_publishable_jtUEf0ze_Lid_oFDV6-0Qg_UcTkMtAu';
+
+  try {
+    const client = createClient(supabaseUrl, supabaseKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: { user }, error: userError } = await client.auth.getUser(token);
+    if (userError || !user) return false;
+
+    const { data: admin, error: adminError } = await client
+      .from('admins')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    return !adminError && Boolean(admin);
+  } catch {
+    return false;
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const ip = getRequestIp(request);
+  if (!allowImportRequest(ip)) {
+    return NextResponse.json(
+      { error: 'Trop de tentatives. Réessaie dans une minute.' },
+      { status: 429, headers: { 'Retry-After': '60' } }
+    );
+  }
+
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (contentLength > MAX_REQUEST_BODY) {
+    return NextResponse.json(
+      { error: 'La requête est trop volumineuse.' },
+      { status: 413 }
+    );
+  }
+
+  let rawBody: string;
+  try {
+    const limitedBody = await readLimitedBody(request);
+    if (limitedBody === null) {
+      return NextResponse.json(
+        { error: 'La requête est trop volumineuse.' },
+        { status: 413 }
+      );
+    }
+    rawBody = limitedBody;
+  } catch {
+    return NextResponse.json(
+      { error: 'Impossible de lire la requête.' },
+      { status: 400 }
+    );
+  }
+
+  if (!(await requireAdmin(request))) {
+    return NextResponse.json(
+      { error: 'Accès administrateur requis. Reconnecte-toi puis réessaie.' },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const body = JSON.parse(rawBody || '{}');
     const input = String(body?.url || '').trim();
 
     if (!input) {

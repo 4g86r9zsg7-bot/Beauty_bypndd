@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
 type ImportedVariant = {
   name?: string;
@@ -133,9 +134,17 @@ export default function ProductImporter({ onImport }: Props) {
       setVariants([]);
       setSelectedVariants([]);
 
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) {
+        throw new Error('Session administrateur expirée. Reconnecte-toi puis réessaie.');
+      }
+
       const response = await fetch('/api/product-import', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({ url: url.trim() }),
       });
 
