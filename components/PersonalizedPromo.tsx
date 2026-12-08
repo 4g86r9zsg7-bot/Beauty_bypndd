@@ -8,6 +8,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
   const [history,setHistory]=useState<any[]>([]);
   const [ready,setReady]=useState(false);
   const [activeIndex,setActiveIndex]=useState(0);
+  const [copyState,setCopyState]=useState<'idle'|'copied'|'error'>('idle');
 
   useEffect(()=>{
     try{
@@ -56,26 +57,73 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
     return ()=>window.clearInterval(timer);
   },[matching]);
 
+  useEffect(()=>{
+    setCopyState('idle');
+  },[activeIndex]);
+
+  const copyCode=async()=>{
+    if(!promo?.code)return;
+    try{
+      await navigator.clipboard.writeText(String(promo.code));
+      setCopyState('copied');
+      window.setTimeout(()=>setCopyState('idle'),2200);
+    }catch{
+      setCopyState('error');
+    }
+  };
+
   if(!ready||!matching.length)return null;
   const promo=matching[activeIndex%matching.length];
   const saving=promo.kind==='percent'?'-'+Number(promo.percent)+' %':'-'+Number(promo.amount)+' DH';
-  const message='Code promo '+promo.code+' : '+saving+' à saisir dans votre panier';
+  const targetLabel=promo.target_label||'Valable sur tout le catalogue';
+  const expiry=promo.expires_at
+    ?new Intl.DateTimeFormat('fr-MA',{day:'numeric',month:'long'}).format(new Date(promo.expires_at))
+    :null;
 
   return (
-    <div className="promo-ticker relative mb-2 mt-0 overflow-hidden border-y border-[#eadde2] bg-gradient-to-r from-[#fffafb] via-[#f9eff3] to-[#fffafb] py-2" aria-label="Codes promotionnels disponibles">
-      <div className="promo-ticker-track" aria-live="polite">
-        {[0,1].map(copy=>(
-          <span key={copy} className="promo-ticker-message" aria-hidden={copy===1}>
-            <span className="promo-ticker-kicker">Offre privilège</span>
-            <span className="promo-ticker-separator" aria-hidden="true">✦</span>
-            <span>Code <strong className="promo-ticker-code">{promo.code}</strong></span>
-            <strong className="promo-ticker-saving">{saving}</strong>
-            <span>à saisir dans votre panier</span>
-            <span className="promo-ticker-separator" aria-hidden="true">✦</span>
-          </span>
-        ))}
+    <section className="mx-auto mb-4 mt-1 w-full max-w-[1500px] px-4 sm:px-6 lg:px-10" aria-label="Codes promotionnels disponibles">
+      <div className="relative overflow-hidden rounded-2xl border border-[#ead8df] bg-gradient-to-r from-[#fffafc] via-[#fbf1f5] to-[#fffafc] px-4 py-4 shadow-[0_5px_18px_rgba(75,28,53,0.055)] sm:px-6">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-5 -top-10 font-serif text-8xl text-[#C6A15B]/10">✧</span>
+        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[9px] font-semibold uppercase tracking-[0.24em] text-[#98783b]">Offre privilège</span>
+              <span aria-hidden="true" className="text-[10px] text-[#C6A15B]">✦</span>
+              <span className="text-[10px] text-ink/55">{targetLabel}</span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-serif text-xl text-plum sm:text-2xl">Profitez de</span>
+              <strong className="text-xl font-semibold tracking-wide text-[#98783b] sm:text-2xl">{saving}</strong>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 text-[10px] text-ink/60">
+              <span>Code à saisir dans votre panier</span>
+              {expiry&&<><span aria-hidden="true">·</span><span>Valable jusqu’au {expiry}</span></>}
+            </div>
+          </div>
+          <div className="relative flex shrink-0 items-center gap-2 self-start sm:self-center">
+            <span className="rounded-lg border border-dashed border-[#c9a7b5] bg-white/80 px-3 py-2 font-mono text-sm font-bold tracking-[0.16em] text-plum">{promo.code}</span>
+            <button
+              type="button"
+              onClick={copyCode}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-plum px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-[#60334b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B] focus-visible:ring-offset-2"
+              aria-label={copyState==='copied'?'Code promo copié':'Copier le code promo'}
+            >
+              {copyState==='copied'?'Copié !':copyState==='error'?'Réessayer':'Copier'}
+              {copyState==='copied'?'✓':'⧉'}
+            </button>
+          </div>
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {copyState==='copied'?'Code promo copié dans le presse-papiers.':copyState==='error'?'La copie automatique est indisponible. Vous pouvez sélectionner le code pour le copier.':''}
+        </p>
       </div>
-      <span className="sr-only">{message}</span>
-    </div>
+      {matching.length>1&&(
+        <div className="mt-2 flex items-center justify-center gap-1.5" aria-label={`Code ${activeIndex+1} sur ${matching.length}`}>
+          {matching.map((item:any,index:number)=>(
+            <span key={item.code} className={`h-1 rounded-full transition-all ${index===activeIndex?'w-5 bg-[#C6A15B]':'w-1.5 bg-[#d9c5ce]'}`}/>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
