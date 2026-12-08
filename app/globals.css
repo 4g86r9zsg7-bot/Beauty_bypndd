@@ -11,6 +11,14 @@ body{@apply bg-cream text-ink font-sans}
 .promo-ticker-separator{color:#b18a4a;font-size:10px}
 .promo-ticker-code{display:inline-block;margin-left:.2rem;border:1px solid #e4cbd5;border-radius:4px;background:#fff;padding:.18rem .42rem;color:#54283f;font-size:10px;letter-spacing:.13em}
 .promo-ticker-saving{color:#98783b;font-size:10px;font-weight:700;letter-spacing:.08em}
+@media (min-width:768px){
+  .promo-ticker{min-height:38px;padding-top:0;padding-bottom:0}
+  .promo-ticker-track{min-height:38px;align-items:center}
+  .promo-ticker-message{box-sizing:border-box;min-height:38px;padding-top:0;padding-bottom:0;font-size:11px;line-height:1.35}
+  .promo-ticker-kicker{font-size:9px}
+  .promo-ticker-code{padding:.2rem .5rem;font-size:11px}
+  .promo-ticker-saving{font-size:11px}
+}
 @keyframes homeReviewsMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .home-reviews-track{animation:homeReviewsMarquee 42s linear infinite}
 .home-reviews-track:hover{animation-play-state:paused}
