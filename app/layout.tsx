@@ -52,7 +52,7 @@ export const metadata:Metadata={
   twitter:{
     card:'summary_large_image',
     title:'BeautyByPND | L’élégance au féminin',
-    description:'Maquillage, soins, parfums et produits de beauté. Découvrez BeautyByPND.'
+    description:'L’élégance au féminin : maquillage, soins et parfums de grandes marques chez BeautyByPND.'
   },
   robots:{
     index:true,
@@ -81,7 +81,8 @@ export default function L({children}:{children:React.ReactNode}){
                 '@id': 'https://beautybypnd.com/#organization',
                 name: 'BeautyByPND',
                 url: 'https://beautybypnd.com/',
-                description: 'Boutique en ligne au Maroc proposant maquillage, soins, parfums et mode de grandes marques.'
+                description: 'Boutique en ligne au Maroc proposant maquillage, soins, parfums et mode de grandes marques.',
+                sameAs: ['https://www.instagram.com/beauty_bypndd/']
               },
               {
                 '@type': 'WebSite',
