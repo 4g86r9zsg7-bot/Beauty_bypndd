@@ -63,8 +63,8 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
 
   if(!ready||!matching.length)return null;
   const promo=matching[activeIndex%matching.length];
-  const saving=promo.kind==='percent'?Number(promo.percent)+' % de réduction':' '+Number(promo.amount)+' DH de réduction';
-  const targetLabel=promo.target_label||'Valable sur tout le catalogue';
+  const saving=promo.kind==='percent'?Number(promo.percent)+' % de réduction':Number(promo.amount)+' DH de réduction';
+  const targetLabel=promo.target_label||'Tout le catalogue';
   const appliesToAll=!promo.target_type||promo.target_type==='all';
   const expiry=promo.expires_at
     ?new Intl.DateTimeFormat('fr-MA',{day:'numeric',month:'long'}).format(new Date(promo.expires_at))
@@ -82,50 +82,35 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
   };
 
   return (
-    <section className="mb-4 mt-2 w-full" aria-label="Codes promotionnels disponibles">
-      <div className="relative mx-auto w-full max-w-[1500px] overflow-hidden rounded-xl border border-[#eadbd0] bg-[#fbf7f2] shadow-[0_4px_18px_rgba(75,48,35,0.045)]">
-        <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)] sm:items-center sm:gap-6 sm:p-5 lg:px-7">
-          <div className="min-w-0">
-            <div className="mb-2 inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#98764a]">
-              <span aria-hidden="true">✦</span>
-              Votre avantage BeautyByPND
-            </div>
-            <h2 className="font-serif text-xl leading-tight text-[#49382f] sm:text-2xl">
-              Un petit privilège pour votre commande.
-            </h2>
-            <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-[#746257] sm:text-sm">
-              {appliesToAll
-                ? <>Utilisez ce code pour profiter de <strong className="font-semibold text-[#49382f]">{saving}</strong> sur vos achats éligibles.</>
-                : <>Ce code vous permet de profiter de <strong className="font-semibold text-[#49382f]">{saving}</strong> sur : <strong className="font-semibold text-[#49382f]">{targetLabel}</strong>.</>}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#8a786b]">
-              <span>{appliesToAll?'Offre valable sur tout le catalogue':targetLabel}</span>
-              {expiry&&<span>· Offre valable jusqu’au {expiry}</span>}
-            </div>
+    <section className="mb-3 mt-1 w-full" aria-label="Codes promotionnels disponibles">
+      <div className="relative mx-auto flex w-full max-w-[1500px] flex-col gap-2 rounded-lg border border-[#eadbd0] bg-[#fbf7f2] px-3 py-2.5 shadow-[0_2px_10px_rgba(75,48,35,0.035)] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#98764a]">✦ Offre BeautyByPND</span>
+            <strong className="font-serif text-base leading-tight text-[#49382f] sm:text-lg">{saving}</strong>
+            <span className="text-[10px] text-[#746257]">{appliesToAll?'sur votre commande':'sur '+targetLabel}</span>
           </div>
+          <p className="mt-0.5 text-[10px] leading-snug text-[#8a786b]">
+            À saisir dans « Code promo » au panier.
+            {expiry&&<> · Jusqu’au {expiry}</>}
+          </p>
+        </div>
 
-          <div className="rounded-lg border border-[#e8d9cc] bg-white/85 p-3 sm:p-4">
-            <div className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#98764a]">Votre code promo</div>
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="min-w-0 break-all font-mono text-lg font-bold tracking-[0.12em] text-[#49382f] sm:text-xl">{promo.code}</span>
-              <button
-                type="button"
-                onClick={copyCode}
-                className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#49382f] px-3 text-[10px] font-semibold text-white transition hover:bg-[#654b3e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B] focus-visible:ring-offset-2"
-                aria-label={copyState==='copied'?'Code promo copié':'Copier le code promo'}
-              >
-                {copyState==='copied'?'Copié !':copyState==='error'?'Réessayer':'Copier le code'}
-                <span aria-hidden="true">{copyState==='copied'?'✓':'⧉'}</span>
-              </button>
-            </div>
-            <div className="mt-3 border-t border-[#eee4dc] pt-2.5 text-[10px] leading-relaxed text-[#746257]">
-              À saisir dans le champ <strong className="font-semibold text-[#49382f]">« Code promo »</strong> de votre panier avant de valider la commande.
-            </div>
-          </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 rounded-md border border-[#e8d9cc] bg-white/85 p-1 sm:justify-start">
+          <span className="px-2 font-mono text-xs font-bold tracking-[0.12em] text-[#49382f]">{promo.code}</span>
+          <button
+            type="button"
+            onClick={copyCode}
+            className="inline-flex min-h-8 items-center justify-center gap-1 rounded-md bg-[#49382f] px-3 text-[10px] font-semibold text-white transition hover:bg-[#654b3e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A15B] focus-visible:ring-offset-2"
+            aria-label={copyState==='copied'?'Code promo copié':'Copier le code promo'}
+          >
+            {copyState==='copied'?'Copié !':copyState==='error'?'Réessayer':'Copier'}
+            <span aria-hidden="true">{copyState==='copied'?'✓':'⧉'}</span>
+          </button>
         </div>
       </div>
       {matching.length>1&&(
-        <div className="mt-2 flex items-center justify-center gap-1.5" aria-label={`Code ${activeIndex+1} sur ${matching.length}`}>
+        <div className="mt-1.5 flex items-center justify-center gap-1.5" aria-label={`Code ${activeIndex+1} sur ${matching.length}`}>
           {matching.map((item:any,index:number)=>(
             <span key={item.code} className={`h-1 rounded-full transition-all ${index===activeIndex?'w-5 bg-[#C6A15B]':'w-1.5 bg-[#d9c5ce]'}`}/>
           ))}
