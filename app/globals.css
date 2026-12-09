@@ -12,11 +12,36 @@ body{@apply bg-cream text-ink font-sans}
 .promo-ticker-code{display:inline-block;margin-left:.2rem;border:1px solid #e4cbd5;border-radius:4px;background:#fff;padding:.18rem .42rem;color:#54283f;font-size:10px;letter-spacing:.13em}
 .promo-ticker-saving{color:#98783b;font-size:10px;font-weight:700;letter-spacing:.08em}
 @media (min-width:768px){
-  .promo-ticker{min-height:38px;padding-top:0;padding-bottom:0}
-  .promo-ticker-track{min-height:38px;align-items:center}
-  .promo-ticker-message{box-sizing:border-box;min-height:38px;padding-top:0;padding-bottom:0;font-size:11px;line-height:1.35}
+  .promo-ticker{
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    height:40px;
+    min-height:40px;
+    max-height:40px;
+    padding-block:0;
+    overflow:hidden;
+  }
+  .promo-ticker-track{
+    display:flex;
+    align-items:center;
+    height:100%;
+    min-height:0;
+    flex:0 0 auto;
+    width:max-content;
+  }
+  .promo-ticker-message{
+    box-sizing:border-box;
+    display:inline-flex;
+    align-items:center;
+    height:40px;
+    min-height:40px;
+    padding-block:0;
+    font-size:11px;
+    line-height:1;
+  }
   .promo-ticker-kicker{font-size:9px}
-  .promo-ticker-code{padding:.2rem .5rem;font-size:11px}
+  .promo-ticker-code{padding:.2rem .5rem;font-size:11px;line-height:1}
   .promo-ticker-saving{font-size:11px}
 }
 @keyframes homeReviewsMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
