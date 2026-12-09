@@ -14,7 +14,7 @@ body{@apply bg-cream text-ink font-sans}
 @media (min-width:768px){
   .promo-ticker{box-sizing:border-box;display:flex;align-items:center;height:40px;min-height:40px;padding-top:0;padding-bottom:0}
   .promo-ticker-track{height:100%;min-height:0;align-items:center}
-  .promo-ticker-message{box-sizing:border-box;height:100%;min-height:40px;align-items:center;padding-top:0;padding-bottom:0;font-size:11px;line-height:1.2}
+  .promo-ticker-message{box-sizing:border-box;height:100%;min-height:0;align-items:center;padding-top:0;padding-bottom:0;font-size:11px;line-height:1.2}
   .promo-ticker-kicker{font-size:9px}
   .promo-ticker-code{padding:.2rem .5rem;font-size:11px}
   .promo-ticker-saving{font-size:11px}
