@@ -3,7 +3,7 @@
 body{@apply bg-cream text-ink font-sans}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
-@keyframes promoTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes promoTickerMove{from{transform:translateX(0)}to{transform:translateX(-12.5%)}}
 .promo-ticker-track{display:flex;width:max-content;animation:promoTickerMove 24s linear infinite}
 .promo-ticker:hover .promo-ticker-track{animation-play-state:paused}
 .promo-ticker-message{display:flex;flex:none;align-items:center;gap:.9rem;padding:0 1.25rem;color:#54283f;font-family:var(--f-sans),sans-serif;font-size:9px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
@@ -12,9 +12,9 @@ body{@apply bg-cream text-ink font-sans}
 .promo-ticker-code{display:inline-block;margin-left:.2rem;border:1px solid #e4cbd5;border-radius:4px;background:#fff;padding:.18rem .42rem;color:#54283f;font-size:10px;letter-spacing:.13em}
 .promo-ticker-saving{color:#98783b;font-size:10px;font-weight:700;letter-spacing:.08em}
 @media (min-width:768px){
-  .promo-ticker{min-height:38px;padding-top:0;padding-bottom:0}
-  .promo-ticker-track{min-height:38px;align-items:center}
-  .promo-ticker-message{box-sizing:border-box;min-height:38px;padding-top:0;padding-bottom:0;font-size:11px;line-height:1.35}
+  .promo-ticker{box-sizing:border-box;display:flex;align-items:center;height:40px;min-height:40px;padding-top:0;padding-bottom:0}
+  .promo-ticker-track{height:100%;min-height:0;align-items:center}
+  .promo-ticker-message{box-sizing:border-box;height:100%;min-height:40px;align-items:center;padding-top:0;padding-bottom:0;font-size:11px;line-height:1.2}
   .promo-ticker-kicker{font-size:9px}
   .promo-ticker-code{padding:.2rem .5rem;font-size:11px}
   .promo-ticker-saving{font-size:11px}
@@ -22,4 +22,4 @@ body{@apply bg-cream text-ink font-sans}
 @keyframes homeReviewsMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .home-reviews-track{animation:homeReviewsMarquee 42s linear infinite}
 .home-reviews-track:hover{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.promo-ticker-track,.home-reviews-track{animation:none;transform:none}.promo-ticker-message:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){.promo-ticker-track,.home-reviews-track{animation:none;transform:none}.promo-ticker-message:nth-child(n+2){display:none}}
