@@ -72,7 +72,7 @@ const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
 
   if(o.status==='confirmed'){
     message+=hasPreorder&&hasAvailable
-      ?'Vos articles disponibles seront expédiés séparément sous 24 à 48 h. Les articles en précommande seront expédiés à leur arrivée, sous 2 à 3 semaines environ. Un seul frais de livraison est appliqué.\n\n'
+      ?'Les articles disponibles seront expédiés en premier sous 24 à 48 h. Les articles en précommande seront expédiés séparément dès leur arrivée (environ 2 à 3 semaines). Un seul frais de livraison est appliqué.\n\n'
       :hasPreorder
       ?'Réception estimée : 2 à 3 semaines. Nous vous contacterons dès son arrivée.\n\n'
       :'Livraison estimée : 24 à 48 h.\n\n';
@@ -93,7 +93,10 @@ const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
     }).join('\n');
     const subtotal=items.reduce((sum:number,i:any)=>sum+(Number(i.price)||0)*(Math.max(1,Number(i.qty)||1)),0);
     const delivery=Number(o.delivery_fee)||0;
-    message+=`${details}\n\nSous-total : ${eur(subtotal)}\nLivraison : ${delivery>0?eur(delivery):'Offerte'}\nTotal : ${eur(Number(o.total)||0)}\n\n`;
+    const discount=Math.max(0,Number(o.discount)||0);
+    message+=`${details}\n\nSous-total : ${eur(subtotal)}\n`;
+    if(discount>0)message+=`Réduction : -${eur(discount)}\n`;
+    message+=`Livraison : ${delivery>0?eur(delivery):'Offerte'}\nTotal : ${eur(Number(o.total)||0)}\n\n`;
   }
 
   if(o.status==='delivered'&&reviewToken){
@@ -621,9 +624,10 @@ export default function Admin(){
       'Articles :',
       items||'—',
       '',
+      Number(o.discount)>0?`Réduction : -${eur(o.discount)}`:null,
       `Livraison : ${Number(o.delivery_fee)?eur(o.delivery_fee):'Offerte'}`,
       `Total : ${eur(o.total)}`
-    ].join('\n');
+    ].filter(Boolean).join('\n');
     try{
       await navigator.clipboard.writeText(summary);
       setMsg(`Récapitulatif de la commande #${o.number} copié.`);
