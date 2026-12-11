@@ -28,6 +28,7 @@ export default function Panier(){
   const {clientKey,setPhone}=useClient();
   const initiateCheckoutSent=useRef(false);
   const purchaseSentForOrder=useRef<string|null>(null);
+  const checkoutLock=useRef(false);
 
   const [cfg,setCfg]=useState<any>(null);
   const [f,setF]=useState({
@@ -42,6 +43,7 @@ export default function Panier(){
   const [err,setErr]=useState('');
   const [ack,setAck]=useState(false);
   const [busy,setBusy]=useState(false);
+  const [checkoutUncertain,setCheckoutUncertain]=useState(false);
   const [order,setOrder]=useState<any>(null);
   const [qt,setQt]=useState<any>(null);
   const [pr,setPr]=useState<any>(null);
@@ -190,8 +192,10 @@ export default function Panier(){
 
   async function submit(e:any){
     e.preventDefault();
+    if(checkoutLock.current||checkoutUncertain)return;
     setErr('');
     if(!clientKey){setErr('Initialisation de la session sécurisée. Réessayez dans un instant.');return;}
+    checkoutLock.current=true;
     setBusy(true);
 
     let data:any=null;
@@ -211,19 +215,22 @@ export default function Panier(){
       );
 
       if(result.error){
+        checkoutLock.current=false;
         setErr(result.error.message||'La commande n’a pas pu être validée. Vérifiez votre connexion puis réessayez.');
         return;
       }
 
       if(!result.data){
-        setErr('Le serveur n’a pas confirmé la commande. Contactez-nous sur WhatsApp avant de réessayer.');
+        setCheckoutUncertain(true);
+        setErr('Le serveur n’a pas confirmé la commande. Pour éviter un doublon, contactez-nous sur WhatsApp avant toute nouvelle tentative.');
         return;
       }
 
       data=result.data;
     }catch(checkoutError:any){
       console.error('[BeautyByPND] Checkout request failed:',checkoutError);
-      setErr('La connexion a été interrompue pendant la validation. Pour éviter une éventuelle double commande, contactez-nous sur WhatsApp afin de vérifier son statut avant de réessayer.');
+      setCheckoutUncertain(true);
+      setErr('La connexion a été interrompue pendant la validation. Pour éviter une éventuelle double commande, contactez-nous sur WhatsApp afin de vérifier son statut avant toute nouvelle tentative.');
       return;
     }finally{
       setBusy(false);
@@ -983,10 +990,10 @@ export default function Panier(){
               )}
 
               <button
-                disabled={busy}
+                disabled={busy||checkoutUncertain}
                 className={`${btn} mt-5 hidden w-full bg-rose text-white shadow-md hover:bg-plum disabled:opacity-50 sm:block`}
               >
-                {busy?'Validation…':'Valider ma commande'}
+                {busy?'Validation…':checkoutUncertain?'Vérification nécessaire':'Valider ma commande'}
               </button>
 
               <p className="mt-3 text-center text-[11px] text-ink/45">
@@ -1026,10 +1033,10 @@ export default function Panier(){
           <button
             type="submit"
             form="checkout-form"
-            disabled={busy}
+            disabled={busy||checkoutUncertain}
             className="shrink-0 rounded-full bg-rose px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-plum active:scale-[0.98] disabled:opacity-50"
           >
-            {busy?'Validation…':'Valider ma commande'}
+            {busy?'Validation…':checkoutUncertain?'Vérification nécessaire':'Valider ma commande'}
           </button>
         </div>
       </div>
