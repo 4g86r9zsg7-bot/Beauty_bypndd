@@ -159,9 +159,12 @@ export default function ComptePage(){
                       <div className="grid grid-cols-5 gap-1">{orderSteps.map(([key,label],index)=>{const current=orderSteps.findIndex(([step])=>step===String(o.status||'pending').toLowerCase());const complete=current>=index;return <div key={key} className="min-w-0"><div className={`h-1.5 rounded-full ${complete?'bg-rose':'bg-sand'}`}/><p className={`mt-2 text-center text-[9px] leading-tight sm:text-[10px] ${complete?'font-semibold text-plum':'text-ink/40'}`}>{label}</p></div>})}</div>
                     </div>}
                     <div className="mt-3 space-y-1 text-xs text-ink/65">
-                      {(Array.isArray(o.items)?o.items:[]).map((it:any,i:number)=>(
-                        <p key={i}>{it.qty||1} × {it.name||it.title||'Article'}{it.variant? ` · ${it.variant}` : ''}</p>
-                      ))}
+                      {(Array.isArray(o.items)?o.items:[]).map((it:any,i:number)=>{
+                        const mixed=o.items.some((x:any)=>x.preorder===true)&&o.items.some((x:any)=>x.preorder!==true);
+                        const shipment=it.shipment_status||(it.preorder?'awaiting_arrival':'ready_to_ship');
+                        const shipmentLabel=shipment==='awaiting_arrival'?'En attente d’arrivage':shipment==='ready_to_ship'?'Préparation de l’expédition':shipment==='shipped'?'Expédié séparément':'Livré';
+                        return <p key={i}>{it.qty||1} × {it.name||it.title||'Article'}{it.variant? ` · ${it.variant}` : ''}{mixed&&<span className="ml-1 text-plum/70">— {shipmentLabel}</span>}</p>;
+                      })}
                     </div>
                     <p className="mt-3 text-right font-semibold text-plum">{eur(o.total)}</p>
                   </article>

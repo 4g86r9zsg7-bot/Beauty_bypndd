@@ -100,6 +100,10 @@ function OrderCard({o,ph,code,reload}:{o:any;ph:string;code:string;reload:()=>Pr
     .find((h:any)=>h.status===st)?.at;
 
   const cancel=async()=>{
+    if((o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))){
+      setErr('Cette commande ne peut plus être annulée : un colis a déjà été expédié.');
+      return;
+    }
     if(!confirm('Voulez-vous vraiment annuler votre commande ? Cette action est définitive.'))return;
 
     setBusy(true);
@@ -153,6 +157,20 @@ function OrderCard({o,ph,code,reload}:{o:any;ph:string;code:string;reload:()=>Pr
                 {MSG[o.status]||'Le statut de votre commande sera bientôt actualisé.'}
               </p>
             </div>
+
+            {Array.isArray(o.items)&&o.items.some((i:any)=>i.preorder===true)&&o.items.some((i:any)=>i.preorder!==true)&&(
+              <div className="mt-5 rounded-2xl border border-sand p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-plum">Suivi de vos deux envois</p>
+                <div className="mt-3 space-y-3">
+                  {o.items.map((it:any,i:number)=>{
+                    const state=it.shipment_status||(it.preorder?'awaiting_arrival':'ready_to_ship');
+                    const label=state==='awaiting_arrival'?'En attente d’arrivage':state==='ready_to_ship'?'Préparation de l’expédition':state==='shipped'?'Expédié séparément':'Livré';
+                    return <div key={i} className="flex items-start justify-between gap-3 text-xs"><span className="min-w-0">{it.qty||1} × {it.name||it.title||'Article'}{it.variant?` · ${it.variant}`:''}</span><span className="shrink-0 rounded-full bg-blush px-2 py-1 text-plum">{label}</span></div>;
+                  })}
+                </div>
+                <p className="mt-3 text-[11px] text-ink/55">Les articles disponibles et les précommandes sont envoyés séparément, sans frais de livraison supplémentaires.</p>
+              </div>
+            )}
 
             <div className="mt-7">
               <p className="mb-5 text-xs font-semibold uppercase tracking-[0.16em] text-plum">
@@ -228,7 +246,7 @@ function OrderCard({o,ph,code,reload}:{o:any;ph:string;code:string;reload:()=>Pr
           </>
         )}
 
-        {['pending','confirmed','preparing'].includes(o.status)&&(
+        {['pending','confirmed','preparing'].includes(o.status)&&!(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))&&(
           <button
             type="button"
             onClick={cancel}

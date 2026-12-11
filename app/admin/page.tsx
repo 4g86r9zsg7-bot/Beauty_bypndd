@@ -66,11 +66,14 @@ const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
   const firstName=String(o.name||'').trim().split(/\s+/)[0]||'';
   const items=Array.isArray(o.items)?o.items:[];
   const hasPreorder=items.some((i:any)=>i.preorder===true);
+  const hasAvailable=items.some((i:any)=>i.preorder!==true);
   let message=`Bonjour ${firstName} 😊\n\n`;
   message+=(NMSG[o.status]||'Mise à jour de votre commande.')+'\n\n';
 
   if(o.status==='confirmed'){
-    message+=hasPreorder
+    message+=hasPreorder&&hasAvailable
+      ?'Vos articles disponibles seront expédiés séparément sous 24 à 48 h. Les articles en précommande seront expédiés à leur arrivée, sous 2 à 3 semaines environ. Un seul frais de livraison est appliqué.\n\n'
+      :hasPreorder
       ?'Réception estimée : 2 à 3 semaines. Nous vous contacterons dès son arrivée.\n\n'
       :'Livraison estimée : 24 à 48 h.\n\n';
   }
@@ -84,7 +87,9 @@ const createWhatsAppMessage=(o:any,products:any[]=[],reviewToken='')=>{
       const name=String(i.name||'Article');
       const variant=i.variant?` (${i.variant})`:'';
       const lineTotal=Number(i.price||0)*qty;
-      return `• ${name}${variant}\n  ${qty} × ${eur(Number(i.price)||0)} = ${eur(lineTotal)}`;
+      const shipment=i.shipment_status||(i.preorder?'awaiting_arrival':'ready_to_ship');
+      const shipmentLabel=shipment==='awaiting_arrival'?'En attente d’arrivage':shipment==='ready_to_ship'?'Prêt à expédier':shipment==='shipped'?'Expédié':shipment==='delivered'?'Livré':'';
+      return `• ${name}${variant}\n  ${qty} × ${eur(Number(i.price)||0)} = ${eur(lineTotal)}${shipmentLabel?`\n  ${shipmentLabel}`:''}`;
     }).join('\n');
     const subtotal=items.reduce((sum:number,i:any)=>sum+(Number(i.price)||0)*(Math.max(1,Number(i.qty)||1)),0);
     const delivery=Number(o.delivery_fee)||0;
@@ -261,6 +266,7 @@ export default function Admin(){
   const [vrows,setVrows]=useState<any[]>([]);
   const [optionGroups,setOptionGroups]=useState<any[]>([]);
   const [busyId,setBusyId]=useState('');
+  const [shipmentBusyId,setShipmentBusyId]=useState('');
   const [savingProduct,setSavingProduct]=useState(false);
 
   const [revs,setRevs]=useState<any[]>([]);
@@ -490,8 +496,36 @@ export default function Admin(){
     return new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
 
+  const changeItemShipment=async(id:string,group:'available'|'preorder',status:'shipped'|'delivered'|'ready_to_ship')=>{
+    if(shipmentBusyId)return;
+    const order=orders.find(o=>o.id===id);
+    if(!order)return;
+    const items=Array.isArray(order.items)?order.items:[];
+    const updated=items.map((item:any)=>{
+      const matches=group==='preorder'?item.preorder===true:item.preorder!==true;
+      return matches?{...item,shipment_status:status}:item;
+    });
+    setShipmentBusyId(id);
+    const {error}=await supabase.from('orders').update({items:updated}).eq('id',id);
+    if(!error&&updated.length&&updated.every((item:any)=>item.shipment_status==='delivered')){
+      const {error:statusError}=await supabase.rpc('set_order_status',{p_id:id,p_status:'delivered'});
+      if(statusError){setShipmentBusyId('');setMsg(`Articles mis à jour, mais statut global non actualisé : ${statusError.message}`);await load();return;}
+    }
+    setShipmentBusyId('');
+    setMsg(error?`Impossible de mettre à jour l’expédition : ${error.message}`:'Suivi des articles mis à jour.');
+    if(!error){
+      await logActivity('Mise à jour expédition articles','commande',id,order.name||'Commande',{group,status});
+      await load();
+    }
+  };
+
   const changeStatus=async(id:string,status:string)=>{
     if(busyId)return;
+    const targetOrder=orders.find(o=>o.id===id);
+    if(status==='cancelled'&&(targetOrder?.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))){
+      setMsg('Cette commande ne peut plus être annulée : au moins un colis a déjà été expédié.');
+      return;
+    }
 
     if(
       status==='cancelled'&&
@@ -515,7 +549,7 @@ export default function Admin(){
 
   const changeSelectedOrderStatuses=async()=>{
     const selected=shownO.filter(o=>orderSelected.includes(o.id));
-    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus));
+    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus)&&!(bulkOrderStatus==='cancelled'&&(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))));
     const skipped=selected.length-eligible.length;
 
     if(!eligible.length){
@@ -1973,6 +2007,7 @@ export default function Admin(){
                       {i.qty} × {i.name}
                       {i.variant?` (${i.variant})`:''}
                       {i.preorder?' [PRÉCOMMANDE]':''}
+                      <span className="mt-0.5 block text-[10px] text-ink/55">{(()=>{const st=i.shipment_status||(i.preorder?'awaiting_arrival':'ready_to_ship');return st==='awaiting_arrival'?'En attente d’arrivage':st==='ready_to_ship'?'Prêt à expédier':st==='shipped'?'Expédié':st==='delivered'?'Livré':'';})()}</span>
                     </span>
                     <span>{eur(i.price*i.qty)}</span>
                   </li>
@@ -1988,6 +2023,16 @@ export default function Admin(){
                 <span>Total</span>
                 <span>{eur(o.total)}</span>
               </p>
+
+              {o.status!=='pending'&&o.status!=='cancelled'&&(o.items||[]).some((i:any)=>i.preorder===true)&&(o.items||[]).some((i:any)=>i.preorder!==true)&&(
+                <div className="mt-3 w-full rounded-xl border border-blush bg-blush/30 p-3">
+                  <p className="text-xs font-semibold text-plum">Expéditions séparées · un seul frais de livraison</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {(()=>{const available=(o.items||[]).filter((i:any)=>i.preorder!==true);const state=available.every((i:any)=>(i.shipment_status||'ready_to_ship')==='delivered')?'delivered':available.every((i:any)=>(i.shipment_status||'ready_to_ship')==='shipped'||i.shipment_status==='delivered')?'shipped':'ready_to_ship';return state==='ready_to_ship'?<button type="button" disabled={shipmentBusyId===o.id} onClick={()=>changeItemShipment(o.id,'available','shipped')} className="rounded-full bg-plum px-3 py-2 text-[11px] text-white disabled:opacity-50">{shipmentBusyId===o.id?'…':'Expédier les articles disponibles'}</button>:state==='shipped'?<button type="button" disabled={shipmentBusyId===o.id} onClick={()=>changeItemShipment(o.id,'available','delivered')} className="rounded-full border border-plum px-3 py-2 text-[11px] text-plum disabled:opacity-50">Marquer disponibles livrés</button>:<span className="text-[11px] text-ink/60">Articles disponibles : livrés</span>;})()}
+                    {(()=>{const preorder=(o.items||[]).filter((i:any)=>i.preorder===true);const state=preorder.every((i:any)=>(i.shipment_status||'awaiting_arrival')==='delivered')?'delivered':preorder.every((i:any)=>(i.shipment_status||'awaiting_arrival')==='shipped'||i.shipment_status==='delivered')?'shipped':preorder.every((i:any)=>(i.shipment_status||'awaiting_arrival')!=='awaiting_arrival')?'ready_to_ship':'awaiting_arrival';return state==='awaiting_arrival'?<button type="button" disabled={shipmentBusyId===o.id} onClick={()=>changeItemShipment(o.id,'preorder','ready_to_ship')} className="rounded-full border border-plum px-3 py-2 text-[11px] text-plum disabled:opacity-50">{shipmentBusyId===o.id?'…':'Précommandes reçues'}</button>:state==='ready_to_ship'?<button type="button" disabled={shipmentBusyId===o.id} onClick={()=>changeItemShipment(o.id,'preorder','shipped')} className="rounded-full bg-plum px-3 py-2 text-[11px] text-white disabled:opacity-50">{shipmentBusyId===o.id?'…':'Expédier les précommandes'}</button>:state==='shipped'?<button type="button" disabled={shipmentBusyId===o.id} onClick={()=>changeItemShipment(o.id,'preorder','delivered')} className="rounded-full border border-plum px-3 py-2 text-[11px] text-plum disabled:opacity-50">Marquer précommandes livrées</button>:<span className="text-[11px] text-ink/60">Précommandes : livrées</span>;})()}
+                  </div>
+                </div>
+              )}
 
               <div className="mt-3 flex flex-wrap gap-2">
                 {NEXT[o.status].map(([st,l])=>(
