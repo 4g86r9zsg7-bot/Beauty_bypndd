@@ -533,11 +533,6 @@ export default function ProductBuy({p}:{p:any}) {
           </div>
         )}
 
-        <div className="mt-5 grid grid-cols-3 gap-2 border-t border-sand pt-5 text-center">
-          <div><span className="text-lg">♡</span><p className="mt-1 text-[10px] uppercase tracking-wider text-ink/60">Sélection beauté</p></div>
-          <div><span className="text-lg">✧</span><p className="mt-1 text-[10px] uppercase tracking-wider text-ink/60">Qualité & soin</p></div>
-          <div><span className="text-lg">♧</span><p className="mt-1 text-[10px] uppercase tracking-wider text-ink/60">Service client</p></div>
-        </div>
       </div>
 
       {/* INFORMATIONS PRODUIT */}
