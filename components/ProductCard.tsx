@@ -41,7 +41,7 @@ export default function ProductCard({
 
   const imageClass=imageFit==='contain'?'object-contain p-3':'object-cover';
   const brandLine=[
-    p.source_name||p.brands?.name,
+    p.brands?.name||p.source_name,
     p.commercial_range==='petit_prix'?'Petit prix':p.commercial_range==='marques'?'Marques':p.commercial_range==='premium'?'Premium':null
   ].filter(Boolean).join(' · ');
 
