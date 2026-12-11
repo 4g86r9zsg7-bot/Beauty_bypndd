@@ -319,7 +319,11 @@ export default function Panier(){
         Number(order.delivery_fee)>0?`Livraison : ${eur(order.delivery_fee,cur)}`:'Livraison : offerte',
         `Total à payer : ${eur(order.total,cur)}`,
         'Paiement à la livraison en espèces.',
-        hasPre?'Délai des précommandes : 2 à 3 semaines (à confirmer).':'Délai estimé : 24 à 48 h après confirmation.'
+        hasPre&&its.some(i=>!i.preorder)
+          ?'Les articles disponibles seront expédiés en premier sous 24 à 48 h. Les articles en précommande seront expédiés séparément dès leur arrivée (environ 2 à 3 semaines). Un seul frais de livraison est appliqué.'
+          :hasPre
+          ?'Délai des précommandes : 2 à 3 semaines (à confirmer).'
+          :'Délai estimé : 24 à 48 h après confirmation.'
       ].filter(Boolean).join('\n')
     );
 
