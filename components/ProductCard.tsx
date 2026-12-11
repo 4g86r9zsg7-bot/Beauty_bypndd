@@ -5,7 +5,7 @@ import HeartButton from '@/components/HeartButton';
 
 export default function ProductCard({
   p,
-  imageFit='cover',
+  imageFit='contain',
   highlightPromo=false,
   presentation='default'
 }:{
@@ -50,7 +50,7 @@ export default function ProductCard({
   return (
     <div className={`group relative isolate min-w-0 ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
       <div className="block">
-        <div className={`relative overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
+        <div className={`relative overflow-hidden rounded-xl bg-[#FAF8F6] ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
           imageFit==='contain'?'aspect-square':'aspect-[4/5]'
         }`}>
           {imgs[0]?(
