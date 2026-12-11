@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import {eur} from '@/lib/supabase';
 import CardBuy from '@/components/CardBuy';
@@ -54,11 +55,12 @@ export default function ProductCard({
           imageFit==='contain'?'aspect-square':'aspect-[4/5]'
         }`}>
           {imgs[0]?(
-            <img
+            <Image
               src={imgs[0]}
               alt={p.name}
+              fill
+              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 24vw"
               loading="lazy"
-              decoding="async"
               className={`absolute inset-0 h-full w-full ${imageClass} transition duration-500 ${
                 imgs[1]?'group-hover:opacity-0':'group-hover:scale-105'
               } ${sold?'opacity-60':''}`}
@@ -70,11 +72,12 @@ export default function ProductCard({
           )}
 
           {imgs[1]&&(
-            <img
+            <Image
               src={imgs[1]}
               alt=""
+              fill
+              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 24vw"
               loading="lazy"
-              decoding="async"
               className={`absolute inset-0 h-full w-full ${imageClass} opacity-0 transition duration-500 group-hover:opacity-100`}
             />
           )}
