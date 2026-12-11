@@ -476,7 +476,7 @@ export default async function Offres(){
 
       <section className="border-b border-[#f0dce4] bg-gradient-to-r from-[#fdf0f5] via-[#fffdfd] to-[#faf5ed] px-4 py-6 text-center sm:py-9">
         <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#9a773c]">
-          Beauty_bypndd
+          BeautyByPND
         </p>
         <h1 className="mt-2 font-serif text-3xl text-plum sm:text-4xl">
           Offres & bons plans
