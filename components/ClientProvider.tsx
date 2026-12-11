@@ -16,7 +16,7 @@ function createClientKey(){
   return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20);
 }
 const validKey=(value:string)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-const normalizePhone=(value:string)=>value.replace(/\\D/g,'');
+const normalizePhone=(value:string)=>value.replace(/\D/g,'');
 const validPhone=(value:string)=>normalizePhone(value).length>=8&&normalizePhone(value).length<=15;
 
 export function ClientProvider({children}:{children:React.ReactNode}){
@@ -137,7 +137,7 @@ export function ClientProvider({children}:{children:React.ReactNode}){
       }} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
         <h2 className="font-serif text-2xl text-plum">Votre numéro</h2>
         <p className="mt-1 text-sm text-ink/60">Votre numéro est utilisé pour les alertes de retour en stock et pour associer une commande avec son code secret.</p>
-        <input autoFocus required type="tel" inputMode="numeric" autoComplete="tel" maxLength={15} value={tmp} onChange={e=>setTmp(e.target.value.replace(/\\D/g,'').slice(0,15))} placeholder="8 à 15 chiffres" className="mt-4 w-full rounded-xl border border-sand px-4 py-3.5 text-base focus:outline-none focus:ring-2 focus:ring-rose"/>
+        <input autoFocus required type="tel" inputMode="numeric" autoComplete="tel" maxLength={15} value={tmp} onChange={e=>setTmp(e.target.value.replace(/\D/g,'').slice(0,15))} placeholder="8 à 15 chiffres" className="mt-4 w-full rounded-xl border border-sand px-4 py-3.5 text-base focus:outline-none focus:ring-2 focus:ring-rose"/>
         <button disabled={!validPhone(tmp)} className="mt-4 w-full rounded-full bg-rose py-4 text-xs font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-50">Continuer</button>
         <button type="button" onClick={()=>setGate(null)} className="mt-2 w-full py-2 text-sm text-ink/60 underline">Annuler</button>
       </form>
