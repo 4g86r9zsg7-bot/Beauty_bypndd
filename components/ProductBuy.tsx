@@ -961,7 +961,7 @@ export default function ProductBuy({p}:{p:any}) {
                 }}
                 disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
                 className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
-                {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':needV?'Choisir les options':'Acheter maintenant'}
+                {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':mode==='pre'||needAck?'Précommander':needV?'Choisir les options':'Ajouter au panier'}
               </button>
             </div>
           </div>
