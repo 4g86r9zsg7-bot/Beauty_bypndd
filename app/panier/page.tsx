@@ -194,23 +194,40 @@ export default function Panier(){
     if(!clientKey){setErr('Initialisation de la session sécurisée. Réessayez dans un instant.');return;}
     setBusy(true);
 
-    const {data,error}=await supabase.rpc(
-      hasOffer?'place_order2_secure':'place_order_secure',
-      {
-        p_c:f,
-        p_items:lines.map((l:any)=>
-          l.offer
-            ?{offer_id:l.offer,qty:l.qty}
-            :{id:l.id,qty:l.qty,variant:l.variant}
-        ),
-        p_promo:hasOffer?'':f.promo,
-        p_client_key:clientKey
+    let data:any=null;
+    try{
+      const result=await supabase.rpc(
+        hasOffer?'place_order2_secure':'place_order_secure',
+        {
+          p_c:f,
+          p_items:lines.map((l:any)=>
+            l.offer
+              ?{offer_id:l.offer,qty:l.qty}
+              :{id:l.id,qty:l.qty,variant:l.variant}
+          ),
+          p_promo:hasOffer?'':f.promo,
+          p_client_key:clientKey
+        }
+      );
+
+      if(result.error){
+        setErr(result.error.message||'La commande n’a pas pu être validée. Vérifiez votre connexion puis réessayez.');
+        return;
       }
-    );
 
-    setBusy(false);
+      if(!result.data){
+        setErr('Le serveur n’a pas confirmé la commande. Contactez-nous sur WhatsApp avant de réessayer.');
+        return;
+      }
 
-    if(error)return setErr(error.message);
+      data=result.data;
+    }catch(checkoutError:any){
+      console.error('[BeautyByPND] Checkout request failed:',checkoutError);
+      setErr('La connexion a été interrompue pendant la validation. Pour éviter une éventuelle double commande, contactez-nous sur WhatsApp afin de vérifier son statut avant de réessayer.');
+      return;
+    }finally{
+      setBusy(false);
+    }
 
     // Meta Purchase is sent only once per confirmed order.
     const fbq=(window as any).fbq;
