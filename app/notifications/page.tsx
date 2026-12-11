@@ -10,7 +10,7 @@ export default function Notifications(){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
-  const normalizedPhone=phone.replace(/\\D/g,'');
+  const normalizedPhone=phone.replace(/\D/g,'');
   const claim=async(e:any)=>{
     e.preventDefault();
     if(normalizedPhone.length<8||normalizedPhone.length>15||code.length!==24||!clientKey)return;
@@ -60,7 +60,7 @@ export default function Notifications(){
       <p className="mt-2 text-sm leading-relaxed text-ink/60">Le numéro seul ne donne jamais accès aux notifications. Saisissez le numéro de la commande et le code secret de 24 caractères remis après son enregistrement.</p>
       <form onSubmit={claim} className="mt-4 space-y-3">
         <label className="block text-sm text-ink/70">Numéro de téléphone
-          <input required type="tel" inputMode="numeric" autoComplete="tel" maxLength={15} value={phone} onChange={e=>setPhone(e.target.value.replace(/\\D/g,'').slice(0,15))} placeholder="8 à 15 chiffres" className="mt-1 w-full rounded-xl border border-sand px-4 py-3 text-base"/>
+          <input required type="tel" inputMode="numeric" autoComplete="tel" maxLength={15} value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,'').slice(0,15))} placeholder="8 à 15 chiffres" className="mt-1 w-full rounded-xl border border-sand px-4 py-3 text-base"/>
         </label>
         <label className="block text-sm text-ink/70">Code secret de la commande
           <input required minLength={24} maxLength={24} autoCapitalize="characters" autoComplete="off" value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-F0-9]/g,''))} placeholder="24 caractères" className="mt-1 w-full rounded-xl border border-sand px-4 py-3 font-mono text-base tracking-wider"/>
