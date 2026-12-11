@@ -17,6 +17,7 @@ type SP = {
   q?: string;
   min?: string;
   max?: string;
+  page?: string;
 };
 
 type PageProps = {
@@ -68,6 +69,8 @@ const SORTS: [string, string][] = [
   ['asc', 'Prix croissant'],
   ['desc', 'Prix décroissant']
 ];
+
+const PAGE_SIZE = 24;
 
 const AVAILABILITY: [string, string][] = [
   ['', 'Toutes les disponibilités'],
@@ -362,12 +365,18 @@ export default async function Cat({ params, searchParams }: PageProps) {
     if (bn) title = bn;
   }
 
+  // ---------- Pagination ----------
+  const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  const parsedPage = Number.parseInt(sp.page || '1', 10);
+  const currentPage = Math.min(pageCount, Math.max(1, Number.isFinite(parsedPage) ? parsedPage : 1));
+  const pageProducts = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
   // ---------- URL ----------
   const url = (over: Partial<SP>) => {
     const p = new URLSearchParams();
-    const m: any = { ...sp, ...over };
+    const m: any = { ...sp, page: '', ...over };
 
-    for (const k of ['q', 'brand', 'range', 'sort', 'availability', 'stock', 'min', 'max']) {
+    for (const k of ['q', 'brand', 'range', 'sort', 'availability', 'stock', 'min', 'max', 'page']) {
       if (m[k]) p.set(k, m[k]);
     }
 
@@ -644,7 +653,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       <div className="relative z-0 mt-6">
         {list.length ? (
           <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-4 md:gap-x-5">
-            {list.map((p: any) => (
+            {pageProducts.map((p: any) => (
               <ProductCard key={p.id} p={p} highlightPromo={s === 'nouveautes' || s === 'promotions'} />
             ))}
           </div>
@@ -667,6 +676,28 @@ export default async function Cat({ params, searchParams }: PageProps) {
           </div>
         )}
       </div>
+
+      {pageCount > 1 && (
+        <nav aria-label="Pagination des produits" className="mt-9 flex items-center justify-center gap-4">
+          <Link
+            href={url({ page: String(Math.max(1, currentPage - 1)) })}
+            aria-disabled={currentPage === 1}
+            className={`rounded-full border px-4 py-2 text-xs transition ${currentPage === 1 ? 'pointer-events-none border-sand text-ink/30' : 'border-plum text-plum hover:bg-plum hover:text-white'}`}
+          >
+            Précédent
+          </Link>
+          <span className="text-xs text-ink/60" aria-live="polite">
+            Page {currentPage} sur {pageCount}
+          </span>
+          <Link
+            href={url({ page: String(Math.min(pageCount, currentPage + 1)) })}
+            aria-disabled={currentPage === pageCount}
+            className={`rounded-full border px-4 py-2 text-xs transition ${currentPage === pageCount ? 'pointer-events-none border-sand text-ink/30' : 'border-plum text-plum hover:bg-plum hover:text-white'}`}
+          >
+            Suivant
+          </Link>
+        </nav>
+      )}
 
       <Suggestions
         title="Vous aimerez aussi"
