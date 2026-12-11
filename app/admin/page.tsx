@@ -521,6 +521,11 @@ export default function Admin(){
 
   const changeStatus=async(id:string,status:string)=>{
     if(busyId)return;
+    const targetOrder=orders.find(o=>o.id===id);
+    if(status==='cancelled'&&(targetOrder?.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))){
+      setMsg('Cette commande ne peut plus être annulée : au moins un colis a déjà été expédié.');
+      return;
+    }
 
     if(
       status==='cancelled'&&
@@ -544,7 +549,7 @@ export default function Admin(){
 
   const changeSelectedOrderStatuses=async()=>{
     const selected=shownO.filter(o=>orderSelected.includes(o.id));
-    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus));
+    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus)&&!(bulkOrderStatus==='cancelled'&&(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))));
     const skipped=selected.length-eligible.length;
 
     if(!eligible.length){
