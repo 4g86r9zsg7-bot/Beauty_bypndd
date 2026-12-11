@@ -100,6 +100,10 @@ function OrderCard({o,ph,code,reload}:{o:any;ph:string;code:string;reload:()=>Pr
     .find((h:any)=>h.status===st)?.at;
 
   const cancel=async()=>{
+    if((o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))){
+      setErr('Cette commande ne peut plus être annulée : un colis a déjà été expédié.');
+      return;
+    }
     if(!confirm('Voulez-vous vraiment annuler votre commande ? Cette action est définitive.'))return;
 
     setBusy(true);
@@ -242,7 +246,7 @@ function OrderCard({o,ph,code,reload}:{o:any;ph:string;code:string;reload:()=>Pr
           </>
         )}
 
-        {['pending','confirmed','preparing'].includes(o.status)&&(
+        {['pending','confirmed','preparing'].includes(o.status)&&!(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))&&(
           <button
             type="button"
             onClick={cancel}
