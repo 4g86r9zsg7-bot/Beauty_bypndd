@@ -149,6 +149,7 @@ export default function ProductBuy({p}:{p:any}) {
   const viewContentSent=useRef(false);
   const purchaseButtonRef=useRef<HTMLButtonElement|null>(null);
   const purchaseSectionRef=useRef<HTMLDivElement|null>(null);
+  const activeThumbnailRef=useRef<HTMLButtonElement|null>(null);
   const [showStickyPurchase,setShowStickyPurchase]=useState(false);
 
   useEffect(()=>{
@@ -283,6 +284,10 @@ export default function ProductBuy({p}:{p:any}) {
     if(Math.abs(delta)>45)changePhoto(delta<0?1:-1);
     setTouchStartX(null);
   };
+
+  useEffect(()=>{
+    activeThumbnailRef.current?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  },[shownIndex,galleryOpen]);
 
   useEffect(()=>{
     if(!galleryOpen)return;
@@ -473,7 +478,7 @@ export default function ProductBuy({p}:{p:any}) {
         {thumbs.length>1&&(
           <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
             {thumbs.map((u,i)=>(
-              <button key={u} type="button" onClick={()=>setPic(u)}
+              <button key={u} type="button" ref={u===shown?activeThumbnailRef:null} onClick={()=>setPic(u)}
                 aria-label={`Voir la photo ${i+1}`}
                 aria-pressed={u===shown}
                 className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
@@ -520,7 +525,7 @@ export default function ProductBuy({p}:{p:any}) {
             {thumbs.length>1&&(
               <div className="flex justify-center gap-2 overflow-x-auto pb-2">
                 {thumbs.map((u,i)=>(
-                  <button key={u} type="button" onClick={event=>{event.stopPropagation();setPic(u);}}
+                  <button key={u} type="button" ref={u===shown?activeThumbnailRef:null} onClick={event=>{event.stopPropagation();setPic(u);}}
                     aria-label={`Afficher la photo ${i+1}`} aria-pressed={u===shown}
                     className={`h-14 w-12 shrink-0 overflow-hidden rounded-lg border-2 bg-white p-0.5 ${
                       u===shown?'border-rose':'border-sand opacity-70'
