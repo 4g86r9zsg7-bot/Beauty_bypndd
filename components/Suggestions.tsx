@@ -53,14 +53,36 @@ export default function Suggestions({
         query=query.eq('category_id',categoryId);
       }
 
-      const {data,error}=await query;
+      const {data:categoryData,error}=await query;
 
       if(!active)return;
 
-      if(error||!data){
+      if(error||!categoryData){
         setProducts([]);
         setLoading(false);
         return;
+      }
+
+      let data=categoryData;
+
+      // Si la catégorie ne fournit pas assez de suggestions, compléter
+      // avec le catalogue global sans répéter les produits déjà récupérés.
+      const categoryRemaining=categoryData.filter((p:any)=>!excludedIds.has(p.id)).length;
+      if(categoryId && categoryRemaining<limit){
+        const {data:otherData,error:otherError}=await supabase
+          .from('products')
+          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,source_name,commercial_range,brand_id,sold,created_at,brands(name)')
+          .eq('active',true)
+          .neq('category_id',categoryId)
+          .order('created_at',{ascending:false})
+          .limit(100);
+
+        if(!active)return;
+
+        if(!otherError && otherData){
+          const existingIds=new Set(categoryData.map((p:any)=>p.id));
+          data=[...categoryData,...otherData.filter((p:any)=>!existingIds.has(p.id))];
+        }
       }
 
       const available=(p:any)=>{
@@ -74,6 +96,7 @@ export default function Suggestions({
         .map((p:any)=>{
           let score=0;
 
+          if(categoryId&&p.category_id===categoryId)score+=40;
           if(brandId&&p.brand_id===brandId)score+=50;
           if(p.is_bestseller)score+=25;
           if(p.is_new)score+=15;
