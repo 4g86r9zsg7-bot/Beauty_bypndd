@@ -13,7 +13,7 @@ type Order={
 type Customer={key:string;name:string;phone:string;orders:Order[];lastOrder:string;total:number};
 
 const STATUS:Record<string,string>={pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',shipped:'En livraison',delivered:'Livrée',cancelled:'Annulée'};
-const digits=(v:string)=>String(v||'').replace(/\\D/g,'');
+const digits=(v:string)=>String(v||'').replace(/\D/g,'');
 const waNumber=(v:string)=>{const d=digits(v);return d.startsWith('0')?'212'+d.slice(1):d;};
 const money=(v:any)=>eur(Number(v)||0);
 
