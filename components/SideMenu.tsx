@@ -171,7 +171,7 @@ export default function SideMenu(){
       <div className={`fixed inset-0 z-[1000] transition-all duration-300 ${open?'':'invisible pointer-events-none'}`}>
         <div
           onClick={hide}
-          className={`absolute inset-0 bg-[#180C13] transition-opacity duration-300 ${open?'opacity-100':'opacity-0'}`}
+          className={`absolute inset-0 bg-[#180C13]/55 transition-opacity duration-300 ${open?'opacity-100':'opacity-0'}`}
         />
 
         <aside
