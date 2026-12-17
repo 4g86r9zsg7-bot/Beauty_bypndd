@@ -17,7 +17,7 @@ export default function CardBuy({p}:{p:any}){
   const hasV=(p.variants||[]).length>0;
   const sold=p.availability==='soldout'||(!pre&&!arr&&p.stock<=0);
 
-  const base="mt-2 block w-full rounded-full border py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.13em] transition";
+  const base="mt-2 block w-full rounded-full border py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.13em] transition md:py-2 md:text-[9px] md:tracking-[0.11em]";
 
   const href=`/produit/${p.slug}`;
 
@@ -71,7 +71,7 @@ export default function CardBuy({p}:{p:any}){
   };
 
   return (
-    <div className="mt-2 space-y-1.5">
+    <div className="mt-2 space-y-1">
       <button
         type="button"
         disabled={full}
