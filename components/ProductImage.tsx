@@ -1,13 +1,10 @@
 'use client';
 
-import {useState} from 'react';
-
 export default function ProductImage({
   src,
   alt,
   className
 }:{src:string;alt:string;className:string}){
-  const [loaded,setLoaded]=useState(false);
   const [failed,setFailed]=useState(false);
 
   if(!src||failed){
@@ -33,9 +30,8 @@ export default function ProductImage({
         alt={alt}
         loading="lazy"
         decoding="async"
-        onLoad={()=>setLoaded(true)}
         onError={()=>setFailed(true)}
-        className={`${className} transition-opacity duration-500 motion-reduce:transition-none ${loaded?'opacity-100':'opacity-0'}`}
+        className={`${className} opacity-100 transition-opacity duration-500 motion-reduce:transition-none`}
       />
     </>
   );
