@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import ProductImage from '@/components/ProductImage';
 import Link from 'next/link';
 import {eur} from '@/lib/supabase';
 import CardBuy from '@/components/CardBuy';
@@ -40,7 +40,7 @@ export default function ProductCard({
   if(!sold&&p.is_bestseller)badges.push({t:'Best-seller',c:'bg-white/95 text-plum'});
   if(!sold&&p.is_new)badges.push({t:'Nouveau',c:'bg-white/95 text-plum'});
 
-  const imageClass=imageFit==='contain'?'object-contain p-3':'object-cover';
+  const imageClass=imageFit==='contain'?'object-contain p-3':'object-cover md:object-contain md:p-2';
   const brandLine=[
     p.brands?.name||p.source_name,
     p.commercial_range==='petit_prix'?'Petit prix':p.commercial_range==='marques'?'Marques':p.commercial_range==='premium'?'Premium':null
@@ -49,18 +49,15 @@ export default function ProductCard({
   const homePresentation=presentation==='home';
 
   return (
-    <div className={`group relative isolate min-w-0 ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
+    <div className={`group relative isolate flex h-full min-w-0 flex-col ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
       <div className="block">
         <div className={`relative overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
-          imageFit==='contain'?'aspect-square':'aspect-[4/5]'
+          imageFit==='contain'?'aspect-square':'aspect-[4/5] md:aspect-square'
         }`}>
           {imgs[0]?(
-            <Image
+            <ProductImage
               src={imgs[0]}
               alt={p.name}
-              fill
-              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 24vw"
-              loading="lazy"
               className={`absolute inset-0 h-full w-full ${imageClass} transition duration-500 ${
                 imgs[1]?'group-hover:opacity-0':'group-hover:scale-105'
               } ${sold?'opacity-60':''}`}
@@ -72,26 +69,23 @@ export default function ProductCard({
           )}
 
           {imgs[1]&&(
-            <Image
+            <ProductImage
               src={imgs[1]}
               alt=""
-              fill
-              sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 24vw"
-              loading="lazy"
               className={`absolute inset-0 h-full w-full ${imageClass} opacity-0 transition duration-500 group-hover:opacity-100`}
             />
           )}
 
           <div className={`absolute left-2 top-2 flex max-w-[92%] items-start ${homePresentation?'flex-row flex-wrap gap-1':'flex-col gap-1.5'}`}>
             {badges.slice(0,2).map(b=>(
-              <span key={b.t} className={`rounded-full font-semibold shadow-sm whitespace-nowrap ${homePresentation?'px-2 py-1 text-[8px] tracking-[0.04em]':'px-2.5 py-1.5 text-[9px] tracking-[0.1em]'} ${b.c}`}>
+              <span key={b.t} className={`rounded-full font-semibold shadow-sm whitespace-nowrap ${homePresentation?'px-2 py-1 text-[8px] tracking-[0.04em]':'px-2 py-1 text-[8px] tracking-[0.08em]'} ${b.c}`}>
                 {b.t}
               </span>
             ))}
           </div>
         </div>
 
-        <div className="pt-2.5">
+        <div className="flex flex-1 flex-col pt-2.5">
           <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-plum/75">
             {brandLine||'\u00a0'}
           </p>
@@ -129,7 +123,7 @@ export default function ProductCard({
 
       <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="absolute inset-0 z-[1] cursor-pointer rounded-xl" />
 
-      <div className="relative z-10">
+      <div className="relative z-10 mt-auto min-h-[88px] pt-2 md:min-h-[88px]">
         <CardBuy p={p}/>
       </div>
       <HeartButton id={p.id}/>
