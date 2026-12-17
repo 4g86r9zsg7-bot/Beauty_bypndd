@@ -18,9 +18,9 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
   const standardZone=zones.find((zone:any)=>zone.city==='*');
   const cityZones=zones.filter((zone:any)=>zone.city!=='*');
   const normalizeCity=(value:any)=>{
-    const city=String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+    const city=String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     if(city==='fez'||city==='فاس'||city==='fes')return 'fes';
-    return city.replace(/[^a-z0-9]/g,'');
+    return city.replace(/[^a-z0-9\u0600-\u06ff]/g,'');
   };
   const uniqueCityZones=Array.from(new Map(cityZones.map((zone:any)=>{
     const key=normalizeCity(zone.city);
