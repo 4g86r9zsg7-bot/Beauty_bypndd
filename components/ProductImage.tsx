@@ -1,5 +1,7 @@
 'use client';
 
+import {useState} from 'react';
+
 export default function ProductImage({
   src,
   alt,
@@ -17,14 +19,10 @@ export default function ProductImage({
 
   return (
     <>
-      {!loaded&&(
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#FCF4F6] via-[#fffafb] to-[#f7edf1]"
-        >
-          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/10 via-white/55 to-transparent"/>
-        </div>
-      )}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#FCF4F6] via-[#fffafb] to-[#f7edf1]"
+      />
       <img
         src={src}
         alt={alt}
