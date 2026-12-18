@@ -8,6 +8,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
   const [history,setHistory]=useState<any[]>([]);
   const [ready,setReady]=useState(false);
   const [activeIndex,setActiveIndex]=useState(0);
+  const [detailsOpen,setDetailsOpen]=useState(false);
 
   useEffect(()=>{
     try{
@@ -49,6 +50,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
 
   useEffect(()=>{
     setActiveIndex(0);
+    setDetailsOpen(false);
     if(matching.length<2)return;
     const timer=window.setInterval(()=>{
       setActiveIndex(current=>(current+1)%matching.length);
@@ -59,11 +61,15 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
   if(!ready||!matching.length)return null;
   const promo=matching[activeIndex%matching.length];
   const saving=promo.kind==='percent'?'-'+Number(promo.percent)+' %':'-'+Number(promo.amount)+' DH';
-  const message='Code promo '+promo.code+' : '+saving+' à saisir dans votre panier';
+  const targetLabel=promo.target_label||'Valable sur tout le catalogue';
+  const expiry=promo.expires_at?new Date(promo.expires_at):null;
+  const expiryLabel=expiry&&!Number.isNaN(expiry.getTime())
+    ?expiry.toLocaleDateString('fr-MA',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Casablanca'})
+    :null;
 
   return (
-    <div className="promo-ticker relative mb-2 mt-0 overflow-hidden border-y border-[#eadde2] bg-gradient-to-r from-[#fffafb] via-[#f9eff3] to-[#fffafb] py-2" aria-label="Codes promotionnels disponibles">
-      <div className="promo-ticker-track" aria-live="polite">
+    <section className="promo-ticker relative mb-2 mt-0 overflow-hidden border-y border-[#eadde2] bg-gradient-to-r from-[#fffafb] via-[#f9eff3] to-[#fffafb]" aria-label="Codes promotionnels disponibles">
+      <div className="promo-ticker-track py-2" aria-live="polite">
         {[0,1].map(copy=>(
           <span key={copy} className="promo-ticker-message" aria-hidden={copy===1}>
             <span className="promo-ticker-kicker">Offre privilège</span>
@@ -75,7 +81,26 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
           </span>
         ))}
       </div>
-      <span className="sr-only">{message}</span>
-    </div>
+      <div className="flex items-center justify-center gap-2 px-3 pb-2 text-[10px] text-[#6b294d] sm:text-[11px]">
+        <span className="truncate">{targetLabel}</span>
+        <span aria-hidden="true" className="text-[#C6A15B]">·</span>
+        <button
+          type="button"
+          onClick={()=>setDetailsOpen(open=>!open)}
+          aria-expanded={detailsOpen}
+          className="shrink-0 font-semibold underline decoration-[#C6A15B] underline-offset-2 hover:text-[#9b5275]"
+        >
+          {detailsOpen?'Masquer les conditions':'Détails du code'}
+        </button>
+      </div>
+      {detailsOpen&&(
+        <div className="border-t border-[#eadde2] bg-white/90 px-4 py-3 text-center text-xs text-[#4b1c35]">
+          <p className="font-semibold">Code {promo.code} · {saving}</p>
+          <p className="mt-1">Application : {targetLabel}.</p>
+          {expiryLabel&&<p className="mt-1">Valable jusqu’au {expiryLabel} inclus.</p>}
+          <p className="mt-1 text-[10px] text-[#75636d]">Saisissez ce code dans votre panier. La réduction s’applique uniquement si les conditions du code sont respectées.</p>
+        </div>
+      )}
+    </section>
   );
 }
