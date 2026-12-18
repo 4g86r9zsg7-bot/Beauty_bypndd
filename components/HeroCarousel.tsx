@@ -68,7 +68,7 @@ export default function HeroCarousel({
 
   return (
     <section
-      className="relative left-1/2 w-screen -translate-x-1/2 overflow-visible bg-[#14040c] text-white lg:-mt-6"
+      className="relative left-1/2 w-screen -translate-x-1/2 overflow-visible bg-[#14040c] text-white"
       aria-label="À la une de BeautyByPND"
       onMouseEnter={()=>setPaused(true)}
       onMouseLeave={()=>setPaused(false)}
