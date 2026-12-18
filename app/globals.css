@@ -16,29 +16,30 @@ body{@apply bg-cream text-ink font-sans}
     box-sizing:border-box;
     display:flex;
     align-items:center;
-    height:auto;
-    min-height:38px;
-    max-height:none;
-    padding-block:0;
+    height:40px!important;
+    min-height:40px!important;
+    max-height:40px!important;
+    padding:0!important;
     overflow:hidden;
   }
   .promo-ticker-track{
     display:flex;
     align-items:center;
-    height:auto;
-    min-height:38px;
+    height:38px!important;
+    min-height:38px!important;
     flex:0 0 auto;
     width:max-content;
+    padding:0!important;
   }
   .promo-ticker-message{
     box-sizing:border-box;
     display:inline-flex;
     align-items:center;
-    height:38px;
-    min-height:38px;
-    padding-block:0;
+    height:38px!important;
+    min-height:38px!important;
+    padding:0 1.25rem!important;
     font-size:12px;
-    line-height:1.25;
+    line-height:1!important;
   }
   .promo-ticker-kicker{font-size:10px}
   .promo-ticker-code{padding:.16rem .45rem;font-size:11.5px;line-height:1.2}
