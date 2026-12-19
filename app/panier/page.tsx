@@ -13,9 +13,10 @@ import {useClient} from '@/components/ClientProvider';
 const bag=<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8.5h14l-1 11.5H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>;
 
 const normalizeCity=(city:string)=>{
-  const normalized=String(city||'')
-    .trim()
-    .toLowerCase()
+  const raw=String(city||'').trim().toLowerCase();
+  if(raw.replace(/\s/g,'')==='فاس') return 'fes';
+
+  const normalized=raw
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g,'')
     .replace(/[^a-z0-9]/g,'');
