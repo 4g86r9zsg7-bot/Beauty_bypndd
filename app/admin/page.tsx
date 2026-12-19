@@ -1773,6 +1773,18 @@ export default function Admin(){
 
           {shown.map(p=>(
             <div key={p.id} className="bg-white p-3 border border-sand text-sm flex flex-wrap gap-2 items-center">
+              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-sand bg-[#faf8f5] flex items-center justify-center">
+                {(p.images?.[0]||p.variants?.find((v:any)=>typeof v==='object'&&(v.image||v.images?.[0]))?.image||p.variants?.find((v:any)=>typeof v==='object'&&v.images?.[0])?.images?.[0]) ? (
+                  <img
+                    src={p.images?.[0]||p.variants?.find((v:any)=>typeof v==='object'&&(v.image||v.images?.[0]))?.image||p.variants?.find((v:any)=>typeof v==='object'&&v.images?.[0])?.images?.[0]}
+                    alt={p.name||'Photo du produit'}
+                    loading="lazy"
+                    className="h-full w-full object-contain p-1"
+                  />
+                ) : (
+                  <span className="px-1 text-center text-[10px] leading-tight text-ink/40">Sans photo</span>
+                )}
+              </div>
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
