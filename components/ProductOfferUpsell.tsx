@@ -70,7 +70,8 @@ export default function ProductOfferUpsell({
     !(o.stock!=null&&Number(o.stock)-Number(o.sold||0)<=0)&&
     (o.offer_items||[]).some((it:any)=>
       String(productOf(it)?.id)===String(productId)
-    )
+    )&&
+    (o.offer_items||[]).every(validItem)
   );
 
   if(!packs.length&&!freeOffers.length)return null;
