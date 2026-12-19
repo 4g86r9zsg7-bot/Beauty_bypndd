@@ -150,7 +150,7 @@ export default async function Offres(){
             </span>
           </div>
 
-          <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <div className="flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto pb-3 [scrollbar-width:thin] sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
             {packs.map((o:any)=>{
               const its:any[]=(o.offer_items||[]).filter((it:any)=>it.products);
               const value=its.reduce((s:number,it:any)=>s+unitPrice(it)*it.qty,0);
@@ -189,7 +189,7 @@ export default async function Offres(){
               return (
                 <article
                   key={o.id}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#f0dce4] bg-white shadow-[0_4px_16px_rgba(122,31,74,.06)]"
+                  className="flex w-[82vw] min-w-0 shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#ead9df] bg-white shadow-[0_5px_18px_rgba(122,31,74,.07)] transition-shadow duration-300 hover:shadow-[0_8px_24px_rgba(122,31,74,.11)] sm:w-auto sm:shrink sm:snap-none"
                 >
                   {/* PHOTO ENTIÈRE */}
                   <div className={`relative ${photoFrameClass} overflow-hidden bg-[#fffafb] p-1.5 sm:p-2`}>
