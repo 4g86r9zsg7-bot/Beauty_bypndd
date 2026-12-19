@@ -2305,19 +2305,46 @@ export default function Admin(){
           />
 
           {imgs.length>0&&(
-            <div className="flex gap-2 flex-wrap">
-              {imgs.map((u,i)=>(
-                <div key={`${u}-${i}`} className="relative">
-                  <img src={u} alt="" className="w-16 h-20 object-cover"/>
-                  <button
-                    type="button"
-                    onClick={()=>setImgs(previous=>previous.filter((_,j)=>j!==i))}
-                    className="absolute top-0 right-0 bg-ink text-white text-xs px-1"
-                  >
-                    ×
-                  </button>
-                </div>
-              ))}
+            <div className="space-y-2">
+              <p className="text-xs text-ink/60">
+                La première photo est utilisée sur l’accueil et dans le catalogue. Utilise les flèches pour changer la photo principale.
+              </p>
+              <div className="flex gap-3 flex-wrap">
+                {imgs.map((u,i)=>(
+                  <div key={`${u}-${i}`} className="relative w-20">
+                    <div className={`relative overflow-hidden rounded-lg border-2 ${i===0?'border-rose':'border-sand'}`}>
+                      <img src={u} alt={i===0?'Photo principale du produit':`Photo ${i+1} du produit`} className="h-24 w-full object-cover"/>
+                      {i===0&&(
+                        <span className="absolute inset-x-0 bottom-0 bg-rose px-1 py-1 text-center text-[9px] font-semibold text-white">
+                          PRINCIPALE
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Déplacer la photo ${i+1} vers la gauche`}
+                        disabled={i===0}
+                        onClick={()=>setImgs(previous=>previous.map((image,j)=>j===i?previous[i-1]:j===i-1?previous[i]:image))}
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-sand text-xs disabled:opacity-25"
+                      >←</button>
+                      <button
+                        type="button"
+                        aria-label={`Supprimer la photo ${i+1}`}
+                        onClick={()=>setImgs(previous=>previous.filter((_,j)=>j!==i))}
+                        className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs text-white"
+                      >×</button>
+                      <button
+                        type="button"
+                        aria-label={`Déplacer la photo ${i+1} vers la droite`}
+                        disabled={i===imgs.length-1}
+                        onClick={()=>setImgs(previous=>previous.map((image,j)=>j===i?previous[i+1]:j===i+1?previous[i]:image))}
+                        className="flex h-7 w-7 items-center justify-center rounded-full border border-sand text-xs disabled:opacity-25"
+                      >→</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
