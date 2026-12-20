@@ -25,9 +25,9 @@ export default function ProductCardGallery({
   };
   return (
     <div
-      className="absolute inset-0"
-      onMouseEnter={()=>setHovered(true)}
-      onMouseLeave={()=>setHovered(false)}
+      className="absolute inset-0 touch-pan-y"
+      onMouseEnter={()=>{setHovered(true);if(photos.length>1)setActive(1);}}
+      onMouseLeave={()=>{setHovered(false);setActive(0);}}
       onTouchStart={e=>setTouchStart(e.touches[0]?.clientX??null)}
       onTouchEnd={e=>swipeEnd(e.changedTouches[0]?.clientX??0)}
       onKeyDown={e=>{
