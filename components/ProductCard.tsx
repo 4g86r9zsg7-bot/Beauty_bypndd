@@ -1,4 +1,4 @@
-import ProductImage from '@/components/ProductImage';
+import ProductCardGallery from '@/components/ProductCardGallery';
 import Link from 'next/link';
 import {eur} from '@/lib/supabase';
 import CardBuy from '@/components/CardBuy';
@@ -54,27 +54,7 @@ export default function ProductCard({
         <div className={`relative overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
           imageFit==='contain'?'aspect-square':'aspect-[4/5] md:aspect-square'
         }`}>
-          {imgs[0]?(
-            <ProductImage
-              src={imgs[0]}
-              alt={p.name}
-              className={`absolute inset-0 h-full w-full ${imageClass} transition duration-500 ${
-                imgs[1]?'group-hover:opacity-0':'group-hover:scale-105'
-              } ${sold?'opacity-60':''}`}
-            />
-          ):(
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#FCF4F6] to-white">
-              <span className="font-serif text-4xl text-plum/35">{String(p.name||'B').charAt(0)}</span>
-            </div>
-          )}
-
-          {imgs[1]&&(
-            <ProductImage
-              src={imgs[1]}
-              alt=""
-              className={`absolute inset-0 h-full w-full ${imageClass} opacity-0 transition duration-500 group-hover:opacity-100`}
-            />
-          )}
+          <ProductCardGallery images={imgs} name={p.name} imageClass={imageClass} sold={sold} />
 
           <div className={`absolute left-2 top-2 flex max-w-[92%] items-start ${homePresentation?'flex-row flex-wrap gap-1':'flex-col gap-1.5'}`}>
             {badges.slice(0,2).map(b=>(
