@@ -65,7 +65,7 @@ export default function ProductCard({
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col pt-2.5">
+        <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="flex flex-1 flex-col pt-2.5">
           <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-plum/75">
             {brandLine||'\u00a0'}
           </p>
@@ -98,10 +98,8 @@ export default function ProductCard({
             {arr&&<span className="font-medium text-plum">Bientôt disponible</span>}
             {sold&&<span className="text-ink/50">Momentanément indisponible</span>}
           </p>
-        </div>
+        </Link>
       </div>
-
-      <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="absolute inset-0 z-[1] cursor-pointer rounded-xl" />
 
       <div className="relative z-10 mt-auto min-h-[88px] pt-2 md:min-h-[88px]">
         <CardBuy p={p}/>
