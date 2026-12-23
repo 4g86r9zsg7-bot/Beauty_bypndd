@@ -65,7 +65,7 @@ BEGIN
   SET
     status = p_status,
     stock_deducted = ded,
-    status_history = pg_catalog.coalesce(status_history, '[]'::jsonb)
+    status_history = COALESCE(status_history, '[]'::jsonb)
       || pg_catalog.jsonb_build_array(
         pg_catalog.jsonb_build_object('status', p_status, 'at', pg_catalog.now())
       )
