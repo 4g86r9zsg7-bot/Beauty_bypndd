@@ -14,7 +14,7 @@ const links=[
 ];
 
 export default function MobileShopNav(){
-  return <nav aria-label="Catégories de la boutique" className="lg:hidden -mx-4 border-y border-[#E8DCCB] bg-[#FBF7F1]">
+  return <nav aria-label="Catégories de la boutique" className="lg:hidden -mx-4 border-t border-[#E8DCCB] bg-[#FBF7F1]">
     <div className="flex items-center gap-5 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {links.map(item=><Link key={item.label} href={item.href}
         className="shrink-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.07em] text-[#51283A] transition-colors hover:text-[#A77B3C]">
