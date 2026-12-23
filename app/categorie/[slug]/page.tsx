@@ -488,7 +488,9 @@ export default async function Cat({ params, searchParams }: PageProps) {
             ['petit_prix', 'Petit prix', 'Des essentiels à prix doux'],
             ['marques', 'Marques', 'Vos marques préférées'],
             ['premium', 'Premium', 'Une sélection premium']
-          ] as [string, string, string][]).map(([value, label, desc]) => {
+          ] as [string, string, string][])
+            .filter(([value]) => allProducts.some((p: any) => p.commercial_range === value))
+            .map(([value, label, desc]) => {
             const count = allProducts.filter((p: any) => p.commercial_range === value).length;
 
             return (
