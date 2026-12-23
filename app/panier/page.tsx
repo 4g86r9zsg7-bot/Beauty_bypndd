@@ -403,7 +403,7 @@ export default function Panier(){
               <button
                 type="button"
                 onClick={copyAccessCode}
-                className="rounded-full bg-rose px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-plum active:scale-95"
+                className="rounded-full bg-plum px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-deep active:scale-95"
               >
                 {codeCopied?'Code copié !':'Copier le code'}
               </button>
@@ -520,7 +520,7 @@ export default function Panier(){
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <a
               href={`https://wa.me/${WA}?text=${txt}`}
-              className={`${btn} bg-rose text-white shadow-md hover:bg-plum`}
+              className={`${btn} bg-plum text-white shadow-md hover:bg-deep`}
             >
               Confirmer sur WhatsApp
             </a>
@@ -568,7 +568,7 @@ export default function Panier(){
 
           <Link
             href="/"
-            className={`${btn} mt-7 inline-block bg-rose px-8 text-white shadow-md hover:bg-plum`}
+            className={`${btn} mt-7 inline-block bg-plum px-8 text-white shadow-md hover:bg-deep`}
           >
             Découvrir la boutique
           </Link>
@@ -1018,7 +1018,7 @@ export default function Panier(){
 
               <button
                 disabled={busy||checkoutUncertain}
-                className={`${btn} mt-5 hidden w-full bg-rose text-white shadow-md hover:bg-plum disabled:opacity-50 sm:block`}
+                className={`${btn} mt-5 hidden w-full bg-plum text-white shadow-md hover:bg-deep disabled:opacity-50 sm:block`}
               >
                 {busy?'Validation…':checkoutUncertain?'Vérification nécessaire':'Valider ma commande'}
               </button>
@@ -1061,7 +1061,7 @@ export default function Panier(){
             type="submit"
             form="checkout-form"
             disabled={busy||checkoutUncertain}
-            className="shrink-0 rounded-full bg-rose px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-plum active:scale-[0.98] disabled:opacity-50"
+            className="shrink-0 rounded-full bg-plum px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-deep active:scale-[0.98] disabled:opacity-50"
           >
             {busy?'Validation…':checkoutUncertain?'Vérification nécessaire':'Valider ma commande'}
           </button>
