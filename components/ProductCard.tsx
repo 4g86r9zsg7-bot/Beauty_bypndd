@@ -51,6 +51,7 @@ export default function ProductCard({
   return (
     <div className={`group relative isolate flex h-full min-w-0 flex-col ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
       <div className="block">
+        <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="block">
         <div className={`relative overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md ${
           imageFit==='contain'?'aspect-square':'aspect-[4/5] md:aspect-square'
         }`}>
@@ -64,6 +65,8 @@ export default function ProductCard({
             ))}
           </div>
         </div>
+
+        </Link>
 
         <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="flex flex-1 flex-col pt-2.5">
           <p className="truncate text-[9px] font-medium uppercase tracking-[0.14em] text-plum/75">
