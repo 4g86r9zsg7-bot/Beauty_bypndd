@@ -185,7 +185,7 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
             }
           }}
           aria-label="Rechercher un produit, une marque ou une catégorie"
-          placeholder="Nom, marque ou catégorie"
+          placeholder="Rechercher un produit, une marque..."
           className={`w-full rounded-full bg-white/95 py-3.5 pl-11 pr-24 text-base text-ink shadow-sm placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-rose ${compact?'border border-sand':''}`}
         />
 
