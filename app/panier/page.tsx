@@ -51,6 +51,7 @@ export default function Panier(){
   const [promoBusy,setPromoBusy]=useState(false);
   const [codeCopied,setCodeCopied]=useState(false);
   const [copyError,setCopyError]=useState('');
+  const [promoDetails,setPromoDetails]=useState<any>(null);
 
   useEffect(()=>{
     if(err)errorRef.current?.scrollIntoView({block:'center'});
@@ -180,6 +181,30 @@ export default function Panier(){
 
       if(result.ok){
         setF(prev=>({...prev,promo:code}));
+        try{
+          const {data:details}=await supabase.from('promo_codes')
+            .select('kind,percent,amount,starts_at,expires_at,target_type,target_id,target_variant')
+            .eq('code',code)
+            .maybeSingle();
+          if(details){
+            let targetLabel='Tout le catalogue';
+            if(details.target_type==='product'||details.target_type==='variant'){
+              const {data:product}=await supabase.from('products').select('name').eq('id',details.target_id).maybeSingle();
+              targetLabel=product?.name||'Produit sélectionné';
+              if(details.target_type==='variant'&&details.target_variant)targetLabel+=' · '+details.target_variant;
+            }else if(details.target_type==='brand'){
+              const {data:brand}=await supabase.from('brands').select('name').eq('id',details.target_id).maybeSingle();
+              targetLabel=brand?.name?'Marque · '+brand.name:'Marque sélectionnée';
+            }else if(details.target_type==='category'){
+              const {data:category}=await supabase.from('categories').select('name').eq('id',details.target_id).maybeSingle();
+              targetLabel=category?.name?'Catégorie · '+category.name:'Catégorie sélectionnée';
+            }
+            setPromoDetails({...details,targetLabel});
+          }
+        }catch(detailsError){
+          console.warn('[BeautyByPND] Promo conditions could not be loaded:',detailsError);
+          setPromoDetails(null);
+        }
       }
     }catch(error:any){
       setPr({
@@ -194,13 +219,16 @@ export default function Panier(){
   const removePromo=()=>{
     setF(prev=>({...prev,promo:''}));
     setPr(null);
+    setPromoDetails(null);
   };
 
   const set=(k:string)=>(e:any)=>{
     const value=e.target.value;
     setF(prev=>({...prev,[k]:value}));
-    if(k==='phone')setPr(null);
-    if(k==='promo')setPr(null);
+    if(k==='phone'||k==='promo'){
+      setPr(null);
+      setPromoDetails(null);
+    }
   };
 
   async function submit(e:any){
@@ -976,7 +1004,17 @@ export default function Panier(){
                   >
                     <span className="min-w-0">
                       {pr.ok
-                        ?<>Code <b>{f.promo.toUpperCase()}</b> appliqué : <b>-{eur(pr.discount,cur)}</b></>
+                        ?<span className="block">
+                            Code <b>{f.promo.toUpperCase()}</b> appliqué : <b>-{eur(pr.discount,cur)}</b>
+                            {promoDetails&&(
+                              <span className="mt-1 block space-y-1 text-[11px] font-normal text-ink/65">
+                                <span className="block">Valable sur : {promoDetails.targetLabel}</span>
+                                {promoDetails.starts_at&&<span className="block">À partir du {new Date(promoDetails.starts_at).toLocaleDateString('fr-MA',{timeZone:'Africa/Casablanca'})}</span>}
+                                {promoDetails.expires_at&&<span className="block">Jusqu’au {new Date(promoDetails.expires_at).toLocaleDateString('fr-MA',{timeZone:'Africa/Casablanca'})} inclus</span>}
+                                {Number(pr.eligible_subtotal)>0&&<span className="block">Montant éligible dans votre panier : {eur(pr.eligible_subtotal,cur)}</span>}
+                              </span>
+                            )}
+                          </span>
                         :pr.message}
                     </span>
                     {pr.ok&&(
