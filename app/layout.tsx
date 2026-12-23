@@ -147,7 +147,7 @@ export default function L({children}:{children:React.ReactNode}){
               </div>
               <div className="flex items-center gap-0.5">
                 <div className="lg:hidden"><HeaderSearch/></div>
-                <Link href="/contact" className="hidden whitespace-nowrap px-2 text-[10px] font-medium text-white/85 transition hover:text-[#E5C27C] xl:block">Magasin &amp; Services</Link>
+                <Link href="/livraison" className="hidden whitespace-nowrap rounded-full border border-white/15 px-3 py-2 text-[10px] font-medium text-white/90 transition hover:border-[#E5C27C]/60 hover:bg-white/5 hover:text-[#E5C27C] xl:block">Livraison &amp; retours</Link>
                 <Link href="/compte" aria-label="Espace client" title="Se connecter" className="flex h-10 items-center justify-center gap-2 rounded-full px-2 text-white transition hover:bg-white/10 hover:text-[#E5C27C]">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.5"/>
