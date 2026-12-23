@@ -18,7 +18,7 @@ const TONES:Record<string,Tone>={
   anciens:{band:'bg-[#FBF8F2]',kicker:'Des références à redécouvrir',btn:OUT,line:'bg-plum'},
 };
 
-export default function Shelf({tone,title,href,items}:{tone:string;title:string;href:string;items:any[]}){
+export default function Shelf({tone,title,href,items,compactTop=false}:{tone:string;title:string;href:string;items:any[];compactTop?:boolean}){
   const t=TONES[tone]||TONES.nouveautes;
   const scroller=useRef<HTMLDivElement>(null);
   const shelfId=useId();
@@ -34,7 +34,7 @@ export default function Shelf({tone,title,href,items}:{tone:string;title:string;
   const arrow='flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/30 bg-white text-xl leading-none text-plum transition hover:border-plum hover:bg-plum hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2';
 
   return (
-    <section aria-labelledby={shelfId+'-title'} className={'relative left-1/2 mt-7 w-screen -translate-x-1/2 py-6 sm:py-8 '+t.band}>
+    <section aria-labelledby={shelfId+'-title'} className={'relative left-1/2 w-screen -translate-x-1/2 '+(compactTop?'mt-0 pt-2 pb-6 sm:pb-8':'mt-7 py-6 sm:py-8')+' '+t.band}>
       <div className="mx-auto max-w-6xl px-4">
         <div className={'flex flex-col gap-4 '+(t.center?'items-center text-center':'sm:flex-row sm:items-end sm:justify-between')}>
           <div>
