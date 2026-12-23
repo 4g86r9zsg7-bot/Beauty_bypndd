@@ -143,7 +143,7 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
     <div
       ref={ref}
       className={compact
-        ?'relative z-30 w-full rounded-2xl bg-white p-3 text-ink shadow-2xl'
+        ?(headerStyle?'relative z-30 w-full':'relative z-30 w-full rounded-2xl bg-white p-3 text-ink shadow-2xl')
          :'relative z-30 mx-auto mt-8 w-full max-w-xl'}
     >
       {!compact&&(
