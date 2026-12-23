@@ -29,6 +29,7 @@ AS $function$
 DECLARE
   c public.promo_codes;
   k text;
+  phone_digits text;
   eligible numeric := 0;
   disc numeric := 0;
 BEGIN
@@ -52,9 +53,13 @@ BEGIN
     RETURN json_build_object('ok', false, 'message', 'Ce code a atteint son nombre maximal d''utilisations');
   END IF;
 
-  k := right(regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g'), 9);
+  phone_digits := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
+  IF length(phone_digits) NOT BETWEEN 8 AND 15 THEN
+    RETURN json_build_object('ok', false, 'message', 'Numéro de téléphone invalide pour ce code promo');
+  END IF;
+  k := right(phone_digits, 9);
 
-  IF length(k) >= 8 AND EXISTS (
+  IF EXISTS (
     SELECT 1
     FROM public.promo_uses
     WHERE code = c.code AND phone_key = k
