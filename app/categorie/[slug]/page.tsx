@@ -329,6 +329,11 @@ export default async function Cat({ params, searchParams }: PageProps) {
     .filter((p: any) => !sp.min || !isFinite(Number(sp.min)) || productPrice(p) >= Number(sp.min))
     .filter((p: any) => !sp.max || !isFinite(Number(sp.max)) || productPrice(p) <= Number(sp.max))
     .sort((x: any, y: any) => {
+      // Priorité commerciale : les articles réellement disponibles passent avant
+      // les précommandes, arrivages et produits épuisés, quel que soit le tri choisi.
+      const availabilityOrder = rank(x) - rank(y);
+      if (availabilityOrder !== 0) return availabilityOrder;
+
       if (o === 'asc') return productPrice(x) - productPrice(y);
       if (o === 'desc') return productPrice(y) - productPrice(x);
       if (o === 'pop') return Number(y.sold || 0) - Number(x.sold || 0);
@@ -337,13 +342,12 @@ export default async function Cat({ params, searchParams }: PageProps) {
           new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
       }
       if (o === 'old') {
-        return rank(x) - rank(y) ||
-          new Date(x.created_at).getTime() - new Date(y.created_at).getTime();
+        return new Date(x.created_at).getTime() - new Date(y.created_at).getTime();
       }
       if (s === 'nouveautes') {
         return new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
       }
-      return rank(x) - rank(y);
+      return new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
     });
 
   const seen = new Set<string>();
