@@ -337,9 +337,6 @@ export default async function Home(){
 
         </div>
 
-
-ection>
-
       </main>
 
       {/* MARQUES */}
