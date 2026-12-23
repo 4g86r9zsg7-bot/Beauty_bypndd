@@ -68,7 +68,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
     :null;
 
   return (
-    <section className="promo-ticker relative mb-2 mt-0 overflow-hidden border-y border-[#eadde2] bg-gradient-to-r from-[#fffafb] via-[#f9eff3] to-[#fffafb]" aria-label="Codes promotionnels disponibles">
+    <section className="promo-ticker relative mb-0 mt-0 overflow-hidden border-y border-[#eadde2] bg-gradient-to-r from-[#fffafb] via-[#f9eff3] to-[#fffafb]" aria-label="Codes promotionnels disponibles">
       <div className="promo-ticker-track py-2" aria-live="polite">
         {[0,1].map(copy=>(
           <span key={copy} className="promo-ticker-message" aria-hidden={copy===1}>
