@@ -48,7 +48,7 @@ const typoScore=(query:string,candidate:string)=>{
   return scores.reduce((a,b)=>a+b,0)/scores.length;
 };
 
-export default function SearchBox({compact=false}:{compact?:boolean}){
+export default function SearchBox({compact=false,headerStyle=false}:{compact?:boolean;headerStyle?:boolean}){
   const [v,setV]=useState('');
   const [items,setItems]=useState<any[]>([]);
   const [total,setTotal]=useState(0);
