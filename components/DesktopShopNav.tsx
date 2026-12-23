@@ -14,12 +14,12 @@ const links=[
 ];
 
 export default function DesktopShopNav(){
-  return <nav aria-label="Navigation principale" className="w-full border-y border-[#E8DCCB] bg-[#FBF7F1]">
-    <div className="mx-auto flex max-w-[1500px] items-center justify-start gap-6 overflow-x-auto px-4 py-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:justify-between lg:gap-3 lg:px-5 lg:py-0 2xl:px-8">
+  return <nav aria-label="Navigation principale" className="hidden border-y border-[#E8DCCB] bg-[#FBF7F1] lg:block">
+    <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden 2xl:px-8">
       {links.map(item=><Link key={item.label} href={item.href}
-        className="group relative shrink-0 whitespace-nowrap py-1 text-[9px] font-semibold tracking-[0.025em] text-[#51283A] transition-colors duration-200 hover:text-[#A77B3C] lg:py-3.5 lg:text-[9px] lg:tracking-[0.035em] xl:text-[10px] 2xl:text-[11px]">
+        className="group relative shrink-0 whitespace-nowrap py-3.5 text-[9px] font-semibold tracking-[0.035em] text-[#51283A] transition-colors duration-200 hover:text-[#A77B3C] xl:text-[10px] 2xl:text-[11px]">
         {item.label}
-        <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[#C6A15B] transition-transform duration-200 group-hover:scale-x-100 lg:bottom-2"/>
+        <span className="absolute inset-x-0 bottom-2 h-px origin-left scale-x-0 bg-[#C6A15B] transition-transform duration-200 group-hover:scale-x-100"/>
       </Link>)}
     </div>
   </nav>;
