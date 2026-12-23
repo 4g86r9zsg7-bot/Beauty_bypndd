@@ -348,15 +348,19 @@ export default async function Home(){
                 Toutes les marques
               </Link>
             </div>
-            <div className="-mx-4 mt-3 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto px-4 pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {brands.map((x:any)=>(
-                <Link key={x.id} href={`/categorie/tous?brand=${x.id}`} aria-label={x.name}
-                  className="flex h-11 w-28 shrink-0 snap-start items-center justify-center rounded-xl border border-[#eadde2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
-                  <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
-                    {x.name}
-                  </span>
-                </Link>
-              ))}
+            <div className="-mx-4 mt-3 overflow-hidden" aria-label="Défilement des marques">
+              <div className="brands-ticker-track flex w-max items-center gap-2 px-4">
+                {[...brands,...brands].map((x:any,i:number)=>(
+                  <Link key={x.id+'-'+i} href={`/categorie/tous?brand=${x.id}`} aria-label={x.name}
+                    tabIndex={i>=brands.length?-1:0}
+                    aria-hidden={i>=brands.length}
+                    className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#eadde2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
+                    <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
+                      {x.name}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
           </div>
         </section>
