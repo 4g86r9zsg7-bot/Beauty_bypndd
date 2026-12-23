@@ -260,7 +260,13 @@ export default async function Home(){
     <>
       <div className="home-bleed">
       <Shortcuts/>
-      <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
+      <PersonalizedPromo codes={promoCodes.map((p:any)=>({
+        ...p,
+        target_label:promoTargetLabel(p),
+        excluded_labels:(p.excluded_product_ids||[])
+          .map((id:string)=>promoProductRows.find((product:any)=>product.id===id)?.name)
+          .filter(Boolean)
+      }))}/>
       <Hero/>
       <MobileShopNav/>
 
