@@ -263,6 +263,13 @@ export default async function Home(){
     <>
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
+      <nav aria-label="Catégories" className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3 pt-1 lg:justify-center">
+        {top.map((x:any)=>(<Link key={x.id} href={`/categorie/${x.slug}`} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center">
+          <span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-blush font-serif text-2xl text-plum shadow-sm">
+            {x.name.charAt(0)}<img src={categoryPhotoBySlug[x.slug]||x.image_url||`/categories/${x.slug}.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover"/>
+          </span><span className="line-clamp-2 text-[11px] font-medium leading-tight text-plum">{x.name}</span>
+        </Link>))}
+      </nav>
       <Hero/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
@@ -331,47 +338,7 @@ export default async function Home(){
         </div>
 
 
-        {/* CATEGORIES */}
-        <section aria-labelledby="home-categories-title" className="mt-16 rounded-3xl bg-[#FCF8F8] px-4 py-10 sm:px-6 md:py-12">
-          <div className="text-center">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-rose">
-              Inspiration élégante
-            </p>
-            <h2 id="home-categories-title" className="mt-3 font-serif text-3xl text-plum md:text-4xl">
-              Achetez par catégorie
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink/60">
-              Découvrez notre sélection beauté, mode et accessoires.
-            </p>
-            <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
-          </div>
-          <div className="mt-9 grid grid-cols-2 justify-items-center gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4 xl:gap-x-8">
-            {top.map((x:any)=>(
-              <Link
-                key={x.id}
-                href={`/categorie/${x.slug}`}
-                className="group flex w-full min-w-0 flex-col items-center rounded-2xl px-2 py-2 text-center transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
-              >
-                <span className="relative block aspect-square w-32 overflow-hidden rounded-full border-[3px] border-white bg-gradient-to-br from-[#f4e6eb] to-[#fffafc] shadow-[0_3px_14px_rgba(75,28,53,0.12)] ring-1 ring-[#C6A15B]/55 transition duration-300 group-hover:shadow-[0_7px_22px_rgba(75,28,53,0.18)] group-hover:ring-[#C6A15B] sm:w-36 lg:w-40">
-                  <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl text-plum/35">
-                    {x.name.charAt(0)}
-                  </span>
-                  <img
-                    src={categoryPhotoBySlug[x.slug]||x.image_url||`/categories/${x.slug}.jpg`}
-                    alt={x.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full rounded-full object-cover transition duration-500 group-hover:scale-110"
-                  />
-                </span>
-                <span className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 text-center font-serif text-base font-semibold leading-tight text-plum transition-colors group-hover:text-rose sm:text-lg">
-                  <span className="line-clamp-2">{x.name}</span>
-                  <span aria-hidden="true" className="shrink-0 text-sm text-[#C6A15B] transition-transform group-hover:translate-x-1">→</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
+ection>
 
       </main>
 
