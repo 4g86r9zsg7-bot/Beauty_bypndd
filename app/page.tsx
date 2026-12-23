@@ -272,7 +272,7 @@ export default async function Home(){
           {(offerCount||0)>0&&(
             <Link
               href="/offres"
-              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#fff8fa] via-white to-[#f8e8ee] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#FFFEFC] via-white to-[#F3EBDD] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <div className="relative z-10 max-w-[85%]">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
@@ -329,7 +329,7 @@ export default async function Home(){
 
       {/* MARQUES : bandeau compact, défilement horizontal */}
       {brands.length>0&&(
-        <section id="marques" className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-r from-white via-[#FCF8F8] to-white py-4 sm:py-5">
+        <section id="marques" className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#E8DFD2] bg-gradient-to-r from-white via-[#FBF8F2] to-white py-4 sm:py-5">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -346,7 +346,7 @@ export default async function Home(){
                   <Link key={x.id+'-'+i} href={`/categorie/tous?brand=${x.id}`} aria-label={x.name}
                     tabIndex={i>=brands.length?-1:0}
                     aria-hidden={i>=brands.length}
-                    className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#eadde2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
+                    className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#E8DFD2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
                     <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
                       {x.name}
                     </span>
