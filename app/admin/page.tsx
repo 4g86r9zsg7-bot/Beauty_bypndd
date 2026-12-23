@@ -1392,7 +1392,7 @@ export default function Admin(){
     await supabase.from(t).insert(
       t==='brands'
         ?{name:n}
-        :{name:n,slug:n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+        :{name:n,slug:n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
     );
 
     load();
