@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {supabase,eur} from '@/lib/supabase';
 import Shortcuts from '@/components/Shortcuts';
+import MobileShopNav from '@/components/MobileShopNav';
 import Hero from '@/components/Hero';
 import HomeShelves from '@/components/HomeShelves';
 import Suggestions from '@/components/Suggestions';
@@ -29,18 +30,6 @@ export const metadata={
     title:'BeautyByPND | L’élégance au féminin',
     description:'L’élégance au féminin : maquillage, soins, parfums et mode avec livraison partout au Maroc.'
   }
-};
-
-// Photos professionnelles Pexels, choisies pour représenter chaque catégorie.
-const categoryPhotoBySlug:Record<string,string>={
-  'maquillage':'https://images.pexels.com/photos/37356602/pexels-photo-37356602.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'parfums-brumes':'https://images.pexels.com/photos/33711974/pexels-photo-33711974.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'soins-visage':'https://images.pexels.com/photos/6690857/pexels-photo-6690857.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'soins-corps':'https://images.pexels.com/photos/7815016/pexels-photo-7815016.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'cheveux':'https://images.pexels.com/photos/13573920/pexels-photo-13573920.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'mode':'https://images.pexels.com/photos/14577586/pexels-photo-14577586.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'compl-ments':'https://images.pexels.com/photos/28988963/pexels-photo-28988963.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'coffrets-et-packs':'https://images.pexels.com/photos/29611436/pexels-photo-29611436.jpeg?auto=compress&cs=tinysrgb&w=900'
 };
 
 const uniq=(a:any[]|null)=>{
@@ -188,12 +177,18 @@ export default async function Home(){
     )
   );
 
+  const stockPriority=(p:any)=>{
+    const available=['available','last'].includes(p.availability)&&Number(p.stock||0)>0;
+    return available?0:p.availability==='preorder'||p.availability==='arrival'?1:2;
+  };
+
   const groups=defs.map((d,i)=>({
     tone:d.tone,
     title:d.title,
     href:d.href,
     items:(((fetched[i] as any).data)||[])
       .filter((p:any)=>p.availability!=='soldout')
+      .sort((a:any,b:any)=>stockPriority(a)-stockPriority(b))
   }));
 
   // Réserve de produits plus anciens pour compléter la découverte sans doublons.
@@ -261,9 +256,11 @@ export default async function Home(){
 
   return (
     <>
+      <div className="home-bleed">
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
       <Hero/>
+      <MobileShopNav/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
       <HomeShelves groups={groups} olderItems={olderItems} picks={homePicks}/>
@@ -277,7 +274,7 @@ export default async function Home(){
           {(offerCount||0)>0&&(
             <Link
               href="/offres"
-              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#fff8fa] via-white to-[#f8e8ee] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#FFFEFC] via-white to-[#F3EBDD] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
               <div className="relative z-10 max-w-[85%]">
                 <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
@@ -330,106 +327,35 @@ export default async function Home(){
 
         </div>
 
-
-        {/* CATEGORIES */}
-        <section aria-labelledby="home-categories-title" className="mt-16 rounded-3xl bg-[#FCF8F8] px-4 py-10 sm:px-6 md:py-12">
-          <div className="text-center">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-rose">
-              Inspiration élégante
-            </p>
-            <h2 id="home-categories-title" className="mt-3 font-serif text-3xl text-plum md:text-4xl">
-              Achetez par catégorie
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-ink/60">
-              Découvrez notre sélection beauté, mode et accessoires.
-            </p>
-            <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
-          </div>
-          <div className="mt-9 grid grid-cols-2 justify-items-center gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-4 xl:gap-x-8">
-            {top.map((x:any)=>(
-              <Link
-                key={x.id}
-                href={`/categorie/${x.slug}`}
-                className="group flex w-full min-w-0 flex-col items-center rounded-2xl px-2 py-2 text-center transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose focus-visible:ring-offset-2"
-              >
-                <span className="relative block aspect-square w-32 overflow-hidden rounded-full border-[3px] border-white bg-gradient-to-br from-[#f4e6eb] to-[#fffafc] shadow-[0_3px_14px_rgba(75,28,53,0.12)] ring-1 ring-[#C6A15B]/55 transition duration-300 group-hover:shadow-[0_7px_22px_rgba(75,28,53,0.18)] group-hover:ring-[#C6A15B] sm:w-36 lg:w-40">
-                  <span className="absolute inset-0 flex items-center justify-center font-serif text-5xl text-plum/35">
-                    {x.name.charAt(0)}
-                  </span>
-                  <img
-                    src={categoryPhotoBySlug[x.slug]||x.image_url||`/categories/${x.slug}.jpg`}
-                    alt={x.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full rounded-full object-cover transition duration-500 group-hover:scale-110"
-                  />
-                </span>
-                <span className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 text-center font-serif text-base font-semibold leading-tight text-plum transition-colors group-hover:text-rose sm:text-lg">
-                  <span className="line-clamp-2">{x.name}</span>
-                  <span aria-hidden="true" className="shrink-0 text-sm text-[#C6A15B] transition-transform group-hover:translate-x-1">→</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-
       </main>
 
-      {/* MARQUES */}
+      {/* MARQUES : bandeau compact, défilement horizontal */}
       {brands.length>0&&(
-        <section className="relative left-1/2 mt-14 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-b from-white to-[#FCF8F8] py-12 text-center">
-
+        <section id="marques" className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#E8DFD2] bg-gradient-to-r from-white via-[#FBF8F2] to-white py-4 sm:py-5">
           <div className="mx-auto max-w-6xl px-4">
-
-            <p className="text-[10px] uppercase tracking-[0.35em] text-rose">
-              Nos partenaires
-            </p>
-
-            <h2 className="mt-3 font-serif text-3xl text-plum md:text-4xl">
-              Marques populaires
-            </h2>
-
-            <p className="mt-3 text-xs text-ink/60">
-              Retrouvez vos marques préférées au même endroit.
-            </p>
-
-            <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
-
-            <div className="mt-8 -mx-4 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-4 pb-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-4 md:overflow-visible md:px-0">
-
-              {brands.map((x:any)=>(
-                <Link
-                  key={x.id}
-                  href={`/categorie/tous?brand=${x.id}`}
-                  aria-label={x.name}
-                  className="group flex h-[76px] w-[142px] shrink-0 snap-start items-center justify-center rounded-2xl border border-[#eadde2] bg-white/80 px-4 transition duration-300 hover:-translate-y-1 hover:border-[#C6A15B]/70 hover:bg-white hover:shadow-[0_8px_22px_rgba(75,28,53,0.08)] md:w-[156px]"
-                >
-                  {x.logo_url?(
-                    <img
-                      src={x.logo_url}
-                      alt={x.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="max-h-11 max-w-full object-contain mix-blend-multiply transition duration-300 group-hover:scale-[1.04]"
-                    />
-                  ):(
-                    <span className="text-center font-serif text-[14px] uppercase leading-tight tracking-[0.13em] text-plum transition-colors group-hover:text-rose">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Nos partenaires</p>
+                <h2 className="mt-1 font-serif text-xl text-plum sm:text-2xl">Marques populaires</h2>
+              </div>
+              <Link href="/categorie/tous" className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-plum underline underline-offset-4">
+                Toutes les marques
+              </Link>
+            </div>
+            <div className="-mx-4 mt-3 overflow-hidden" aria-label="Défilement des marques">
+              <div className="brands-ticker-track flex w-max items-center gap-2 px-4">
+                {[...brands,...brands].map((x:any,i:number)=>(
+                  <Link key={x.id+'-'+i} href={`/categorie/tous?brand=${x.id}`} aria-label={x.name}
+                    tabIndex={i>=brands.length?-1:0}
+                    aria-hidden={i>=brands.length}
+                    className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#E8DFD2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
+                    <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
                       {x.name}
                     </span>
-                  )}
-                </Link>
-              ))}
-
+                  </Link>
+                ))}
+              </div>
             </div>
-
-            <Link
-              href="/categorie/tous"
-              className="mt-9 inline-flex items-center gap-3 rounded-full border border-plum px-7 py-3 text-[10px] uppercase tracking-[0.18em] text-plum transition hover:bg-plum hover:text-white"
-            >
-              Voir toutes les marques
-              <span>→</span>
-            </Link>
-
           </div>
         </section>
       )}
@@ -440,6 +366,7 @@ export default async function Home(){
       </div>
 
       <HomeTrust/>
+      </div>
 
     </>
   );

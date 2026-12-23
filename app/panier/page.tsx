@@ -29,6 +29,7 @@ export default function Panier(){
   const initiateCheckoutSent=useRef(false);
   const purchaseSentForOrder=useRef<string|null>(null);
   const checkoutLock=useRef(false);
+  const errorRef=useRef<HTMLParagraphElement>(null);
 
   const [cfg,setCfg]=useState<any>(null);
   const [f,setF]=useState({
@@ -50,6 +51,10 @@ export default function Panier(){
   const [promoBusy,setPromoBusy]=useState(false);
   const [codeCopied,setCodeCopied]=useState(false);
   const [copyError,setCopyError]=useState('');
+
+  useEffect(()=>{
+    if(err)errorRef.current?.scrollIntoView({block:'center'});
+  },[err]);
 
   useEffect(()=>{
     if(!lines.length){
@@ -126,6 +131,14 @@ export default function Panier(){
   const hasCity=f.city.trim().length>0;
   const fee=hasCity?(freeDeliveryReached?0:fee0):0;
   const cur=cfg?.currency||'DH';
+  const feeKnown=Boolean(cfg)&&(hasCity||freeDeliveryReached);
+  const fees:number[]=zones.map((z:any)=>Number(z.fee)).filter((n:number)=>Number.isFinite(n));
+  const feeHint=!fees.length
+    ?'Calculée selon la ville'
+    :Math.min(...fees)===Math.max(...fees)
+      ?eur(fees[0],cur)
+      :`${eur(Math.min(...fees),cur)} à ${eur(Math.max(...fees),cur)} selon la ville`;
+  const totalLabel=feeKnown?'Total à payer':'Total hors livraison';
 
   const left=freeOver>0
     ?Math.max(0,freeOver-deliveryBase)
@@ -195,6 +208,10 @@ export default function Panier(){
     if(checkoutLock.current||checkoutUncertain)return;
     setErr('');
     if(!clientKey){setErr('Initialisation de la session sécurisée. Réessayez dans un instant.');return;}
+    if(f.phone.replace(/\D/g,'').length<9){
+      setErr('Vérifiez votre numéro de téléphone : il doit contenir au moins 9 chiffres.');
+      return;
+    }
     checkoutLock.current=true;
     setBusy(true);
 
@@ -258,18 +275,16 @@ export default function Panier(){
 
     // Send an internal order notification only after Supabase confirms creation.
     // Email failure must never block the customer's successful checkout.
-    try{
-      const emailResponse=await fetch('/api/order-notification',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({access_code:data?.access_code})
-      });
-      if(!emailResponse.ok){
-        console.error('[BeautyByPND] Order email notification failed:',emailResponse.status);
-      }
-    }catch(emailError){
-      console.error('[BeautyByPND] Order email notification failed:',emailError);
-    }
+    fetch('/api/order-notification',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({access_code:data?.access_code}),
+      keepalive:true
+    })
+      .then(response=>{
+        if(!response.ok)console.error('[BeautyByPND] Order email notification failed:',response.status);
+      })
+      .catch(emailError=>console.error('[BeautyByPND] Order email notification failed:',emailError));
 
     setOrder(data);
     setPhone(f.phone);
@@ -388,7 +403,7 @@ export default function Panier(){
               <button
                 type="button"
                 onClick={copyAccessCode}
-                className="rounded-full bg-rose px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-plum active:scale-95"
+                className="rounded-full bg-plum px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-deep active:scale-95"
               >
                 {codeCopied?'Code copié !':'Copier le code'}
               </button>
@@ -505,7 +520,7 @@ export default function Panier(){
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <a
               href={`https://wa.me/${WA}?text=${txt}`}
-              className={`${btn} bg-rose text-white shadow-md hover:bg-plum`}
+              className={`${btn} bg-plum text-white shadow-md hover:bg-deep`}
             >
               Confirmer sur WhatsApp
             </a>
@@ -553,7 +568,7 @@ export default function Panier(){
 
           <Link
             href="/"
-            className={`${btn} mt-7 inline-block bg-rose px-8 text-white shadow-md hover:bg-plum`}
+            className={`${btn} mt-7 inline-block bg-plum px-8 text-white shadow-md hover:bg-deep`}
           >
             Découvrir la boutique
           </Link>
@@ -704,9 +719,14 @@ export default function Panier(){
               </div>
 
               <div className="grid gap-3">
+                <datalist id="delivery-cities">
+                  {zones.filter((z:any)=>z.city!=='*').map((z:any)=><option key={z.city} value={z.city}/>)}
+                </datalist>
                 <input
                   required
                   placeholder="Nom et prénom"
+                  aria-label="Nom et prénom"
+                  name="name"
                   autoComplete="name"
                   value={f.name}
                   onChange={set('name')}
@@ -718,6 +738,8 @@ export default function Panier(){
                   type="tel"
                   inputMode="tel"
                   placeholder="Téléphone"
+                  aria-label="Téléphone"
+                  name="tel"
                   autoComplete="tel"
                   value={f.phone}
                   onChange={set('phone')}
@@ -727,6 +749,8 @@ export default function Panier(){
                 <input
                   required
                   placeholder="Adresse de livraison"
+                  aria-label="Adresse de livraison"
+                  name="address"
                   autoComplete="street-address"
                   value={f.address}
                   onChange={set('address')}
@@ -736,6 +760,9 @@ export default function Panier(){
                 <input
                   required
                   placeholder="Ville"
+                  aria-label="Ville"
+                  name="city"
+                  list="delivery-cities"
                   autoComplete="address-level2"
                   value={f.city}
                   onChange={set('city')}
@@ -745,6 +772,8 @@ export default function Panier(){
                 <textarea
                   rows={3}
                   placeholder="Instructions de livraison (facultatif)"
+                  aria-label="Instructions de livraison (facultatif)"
+                  name="notes"
                   value={f.notes}
                   onChange={set('notes')}
                   className={inp}
@@ -821,14 +850,12 @@ export default function Panier(){
                   <span className="font-medium">{eur(subtotal,cur)}</span>
                 </p>
 
-                {hasCity&&(
-                  <p className="flex justify-between gap-3">
-                    <span className="text-ink/65">Livraison</span>
-                    <span className="font-medium">
-                      {fee?eur(fee,cur):'Offerte'}
-                    </span>
-                  </p>
-                )}
+                <p className="flex justify-between gap-3">
+                  <span className="text-ink/65">Livraison</span>
+                  <span className="text-right font-medium">
+                    {feeKnown?(fee?eur(fee,cur):'Offerte'):feeHint}
+                  </span>
+                </p>
 
                 {disc>0&&(
                   <p className="flex justify-between gap-3 text-rose">
@@ -897,7 +924,7 @@ export default function Panier(){
                 )}
 
                 <p className="flex items-center justify-between gap-3 font-serif text-2xl text-plum">
-                  <span>Total</span>
+                  <span>{totalLabel}</span>
                   <span>{eur(finalTotal,cur)}</span>
                 </p>
               </div>
@@ -984,14 +1011,14 @@ export default function Panier(){
               )}
 
               {err&&(
-                <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                <p role="alert" ref={errorRef} className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">
                   {err}
                 </p>
               )}
 
               <button
                 disabled={busy||checkoutUncertain}
-                className={`${btn} mt-5 hidden w-full bg-rose text-white shadow-md hover:bg-plum disabled:opacity-50 sm:block`}
+                className={`${btn} mt-5 hidden w-full bg-plum text-white shadow-md hover:bg-deep disabled:opacity-50 sm:block`}
               >
                 {busy?'Validation…':checkoutUncertain?'Vérification nécessaire':'Valider ma commande'}
               </button>
@@ -1027,14 +1054,14 @@ export default function Panier(){
       >
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-ink/50">Total à payer</p>
+            <p className="text-[10px] uppercase tracking-[0.14em] text-ink/50">{totalLabel}</p>
             <p className="truncate font-serif text-xl font-semibold text-plum">{eur(finalTotal,cur)}</p>
           </div>
           <button
             type="submit"
             form="checkout-form"
             disabled={busy||checkoutUncertain}
-            className="shrink-0 rounded-full bg-rose px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-plum active:scale-[0.98] disabled:opacity-50"
+            className="shrink-0 rounded-full bg-plum px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.12em] text-white shadow-md transition hover:bg-deep active:scale-[0.98] disabled:opacity-50"
           >
             {busy?'Validation…':checkoutUncertain?'Vérification nécessaire':'Valider ma commande'}
           </button>

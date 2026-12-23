@@ -13,7 +13,7 @@ const NEXT:Record<string,[string,string][]>={
   pending:[['confirmed','Confirmer'],['cancelled','Annuler']],
   confirmed:[['preparing','En préparation'],['cancelled','Annuler']],
   preparing:[['shipped','En livraison'],['cancelled','Annuler']],
-  shipped:[['delivered','Livrée'],['cancelled','Annuler']],
+  shipped:[['delivered','Livrée']],
   delivered:[],
   cancelled:[['pending','Remettre en attente']]
 };
@@ -525,7 +525,7 @@ export default function Admin(){
   const changeStatus=async(id:string,status:string)=>{
     if(busyId)return;
     const targetOrder=orders.find(o=>o.id===id);
-    if(status==='cancelled'&&(targetOrder?.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))){
+    if(status==='cancelled'&&(['shipped','delivered'].includes(String(targetOrder?.status||''))||(targetOrder?.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status)))){
       setMsg('Cette commande ne peut plus être annulée : au moins un colis a déjà été expédié.');
       return;
     }
@@ -552,7 +552,7 @@ export default function Admin(){
 
   const changeSelectedOrderStatuses=async()=>{
     const selected=shownO.filter(o=>orderSelected.includes(o.id));
-    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus)&&!(bulkOrderStatus==='cancelled'&&(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status))));
+    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus)&&!(bulkOrderStatus==='cancelled'&&(['shipped','delivered'].includes(String(o.status||''))||(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status)))));
     const skipped=selected.length-eligible.length;
 
     if(!eligible.length){
@@ -1392,7 +1392,7 @@ export default function Admin(){
     await supabase.from(t).insert(
       t==='brands'
         ?{name:n}
-        :{name:n,slug:n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+        :{name:n,slug:n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
     );
 
     load();

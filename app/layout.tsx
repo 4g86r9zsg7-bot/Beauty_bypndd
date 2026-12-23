@@ -7,8 +7,9 @@ import {CartProvider} from '@/lib/cart';
 import {WA} from '@/lib/supabase';
 import CartLink from '@/components/CartLink';
 import SideMenu from '@/components/SideMenu';
-import Shortcuts from '@/components/Shortcuts';
 import HeaderSearch from '@/components/HeaderSearch';
+import SearchBox from '@/components/SearchBox';
+import DesktopShopNav from '@/components/DesktopShopNav';
 import BackToTop from '@/components/BackToTop';
 import {ClientProvider} from '@/components/ClientProvider';
 import {WhatsAppIcon,InstagramIcon} from '@/components/SocialIcons';
@@ -141,20 +142,23 @@ export default function L({children}:{children:React.ReactNode}){
                 <span className="block font-serif text-3xl italic text-white lg:text-4xl">beautybypnd</span>
                 <span className="mt-1 block whitespace-nowrap text-[8px] uppercase tracking-[0.3em] text-[#EE6FB0] lg:text-[10px]">L’élégance au féminin</span>
               </Link>
-              <div className="hidden flex-1 justify-center lg:flex">
-                <Shortcuts header/>
+              <div className="hidden min-w-0 max-w-xl flex-1 lg:block">
+                <SearchBox compact headerStyle/>
               </div>
-              <div className="flex items-center gap-0.5">
-                <HeaderSearch/>
-                <Link href="/compte" aria-label="Espace client" title="Espace client" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10 hover:text-[#EE6FB0]">
+              <div className="ml-auto flex items-center gap-1">
+                <div className="lg:hidden"><HeaderSearch/></div>
+                <Link href="/livraison" className="hidden whitespace-nowrap px-2 text-[10px] font-medium text-white/90 transition hover:text-[#E5C27C] xl:block">Livraison</Link>
+                <Link href="/compte" aria-label="Espace client" title="Se connecter" className="flex h-10 items-center justify-center gap-2 rounded-full px-2 text-white transition hover:bg-white/10 hover:text-[#E5C27C]">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.5"/>
                     <path d="M5 20a7 7 0 0 1 14 0"/>
                   </svg>
+                  <span className="hidden text-[10px] font-medium xl:inline">Se connecter</span>
                 </Link>
                 <CartLink/>
               </div>
             </div>
+            <DesktopShopNav/>
           </header>
 
           <main className="max-w-6xl mx-auto px-4 py-6">
@@ -163,20 +167,9 @@ export default function L({children}:{children:React.ReactNode}){
 
           <footer className="bg-deep text-white px-4 py-10 text-xs tracking-[0.15em] uppercase text-center">
             <p>BeautyByPND · L’élégance au féminin</p>
-            <nav className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
-              <Link href="/livraison" aria-label="Livraison" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/>
-                  <circle cx="7" cy="17.5" r="1.8"/>
-                  <circle cx="17" cy="17.5" r="1.8"/>
-                </svg>
-              </Link>
-              <Link href="/contact" aria-label="Contact" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2"/>
-                  <path d="M3.5 7l8.5 6 8.5-6"/>
-                </svg>
-              </Link>
+            <nav className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <Link href="/livraison" className="flex min-h-11 items-center underline-offset-4 hover:underline">Livraison</Link>
+              <Link href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">Contact</Link>
               <span className="flex items-center gap-3">
                 <a href={IG} aria-label="Instagram"><InstagramIcon size={36}/></a>
                 <a href={`https://wa.me/${WA}`} aria-label="WhatsApp"><WhatsAppIcon size={36}/></a>

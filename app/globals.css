@@ -49,3 +49,20 @@ body{@apply bg-cream text-ink font-sans}
 .home-reviews-track{animation:homeReviewsMarquee 42s linear infinite}
 .home-reviews-track:hover{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.promo-ticker-track,.home-reviews-track{animation:none;transform:none}.promo-ticker-message:nth-child(2){display:none}}
+
+/* La page d'accueil déborde du conteneur global uniquement sur grand écran. */
+@media (min-width:1024px){
+  .home-bleed{
+    position:relative;
+    left:50%;
+    width:100vw;
+    margin-top:-1.5rem;
+    transform:translateX(-50%);
+  }
+}
+
+
+@keyframes brandsTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.brands-ticker-track{animation:brandsTickerMove 38s linear infinite;will-change:transform}
+.brands-ticker-track:hover{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.brands-ticker-track{animation:none;transform:none}}

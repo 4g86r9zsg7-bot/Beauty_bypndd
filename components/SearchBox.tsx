@@ -48,7 +48,7 @@ const typoScore=(query:string,candidate:string)=>{
   return scores.reduce((a,b)=>a+b,0)/scores.length;
 };
 
-export default function SearchBox({compact=false}:{compact?:boolean}){
+export default function SearchBox({compact=false,headerStyle=false}:{compact?:boolean;headerStyle?:boolean}){
   const [v,setV]=useState('');
   const [items,setItems]=useState<any[]>([]);
   const [total,setTotal]=useState(0);
@@ -143,7 +143,7 @@ export default function SearchBox({compact=false}:{compact?:boolean}){
     <div
       ref={ref}
       className={compact
-        ?'relative z-30 w-full rounded-2xl bg-white p-3 text-ink shadow-2xl'
+        ?(headerStyle?'relative z-30 w-full':'relative z-30 w-full rounded-2xl bg-white p-3 text-ink shadow-2xl')
          :'relative z-30 mx-auto mt-8 w-full max-w-xl'}
     >
       {!compact&&(
@@ -185,7 +185,7 @@ export default function SearchBox({compact=false}:{compact?:boolean}){
             }
           }}
           aria-label="Rechercher un produit, une marque ou une catégorie"
-          placeholder="Nom, marque ou catégorie"
+          placeholder="Rechercher un produit, une marque..."
           className={`w-full rounded-full bg-white/95 py-3.5 pl-11 pr-24 text-base text-ink shadow-sm placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-rose ${compact?'border border-sand':''}`}
         />
 
