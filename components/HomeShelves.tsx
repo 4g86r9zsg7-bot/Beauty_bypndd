@@ -91,7 +91,7 @@ export default function HomeShelves({groups,olderItems,picks}:{groups:Group[];ol
   const anchorIndex=promoIndex>=0?promoIndex:noveltyIndex>=0?noveltyIndex:selection.groups.length-1;
 
   return (
-    <div className="mt-6 space-y-1">
+    <div className="mt-1 space-y-1">
       {selection.groups.map((group,index)=>(
         <div key={group.tone}>
           <Shelf
