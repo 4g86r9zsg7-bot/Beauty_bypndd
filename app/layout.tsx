@@ -163,20 +163,9 @@ export default function L({children}:{children:React.ReactNode}){
 
           <footer className="bg-deep text-white px-4 py-10 text-xs tracking-[0.15em] uppercase text-center">
             <p>BeautyByPND · L’élégance au féminin</p>
-            <nav className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-2">
-              <Link href="/livraison" aria-label="Livraison" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/>
-                  <circle cx="7" cy="17.5" r="1.8"/>
-                  <circle cx="17" cy="17.5" r="1.8"/>
-                </svg>
-              </Link>
-              <Link href="/contact" aria-label="Contact" className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2"/>
-                  <path d="M3.5 7l8.5 6 8.5-6"/>
-                </svg>
-              </Link>
+            <nav className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <Link href="/livraison" className="flex min-h-11 items-center underline-offset-4 hover:underline">Livraison</Link>
+              <Link href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">Contact</Link>
               <span className="flex items-center gap-3">
                 <a href={IG} aria-label="Instagram"><InstagramIcon size={36}/></a>
                 <a href={`https://wa.me/${WA}`} aria-label="WhatsApp"><WhatsAppIcon size={36}/></a>
