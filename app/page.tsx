@@ -53,7 +53,7 @@ export default async function Home(){
       .select('id,name')
       .order('name'),
     supabase.from('promo_codes')
-      .select('code,kind,percent,amount,expires_at,target_type,target_id,target_variant,starts_at,created_at')
+      .select('code,kind,percent,amount,expires_at,target_type,target_id,target_variant,starts_at,created_at,min_subtotal,first_order_only,excluded_product_ids')
       .order('created_at',{ascending:false}),
     supabase.from('reviews')
       .select('id,rating,comment,customer_name,created_at,order_id')
@@ -62,8 +62,10 @@ export default async function Home(){
   ]);
 
   const promoProductIds=[...new Set((promoData||[])
-    .filter((p:any)=>p.target_type==='product'||p.target_type==='variant')
-    .map((p:any)=>p.target_id)
+    .flatMap((p:any)=>[
+      ...((p.target_type==='product'||p.target_type==='variant')?[p.target_id]:[]),
+      ...(Array.isArray(p.excluded_product_ids)?p.excluded_product_ids:[])
+    ])
     .filter(Boolean))];
 
   const {data:promoProducts}=promoProductIds.length
@@ -85,7 +87,7 @@ export default async function Home(){
     if(p.target_type==='brand')return 'Marque · '+(brands.find((x:any)=>x.id===p.target_id)?.name||'Marque');
     if(p.target_type==='product'||p.target_type==='variant'){
       const product=promoProductRows.find((x:any)=>x.id===p.target_id);
-      return (p.target_type==='variant'?'Variante · ':'Produit · ')+(product?.name||'Produit')+(p.target_type==='variant'&&p.target_variant?' · '+p.target_variant:'');
+      return (product?.name||'Produit')+(p.target_type==='variant'&&p.target_variant?' · Variante : '+p.target_variant:'');
     }
     return 'Valable sur tout le catalogue';
   };
@@ -258,7 +260,13 @@ export default async function Home(){
     <>
       <div className="home-bleed">
       <Shortcuts/>
-      <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
+      <PersonalizedPromo codes={promoCodes.map((p:any)=>({
+        ...p,
+        target_label:promoTargetLabel(p),
+        excluded_labels:(p.excluded_product_ids||[])
+          .map((id:string)=>promoProductRows.find((product:any)=>product.id===id)?.name)
+          .filter(Boolean)
+      }))}/>
       <Hero/>
       <MobileShopNav/>
 

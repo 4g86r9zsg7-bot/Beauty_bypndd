@@ -277,7 +277,7 @@ export default function Admin(){
   const [activity,setActivity]=useState<any[]>([]);
   const [historyQuery,setHistoryQuery]=useState('');
   const [historyType,setHistoryType]=useState('all');
-  const [pf,setPf]=useState<any>({kind:'percent',active:true});
+  const [pf,setPf]=useState<any>({kind:'percent',active:true,target_type:'all',excluded_product_ids:[],min_subtotal:'',first_order_only:false});
   const [of,setOf]=useState('all');
   const [orderKind,setOrderKind]=useState<'all'|'regular'|'preorder'>('all');
   const [oq,setOq]=useState('');
@@ -1185,6 +1185,8 @@ export default function Admin(){
     const targetType=pf.target_type||'all';
     const targetId=targetType==='all'?null:pf.target_id||null;
     const maxUses=pf.max===''||pf.max==null?null:Number(pf.max);
+    const minSubtotal=pf.min_subtotal===''||pf.min_subtotal==null?null:Number(String(pf.min_subtotal).replace(',','.'));
+    const excludedProductIds=Array.isArray(pf.excluded_product_ids)?pf.excluded_product_ids:[];
     if(!/^[A-Z0-9][A-Z0-9_-]{2,31}$/.test(code)){setMsg('Le code doit contenir 3 à 32 caractères : lettres, chiffres, tirets ou underscores.');return;}
     if(!Number.isFinite(v)||v<=0){setMsg('La valeur de la réduction doit être supérieure à zéro.');return;}
     if(pf.kind==='percent'&&(!Number.isInteger(v)||v>90)){setMsg('Le pourcentage doit être un nombre entier compris entre 1 et 90.');return;}
@@ -1194,6 +1196,8 @@ export default function Admin(){
     if(targetType!=='all'&&!targetId){setMsg('Choisis la cible de ce code promo.');return;}
     if(targetType==='variant'&&!String(pf.target_variant||'').trim()){setMsg('Choisis aussi la variante concernée.');return;}
     if(maxUses!==null&&(!Number.isInteger(maxUses)||maxUses<1||maxUses>1000000)){setMsg('La limite d’utilisation doit être un nombre entier supérieur ou égal à 1.');return;}
+    if(minSubtotal!==null&&(!Number.isFinite(minSubtotal)||minSubtotal<0||minSubtotal>10000000)){setMsg('Le minimum d’achat doit être un montant positif valide.');return;}
+    if(excludedProductIds.some((id:string)=>!prods.some((p:any)=>p.id===id))){setMsg('Un produit exclu est introuvable. Actualise la liste puis réessaie.');return;}
     if(pf.starts&&pf.ends&&new Date(pf.ends+'T23:59:59')<new Date(pf.starts+'T00:00:00')){setMsg('La date de fin doit être postérieure ou égale à la date de début.');return;}
     if(targetType==='category'&&!cats.some((x:any)=>x.id===targetId)){setMsg('La catégorie sélectionnée est introuvable.');return;}
     if(targetType==='brand'&&!brands.some((x:any)=>x.id===targetId)){setMsg('La marque sélectionnée est introuvable.');return;}
@@ -1209,12 +1213,12 @@ export default function Admin(){
       percent:pf.kind==='percent'?v:null,amount:pf.kind==='fixed'?v:null,
       starts_at:pf.starts?new Date(pf.starts+'T00:00:00').toISOString():null,
       expires_at:pf.ends?new Date(pf.ends+'T23:59:59').toISOString():null,
-      max_uses:maxUses,active:pf.active!==false
+      max_uses:maxUses,min_subtotal:minSubtotal,first_order_only:pf.first_order_only===true,excluded_product_ids:excludedProductIds,active:pf.active!==false
     };
     const {error}=await supabase.from('promo_codes').upsert(row,{onConflict:'code'});
     if(!error)await logActivity('Enregistrement code promo','code promo',code,code,{kind:row.kind,active:row.active});
     setMsg(error?'Enregistrement du code promo impossible : '+error.message:'Code promo enregistré avec succès.');
-    if(!error){setPf({kind:'percent',active:true,target_type:'all'});await load();}
+    if(!error){setPf({kind:'percent',active:true,target_type:'all',excluded_product_ids:[],min_subtotal:'',first_order_only:false});await load();}
   };
 
   const editPromo=(c:any)=>setPf({
@@ -1227,7 +1231,10 @@ export default function Admin(){
     active:c.active,
     target_type:c.target_type||'all',
     target_id:c.target_id||'',
-    target_variant:c.target_variant||''
+    target_variant:c.target_variant||'',
+    min_subtotal:c.min_subtotal??'',
+    first_order_only:c.first_order_only===true,
+    excluded_product_ids:Array.isArray(c.excluded_product_ids)?c.excluded_product_ids:[]
   });
 
   const togglePromo=async(c:any)=>{
@@ -1754,6 +1761,42 @@ export default function Admin(){
               className="border p-2"
             />
 
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={pf.min_subtotal??''}
+              onChange={e=>setPf({...pf,min_subtotal:e.target.value})}
+              placeholder="Minimum d’achat éligible en DH (facultatif)"
+              className="border p-2"
+            />
+
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={pf.first_order_only===true}
+                onChange={e=>setPf({...pf,first_order_only:e.target.checked})}
+              />
+              Réservé aux clientes qui n’ont jamais commandé
+            </label>
+
+            <div className="rounded-xl border border-sand bg-blush/20 p-3">
+              <p className="text-xs font-semibold text-plum">Produits exclus de ce code</p>
+              <p className="mt-1 text-[11px] text-ink/55">Même si un produit correspond à la cible du code, aucune réduction ne lui sera appliquée.</p>
+              <select
+                multiple
+                size={6}
+                value={Array.isArray(pf.excluded_product_ids)?pf.excluded_product_ids:[]}
+                onChange={e=>setPf({...pf,excluded_product_ids:Array.from(e.target.selectedOptions).map(o=>o.value)})}
+                className="mt-2 w-full border bg-white p-2 text-xs"
+              >
+                {[...prods].sort((x:any,y:any)=>String(x.name).localeCompare(String(y.name),'fr')).map((p:any)=>(
+                  <option key={p.id} value={p.id}>{p.name}</option>
+                ))}
+              </select>
+              <p className="mt-1 text-[10px] text-ink/55">Sur ordinateur : Ctrl/Cmd pour sélectionner plusieurs produits. Sur téléphone : sélection multiple selon le navigateur.</p>
+            </div>
+
             <label>
               <input
                 type="checkbox"
@@ -1781,6 +1824,13 @@ export default function Admin(){
                 {c.kind==='fixed'?`-${c.amount} DH`:`-${c.percent} %`}
                 {' '}· {c.uses||0}{c.max_uses?` / ${c.max_uses}`:''} utilisation(s)
               </p>
+              {(Number(c.min_subtotal)>0||c.first_order_only||c.excluded_product_ids?.length>0)&&(
+                <p className="mt-1 text-xs text-ink/65">
+                  {Number(c.min_subtotal)>0?`Minimum : ${c.min_subtotal} DH · `:''}
+                  {c.first_order_only?'Nouvelles clientes uniquement · ':''}
+                  {c.excluded_product_ids?.length?`${c.excluded_product_ids.length} produit(s) exclu(s)`:''}
+                </p>
+              )}
 
               <p className="text-xs text-ink/60">
                 {c.starts_at?`Du ${new Date(c.starts_at).toLocaleDateString('fr-FR')} `:''}
