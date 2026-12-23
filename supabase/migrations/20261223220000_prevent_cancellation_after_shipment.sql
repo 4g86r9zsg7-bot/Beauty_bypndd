@@ -44,8 +44,8 @@ BEGIN
           WHEN pg_catalog.jsonb_typeof(o.items) = 'array' THEN o.items
           ELSE '[]'::jsonb
         END
-      ) AS item
-      WHERE item->>'shipment_status' IN ('shipped','delivered')
+      ) AS items(value)
+      WHERE value->>'shipment_status' IN ('shipped','delivered')
     )
   ) THEN
     RAISE EXCEPTION 'Annulation impossible : au moins un colis a déjà été expédié ou livré';
