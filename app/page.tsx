@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {supabase,eur} from '@/lib/supabase';
 import Shortcuts from '@/components/Shortcuts';
+import MobileShopNav from '@/components/MobileShopNav';
 import Hero from '@/components/Hero';
 import HomeShelves from '@/components/HomeShelves';
 import Suggestions from '@/components/Suggestions';
@@ -259,6 +260,7 @@ export default async function Home(){
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
       <Hero/>
+      <MobileShopNav/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
       <HomeShelves groups={groups} olderItems={olderItems} picks={homePicks}/>
