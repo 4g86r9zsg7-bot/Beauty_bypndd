@@ -143,7 +143,10 @@ export default function L({children}:{children:React.ReactNode}){
                 <span className="block font-serif text-3xl italic text-white lg:text-4xl">beautybypnd</span>
                 <span className="mt-1 block whitespace-nowrap text-[8px] uppercase tracking-[0.3em] text-[#EE6FB0] lg:text-[10px]">L’élégance au féminin</span>
               </Link>
-              <div className="hidden min-w-0 max-w-xl flex-1 lg:block">\n                <SearchBox compact/>\n              </div>\n              <div className="flex items-center gap-0.5">
+              <div className="hidden min-w-0 max-w-xl flex-1 lg:block">
+                <SearchBox compact/>
+              </div>
+              <div className="flex items-center gap-0.5">
                 <div className="lg:hidden"><HeaderSearch/></div>
                 <Link href="/contact" className="hidden whitespace-nowrap px-2 text-[10px] font-medium text-white/85 transition hover:text-[#E5C27C] xl:block">Contact &amp; Services</Link>
                 <Link href="/compte" aria-label="Espace client" title="Se connecter" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10 hover:text-[#EE6FB0]">
@@ -155,7 +158,8 @@ export default function L({children}:{children:React.ReactNode}){
                 <CartLink/>
               </div>
             </div>
-            <DesktopShopNav/>\n          </header>
+            <DesktopShopNav/>
+          </header>
 
           <main className="max-w-6xl mx-auto px-4 py-6">
             {children}
