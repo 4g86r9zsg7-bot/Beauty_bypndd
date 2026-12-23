@@ -249,6 +249,7 @@ export default async function Home(){
 
   return (
     <>
+      <div className="home-bleed">
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
       <nav aria-label="Catégories" className="-mx-4 mt-0 overflow-hidden bg-gradient-to-r from-[#321022] via-[#4a2037] to-[#321022] shadow-sm">
@@ -393,6 +394,7 @@ export default async function Home(){
       </div>
 
       <HomeTrust/>
+      </div>
 
     </>
   );
