@@ -337,7 +337,7 @@ export default async function Home(){
 
       {/* MARQUES : bandeau compact, défilement horizontal */}
       {brands.length>0&&(
-        <section className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-r from-white via-[#FCF8F8] to-white py-4 sm:py-5">
+        <section id="marques" className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-r from-white via-[#FCF8F8] to-white py-4 sm:py-5">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
