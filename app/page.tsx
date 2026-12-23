@@ -31,18 +31,6 @@ export const metadata={
   }
 };
 
-// Photos professionnelles Pexels, choisies pour représenter chaque catégorie.
-const categoryPhotoBySlug:Record<string,string>={
-  'maquillage':'https://images.pexels.com/photos/37356602/pexels-photo-37356602.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'parfums-brumes':'https://images.pexels.com/photos/33711974/pexels-photo-33711974.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'soins-visage':'https://images.pexels.com/photos/6690857/pexels-photo-6690857.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'soins-corps':'https://images.pexels.com/photos/7815016/pexels-photo-7815016.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'cheveux':'https://images.pexels.com/photos/13573920/pexels-photo-13573920.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'mode':'https://images.pexels.com/photos/14577586/pexels-photo-14577586.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'compl-ments':'https://images.pexels.com/photos/28988963/pexels-photo-28988963.jpeg?auto=compress&cs=tinysrgb&w=900',
-  'coffrets-et-packs':'https://images.pexels.com/photos/29611436/pexels-photo-29611436.jpeg?auto=compress&cs=tinysrgb&w=900'
-};
-
 const uniq=(a:any[]|null)=>{
   const s=new Set<string>();
   return (a||[]).filter(x=>{
@@ -263,12 +251,13 @@ export default async function Home(){
     <>
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
-      <nav aria-label="Catégories" className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-3 pt-1 lg:justify-center">
-        {top.map((x:any)=>(<Link key={x.id} href={`/categorie/${x.slug}`} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center">
-          <span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border-2 border-white bg-blush font-serif text-2xl text-plum shadow-sm">
-            {x.name.charAt(0)}<img src={categoryPhotoBySlug[x.slug]||x.image_url||`/categories/${x.slug}.jpg`} alt="" className="absolute inset-0 h-full w-full object-cover"/>
-          </span><span className="line-clamp-2 text-[11px] font-medium leading-tight text-plum">{x.name}</span>
-        </Link>))}
+      <nav aria-label="Catégories" className="-mx-4 border-y border-[#eadfe3] bg-[#fffdfc]">
+        <div className="mx-auto flex min-h-11 max-w-[1500px] items-center gap-6 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-6 lg:justify-center lg:px-10">
+          {top.map((x:any)=>(<Link key={x.id} href={`/categorie/${x.slug}`} className="group relative shrink-0 whitespace-nowrap py-1 text-[11px] font-medium tracking-[0.08em] text-[#4a2438] transition-colors duration-200 hover:text-[#a47d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a15b] focus-visible:ring-offset-2 sm:text-xs">
+            {x.name}
+            <span aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-px origin-center scale-x-0 bg-[#c6a15b] transition-transform duration-200 group-hover:scale-x-100"/>
+          </Link>))}
+        </div>
       </nav>
       <Hero/>
 
