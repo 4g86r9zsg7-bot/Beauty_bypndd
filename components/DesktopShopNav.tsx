@@ -15,10 +15,10 @@ const links=[
 ];
 
 export default function DesktopShopNav(){
-  return <nav aria-label="Navigation principale" className="hidden border-t border-white/10 bg-[#14040c] lg:block">
-    <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-5 overflow-x-auto px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  return <nav aria-label="Navigation principale" className="hidden border-y border-[#E8DCCB] bg-[#FBF7F1] lg:block">
+    <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 overflow-x-auto px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden 2xl:px-8">
       {links.map((item,i)=><Link key={item.label} href={item.href}
-        className={`relative shrink-0 whitespace-nowrap py-3 text-[10px] font-medium tracking-[0.09em] transition-colors hover:text-[#E5C27C] xl:text-[11px] ${item.special?'text-[#E5C27C]':'text-white/90'}`}>
+        className={`group relative shrink-0 whitespace-nowrap py-3.5 text-[9px] font-semibold tracking-[0.045em] transition-colors duration-200 hover:text-[#A77B3C] xl:text-[10px] 2xl:text-[11px] ${item.special?'text-[#9B6A2F]':'text-[#51283A]'}`}>
         {item.label}
         {i===0&&<span className="absolute inset-x-0 bottom-0 h-px bg-[#C6A15B]"/>}
       </Link>)}
