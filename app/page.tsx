@@ -258,14 +258,7 @@ export default async function Home(){
       <div className="home-bleed">
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
-      <nav aria-label="Catégories" className="-mx-4 mt-0 overflow-hidden bg-gradient-to-r from-[#321022] via-[#4a2037] to-[#321022] shadow-sm">
-        <div className="mx-auto flex h-11 max-w-[1500px] items-center gap-6 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-6 lg:justify-center lg:px-10">
-          {top.map((x:any)=>(<Link key={x.id} href={`/categorie/${x.slug}`} className="group relative shrink-0 whitespace-nowrap py-1 text-[10px] font-medium tracking-[0.08em] text-[#fffaf5] transition-colors duration-200 hover:text-[#e5c27c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e5c27c] focus-visible:ring-offset-2 focus-visible:ring-offset-[#3b1028] sm:text-[11px]">
-            {x.name}
-            <span aria-hidden="true" className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-[#c6a15b] transition-transform duration-200 group-hover:scale-x-100"/>
-          </Link>))}
-        </div>
-      </nav>
+</nav>
       <Hero/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
