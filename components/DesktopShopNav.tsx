@@ -20,7 +20,8 @@ export default function DesktopShopNav(){
       {links.map((item,i)=><Link key={item.label} href={item.href}
         className={`group relative shrink-0 whitespace-nowrap py-3.5 text-[9px] font-semibold tracking-[0.045em] transition-colors duration-200 hover:text-[#A77B3C] xl:text-[10px] 2xl:text-[11px] ${item.special?'text-[#9B6A2F]':'text-[#51283A]'}`}>
         {item.label}
-        {i===0&&<span className="absolute inset-x-0 bottom-0 h-px bg-[#C6A15B]"/>}
+        <span className="absolute inset-x-0 bottom-2 h-px origin-left scale-x-0 bg-[#C6A15B] transition-transform duration-200 group-hover:scale-x-100"/>
+        {i===0&&<span className="absolute inset-x-0 bottom-2 h-px bg-[#C6A15B]"/>}
       </Link>)}
     </div>
   </nav>;
