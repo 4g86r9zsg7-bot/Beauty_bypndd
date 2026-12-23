@@ -60,3 +60,9 @@ body{@apply bg-cream text-ink font-sans}
     transform:translateX(-50%);
   }
 }
+
+
+@keyframes brandsTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.brands-ticker-track{animation:brandsTickerMove 38s linear infinite;will-change:transform}
+.brands-ticker-track:hover{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.brands-ticker-track{animation:none;transform:none}}
