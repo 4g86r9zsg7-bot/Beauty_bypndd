@@ -258,7 +258,6 @@ export default async function Home(){
       <div className="home-bleed">
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
-</nav>
       <Hero/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
