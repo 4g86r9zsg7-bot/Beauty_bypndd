@@ -251,11 +251,11 @@ export default async function Home(){
     <>
       <Shortcuts/>
       <PersonalizedPromo codes={promoCodes.map((p:any)=>({...p,target_label:promoTargetLabel(p)}))}/>
-      <nav aria-label="Catégories" className="-mx-4 border-y border-[#eadfe3] bg-[#fffdfc]">
-        <div className="mx-auto flex min-h-11 max-w-[1500px] items-center gap-6 overflow-x-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-6 lg:justify-center lg:px-10">
-          {top.map((x:any)=>(<Link key={x.id} href={`/categorie/${x.slug}`} className="group relative shrink-0 whitespace-nowrap py-1 text-[11px] font-medium tracking-[0.08em] text-[#4a2438] transition-colors duration-200 hover:text-[#a47d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a15b] focus-visible:ring-offset-2 sm:text-xs">
+      <nav aria-label="Catégories" className="-mx-4 border-y border-[#e8dfe1] bg-cream">
+        <div className="mx-auto flex h-9 max-w-[1500px] items-center gap-6 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-8 sm:px-6 lg:justify-center lg:px-10">
+          {top.map((x:any)=>(<Link key={x.id} href={`/categorie/${x.slug}`} className="group relative shrink-0 whitespace-nowrap py-0.5 text-[10px] font-medium tracking-[0.07em] text-[#4a2438] transition-colors duration-200 hover:text-[#a47d3d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c6a15b] focus-visible:ring-offset-2 sm:text-[11px]">
             {x.name}
-            <span aria-hidden="true" className="absolute inset-x-0 -bottom-1 h-px origin-center scale-x-0 bg-[#c6a15b] transition-transform duration-200 group-hover:scale-x-100"/>
+            <span aria-hidden="true" className="absolute inset-x-0 -bottom-0.5 h-px origin-center scale-x-0 bg-[#c6a15b] transition-transform duration-200 group-hover:scale-x-100"/>
           </Link>))}
         </div>
       </nav>
