@@ -176,12 +176,18 @@ export default async function Home(){
     )
   );
 
+  const stockPriority=(p:any)=>{
+    const available=['available','last'].includes(p.availability)&&Number(p.stock||0)>0;
+    return available?0:p.availability==='preorder'||p.availability==='arrival'?1:2;
+  };
+
   const groups=defs.map((d,i)=>({
     tone:d.tone,
     title:d.title,
     href:d.href,
     items:(((fetched[i] as any).data)||[])
       .filter((p:any)=>p.availability!=='soldout')
+      .sort((a:any,b:any)=>stockPriority(a)-stockPriority(b))
   }));
 
   // Réserve de produits plus anciens pour compléter la découverte sans doublons.
@@ -329,61 +335,29 @@ export default async function Home(){
 
       </main>
 
-      {/* MARQUES */}
+      {/* MARQUES : bandeau compact, défilement horizontal */}
       {brands.length>0&&(
-        <section className="relative left-1/2 mt-14 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-b from-white to-[#FCF8F8] py-12 text-center">
-
+        <section className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#f0e4e8] bg-gradient-to-r from-white via-[#FCF8F8] to-white py-4 sm:py-5">
           <div className="mx-auto max-w-6xl px-4">
-
-            <p className="text-[10px] uppercase tracking-[0.35em] text-rose">
-              Nos partenaires
-            </p>
-
-            <h2 className="mt-3 font-serif text-3xl text-plum md:text-4xl">
-              Marques populaires
-            </h2>
-
-            <p className="mt-3 text-xs text-ink/60">
-              Retrouvez vos marques préférées au même endroit.
-            </p>
-
-            <div className="mx-auto mt-4 h-px w-16 bg-[#C6A15B]"/>
-
-            <div className="mt-8 -mx-4 flex snap-x snap-mandatory items-center gap-3 overflow-x-auto px-4 pb-3 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:flex-wrap md:justify-center md:gap-x-5 md:gap-y-4 md:overflow-visible md:px-0">
-
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Nos partenaires</p>
+                <h2 className="mt-1 font-serif text-xl text-plum sm:text-2xl">Marques populaires</h2>
+              </div>
+              <Link href="/categorie/tous" className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-plum underline underline-offset-4">
+                Toutes les marques
+              </Link>
+            </div>
+            <div className="-mx-4 mt-3 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto px-4 pb-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {brands.map((x:any)=>(
-                <Link
-                  key={x.id}
-                  href={`/categorie/tous?brand=${x.id}`}
-                  aria-label={x.name}
-                  className="group flex h-[76px] w-[142px] shrink-0 snap-start items-center justify-center rounded-2xl border border-[#eadde2] bg-white/80 px-4 transition duration-300 hover:-translate-y-1 hover:border-[#C6A15B]/70 hover:bg-white hover:shadow-[0_8px_22px_rgba(75,28,53,0.08)] md:w-[156px]"
-                >
-                  {x.logo_url?(
-                    <img
-                      src={x.logo_url}
-                      alt={x.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="max-h-11 max-w-full object-contain mix-blend-multiply transition duration-300 group-hover:scale-[1.04]"
-                    />
-                  ):(
-                    <span className="text-center font-serif text-[14px] uppercase leading-tight tracking-[0.13em] text-plum transition-colors group-hover:text-rose">
-                      {x.name}
-                    </span>
-                  )}
+                <Link key={x.id} href={`/categorie/tous?brand=${x.id}`} aria-label={x.name}
+                  className="flex h-11 w-28 shrink-0 snap-start items-center justify-center rounded-xl border border-[#eadde2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
+                  <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
+                    {x.name}
+                  </span>
                 </Link>
               ))}
-
             </div>
-
-            <Link
-              href="/categorie/tous"
-              className="mt-9 inline-flex items-center gap-3 rounded-full border border-plum px-7 py-3 text-[10px] uppercase tracking-[0.18em] text-plum transition hover:bg-plum hover:text-white"
-            >
-              Voir toutes les marques
-              <span>→</span>
-            </Link>
-
           </div>
         </section>
       )}
