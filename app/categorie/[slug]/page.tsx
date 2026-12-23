@@ -443,8 +443,8 @@ export default async function Cat({ params, searchParams }: PageProps) {
       </div>
 
       {s === 'promotions' && (
-        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#EAD9E0] bg-gradient-to-br from-[#FCF0F3] via-white to-[#F7E8ED] px-5 py-5 sm:px-7 sm:py-6">
-          <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#EBD5DE]/40 blur-2xl" />
+        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-5 py-5 sm:px-7 sm:py-6">
+          <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#E8DFD2]/45 blur-2xl" />
           <p className="relative text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Bons plans beauté</p>
           <p className="relative mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
             Vos essentiels beauté à prix réduits
@@ -456,8 +456,8 @@ export default async function Cat({ params, searchParams }: PageProps) {
       )}
 
       {s === 'nouveautes' && (
-        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#EAD9E0] bg-gradient-to-br from-[#FCF4F6] via-white to-[#F8EDF1] px-5 py-5 sm:px-7 sm:py-6">
-          <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#EBD5DE]/35 blur-2xl" />
+        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FCFAF6] via-white to-[#F4EBDD] px-5 py-5 sm:px-7 sm:py-6">
+          <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#E8DFD2]/35 blur-2xl" />
           <p className="relative text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Tout juste arrivés</p>
           <p className="relative mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
             Les dernières pépites beauté à découvrir
@@ -469,7 +469,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       )}
 
       {s === 'arrivages' && (
-        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#EAD9E0] bg-gradient-to-br from-[#FCF0F3] via-white to-[#F7E8ED] px-5 py-5 sm:px-7 sm:py-6">
+        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-5 py-5 sm:px-7 sm:py-6">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Bientôt disponibles</p>
           <h2 className="mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
             Réservez vos prochains coups de cœur beauté
@@ -503,8 +503,8 @@ export default async function Cat({ params, searchParams }: PageProps) {
                 href={url({ range: sp.range === value ? '' : value })}
                 aria-pressed={sp.range === value}
                 className={parent
-                  ? `flex w-full items-center justify-center rounded-full border px-2 py-2 text-xs transition duration-200 ${sp.range === value ? 'border-plum bg-[#FBEFF3] font-semibold text-plum' : 'border-[#EAD9E0] bg-white text-ink/75 hover:border-plum/50'}`
-                  : `flex min-h-[116px] flex-col items-center justify-center rounded-2xl border px-2.5 py-3 text-center shadow-sm transition duration-200 ${sp.range === value ? 'border-plum bg-gradient-to-b from-[#FBEFF3] to-[#F7E9EE] shadow-md ring-1 ring-plum/10' : 'border-[#EAD9E0] bg-gradient-to-b from-white to-[#FCF7F8] hover:border-plum/50 hover:shadow-md'}`}
+                  ? `flex w-full items-center justify-center rounded-full border px-2 py-2 text-xs transition duration-200 ${sp.range === value ? 'border-plum bg-[#F4EBDD] font-semibold text-plum' : 'border-[#EAD9E0] bg-white text-ink/75 hover:border-plum/50'}`
+                  : `flex min-h-[116px] flex-col items-center justify-center rounded-2xl border px-2.5 py-3 text-center shadow-sm transition duration-200 ${sp.range === value ? 'border-plum bg-gradient-to-b from-[#FBF8F2] to-[#F3EBDD] shadow-md ring-1 ring-plum/10' : 'border-[#E8DFD2] bg-gradient-to-b from-white to-[#FBF8F2] hover:border-plum/50 hover:shadow-md'}`}
               >
                 <span className={parent ? 'font-medium' : 'block font-serif text-[14px] leading-tight text-plum sm:text-base'}>{label}</span>
                 {!parent && (
