@@ -100,7 +100,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
           {expiryLabel&&<p className="mt-1">Valable jusqu’au {expiryLabel} inclus.</p>}
           {Number(promo.min_subtotal)>0&&<p className="mt-1">Minimum d’achat éligible : {Number(promo.min_subtotal).toLocaleString('fr-MA')} DH.</p>}
           {promo.first_order_only&&<p className="mt-1">Réservé aux clientes qui n’ont encore jamais passé commande.</p>}
-          {Array.isArray(promo.excluded_product_ids)&&promo.excluded_product_ids.length>0&&<p className="mt-1">Certains produits sont exclus de cette offre.</p>}
+          {Array.isArray(promo.excluded_labels)&&promo.excluded_labels.length>0&&<p className="mt-1">Produits exclus : {promo.excluded_labels.join(', ')}.</p>}
           <p className="mt-1 text-[10px] text-[#75636d]">Saisissez ce code dans votre panier. La réduction s’applique uniquement si les conditions du code sont respectées.</p>
         </div>
       )}
