@@ -96,6 +96,7 @@ export default function HomeShelves({groups,olderItems,picks}:{groups:Group[];ol
         <div key={group.tone}>
           <Shelf
             tone={group.tone}
+            compactTop={index===0}
             title={group.title}
             href={group.href}
             items={group.items}
