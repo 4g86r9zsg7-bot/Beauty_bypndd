@@ -7,7 +7,6 @@ import {CartProvider} from '@/lib/cart';
 import {WA} from '@/lib/supabase';
 import CartLink from '@/components/CartLink';
 import SideMenu from '@/components/SideMenu';
-import Shortcuts from '@/components/Shortcuts';
 import HeaderSearch from '@/components/HeaderSearch';
 import SearchBox from '@/components/SearchBox';
 import DesktopShopNav from '@/components/DesktopShopNav';
