@@ -8,14 +8,14 @@ type Tone={band:string;kicker:string;center?:boolean;btn:string;line:string};
 const OUT='border-plum text-plum hover:bg-plum hover:text-white';
 const TONES:Record<string,Tone>={
   nouveautes:{band:'',kicker:'Tout juste arrivé',btn:OUT,line:'bg-rose'},
-  immediat:{band:'bg-[#f6efe6]',kicker:'Livraison en 24 à 48 h',btn:OUT,line:'bg-plum'},
+  immediat:{band:'bg-[#F7F2E9]',kicker:'Livraison en 24 à 48 h',btn:OUT,line:'bg-plum'},
   coeur:{band:'',kicker:'Notre sélection',center:true,btn:OUT,line:'bg-rose'},
   ventes:{band:'bg-sand/40',kicker:'Les plus aimés',btn:OUT,line:'bg-plum'},
   promo:{band:'bg-rose/10',kicker:'Offres à saisir',btn:'border-rose bg-rose text-white hover:brightness-110',line:'bg-rose'},
   arrivages:{band:'border-y border-dashed border-plum/30',kicker:'Bientôt disponible',btn:OUT,line:'bg-plum'},
   precommandes:{band:'bg-plum/5',kicker:'Réservez dès maintenant',btn:OUT,line:'bg-rose'},
   cadeaux:{band:'bg-[#f6efe6]',kicker:'Pour offrir',center:true,btn:OUT,line:'bg-plum'},
-  anciens:{band:'bg-[#FCF8F8]',kicker:'Des références à redécouvrir',btn:OUT,line:'bg-plum'},
+  anciens:{band:'bg-[#FBF8F2]',kicker:'Des références à redécouvrir',btn:OUT,line:'bg-plum'},
 };
 
 export default function Shelf({tone,title,href,items}:{tone:string;title:string;href:string;items:any[]}){
