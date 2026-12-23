@@ -183,7 +183,7 @@ export default function Panier(){
         setF(prev=>({...prev,promo:code}));
         try{
           const {data:details}=await supabase.from('promo_codes')
-            .select('kind,percent,amount,starts_at,expires_at,target_type,target_id,target_variant')
+            .select('kind,percent,amount,starts_at,expires_at,target_type,target_id,target_variant,min_subtotal,first_order_only,excluded_product_ids')
             .eq('code',code)
             .maybeSingle();
           if(details){
@@ -199,7 +199,12 @@ export default function Panier(){
               const {data:category}=await supabase.from('categories').select('name').eq('id',details.target_id).maybeSingle();
               targetLabel=category?.name?'Catégorie · '+category.name:'Catégorie sélectionnée';
             }
-            setPromoDetails({...details,targetLabel});
+            let excludedLabels:string[]=[];
+            if(Array.isArray(details.excluded_product_ids)&&details.excluded_product_ids.length){
+              const {data:excludedProducts}=await supabase.from('products').select('name').in('id',details.excluded_product_ids);
+              excludedLabels=(excludedProducts||[]).map((x:any)=>x.name).filter(Boolean);
+            }
+            setPromoDetails({...details,targetLabel,excludedLabels});
           }
         }catch(detailsError){
           console.warn('[BeautyByPND] Promo conditions could not be loaded:',detailsError);
@@ -1012,6 +1017,9 @@ export default function Panier(){
                                 {promoDetails.starts_at&&<span className="block">À partir du {new Date(promoDetails.starts_at).toLocaleDateString('fr-MA',{timeZone:'Africa/Casablanca'})}</span>}
                                 {promoDetails.expires_at&&<span className="block">Jusqu’au {new Date(promoDetails.expires_at).toLocaleDateString('fr-MA',{timeZone:'Africa/Casablanca'})} inclus</span>}
                                 {Number(pr.eligible_subtotal)>0&&<span className="block">Montant éligible dans votre panier : {eur(pr.eligible_subtotal,cur)}</span>}
+                                {Number(promoDetails.min_subtotal)>0&&<span className="block">Minimum d’achat éligible : {eur(promoDetails.min_subtotal,cur)}</span>}
+                                {promoDetails.first_order_only&&<span className="block">Réservé aux nouvelles clientes n’ayant jamais commandé.</span>}
+                                {promoDetails.excludedLabels?.length>0&&<span className="block">Produits exclus : {promoDetails.excludedLabels.join(', ')}</span>}
                               </span>
                             )}
                           </span>
