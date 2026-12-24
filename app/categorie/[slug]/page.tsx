@@ -306,7 +306,11 @@ export default async function Cat({ params, searchParams }: PageProps) {
     .eq('active', true);
 
   if (fixed?.filter) brandProductsQuery = fixed.filter(brandProductsQuery);
-  if (cat) brandProductsQuery = brandProductsQuery.in('category_id', subtree(all, cat.id));\n  if (s === 'korean-beauty') {\n    const ids = await getKoreanBrandIds();\n    brandProductsQuery = ids.length ? brandProductsQuery.in('brand_id', ids) : brandProductsQuery.eq('brand_id', '00000000-0000-0000-0000-000000000000');\n  }
+  if (cat) brandProductsQuery = brandProductsQuery.in('category_id', subtree(all, cat.id));
+  if (s === 'korean-beauty') {
+    const ids = await getKoreanBrandIds();
+    brandProductsQuery = ids.length ? brandProductsQuery.in('brand_id', ids) : brandProductsQuery.eq('brand_id', '00000000-0000-0000-0000-000000000000');
+  }
 
   const [{ data }, { data: brandProducts }] = await Promise.all([
     q,
