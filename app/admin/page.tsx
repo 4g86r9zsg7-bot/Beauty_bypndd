@@ -13,7 +13,7 @@ const NEXT:Record<string,[string,string][]>={
   pending:[['confirmed','Confirmer'],['cancelled','Annuler']],
   confirmed:[['preparing','En préparation'],['cancelled','Annuler']],
   preparing:[['shipped','En livraison'],['cancelled','Annuler']],
-  shipped:[['delivered','Livrée']],
+  shipped:[['delivered','Livrée'],['cancelled','Annuler']],
   delivered:[],
   cancelled:[['pending','Remettre en attente']]
 };
@@ -525,15 +525,12 @@ export default function Admin(){
   const changeStatus=async(id:string,status:string)=>{
     if(busyId)return;
     const targetOrder=orders.find(o=>o.id===id);
-    if(status==='cancelled'&&(['shipped','delivered'].includes(String(targetOrder?.status||''))||(targetOrder?.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status)))){
-      setMsg('Cette commande ne peut plus être annulée : au moins un colis a déjà été expédié.');
-      return;
-    }
-
-    if(
-      status==='cancelled'&&
-      !confirm('Annuler cette commande ? Le stock sera remis si elle avait été confirmée.')
-    )return;
+    const hasShippedItems=(targetOrder?.items||[]).some((item:any)=>item.shipment_status==='shipped');
+    const isInDelivery=targetOrder?.status==='shipped'||hasShippedItems;
+    if(status==='cancelled'&&!confirm(isInDelivery
+      ?'Annuler cette commande en livraison ? Le transporteur devra être contacté pour arrêter ou retourner le colis. Le stock ne sera pas réintégré automatiquement.'
+      :'Annuler cette commande ? Le stock sera remis si elle avait été confirmée.'
+    ))return;
 
     setBusyId(id);
 
@@ -552,7 +549,7 @@ export default function Admin(){
 
   const changeSelectedOrderStatuses=async()=>{
     const selected=shownO.filter(o=>orderSelected.includes(o.id));
-    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus)&&!(bulkOrderStatus==='cancelled'&&(['shipped','delivered'].includes(String(o.status||''))||(o.items||[]).some((item:any)=>['shipped','delivered'].includes(item.shipment_status)))));
+    const eligible=selected.filter(o=>(NEXT[o.status]||[]).some(([target])=>target===bulkOrderStatus));
     const skipped=selected.length-eligible.length;
 
     if(!eligible.length){
@@ -560,7 +557,7 @@ export default function Admin(){
       return;
     }
 
-    if(bulkOrderStatus==='cancelled'&&!confirm('Annuler '+eligible.length+' commande(s) ? Le stock sera remis pour celles qui avaient été confirmées.'))return;
+    if(bulkOrderStatus==='cancelled'&&!confirm('Annuler '+eligible.length+' commande(s) ? Pour celles déjà expédiées, contacte le transporteur : le stock ne sera pas réintégré automatiquement.'))return;
     if(bulkOrderStatus!=='cancelled'&&!confirm('Passer '+eligible.length+' commande(s) au statut « '+SL[bulkOrderStatus]+' » ?'))return;
 
     setBulkOrderBusy(true);
