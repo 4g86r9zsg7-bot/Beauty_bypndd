@@ -26,6 +26,10 @@ type PageProps = {
 };
 
 const FIXED: Record<string, { title: string; desc: string; filter?: (q: any) => any }> = {
+  'korean-beauty': {
+    title: 'Korean Beauty',
+    desc: 'Découvrez la K-Beauty chez BeautyByPND : soins coréens, sérums, crèmes et protections solaires de marques reconnues.'
+  },
   'coups-de-coeur': {
     title: 'Coups de cœur',
     desc: 'Découvrez les coups de cœur BeautyByPND : une sélection de maquillage, soins, parfums et produits beauté appréciés par nos clientes au Maroc.',
@@ -69,6 +73,18 @@ const SORTS: [string, string][] = [
   ['asc', 'Prix croissant'],
   ['desc', 'Prix décroissant']
 ];
+
+const KOREAN_BRANDS = new Set([
+  'anua', 'arencia', 'beauty of joseon', 'celimax', 'cosrx',
+  'dr.althea', 'medicube', 'skin1004', 'some by mi'
+]);
+
+const getKoreanBrandIds = cache(async () => {
+  const { data } = await supabase.from('brands').select('id,name');
+  return (data || [])
+    .filter((brand: any) => KOREAN_BRANDS.has(String(brand.name || '').trim().toLowerCase()))
+    .map((brand: any) => brand.id);
+});
 
 const PAGE_SIZE = 24;
 
