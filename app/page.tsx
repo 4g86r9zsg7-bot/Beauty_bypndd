@@ -237,34 +237,14 @@ export default async function Home(){
       ||score(b)-score(a)
       ||new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
-  const pickUsed=new Set<string>();
-  const homePicks:{product:any;reason:string}[]=[];
-  const pickRules=[
-    {match:(p:any)=>!!p.is_bestseller,reason:'Best-seller sélectionné par la boutique'},
-    {match:(p:any)=>discountRate(p)>=0.05,reason:'Une réduction intéressante'},
-    {match:(p:any)=>!!p.is_new,reason:'Une nouveauté à découvrir'},
-    {match:(p:any)=>!!p.featured,reason:'Un coup de cœur de la boutique'}
-  ];
-  for(const rule of pickRules){
-    if(homePicks.length>=4)break;
-    const product=rankedPicks.find((p:any)=>!pickUsed.has(p.id)&&rule.match(p));
-    if(!product)continue;
-    pickUsed.add(product.id);
-    homePicks.push({product,reason:rule.reason});
-  }
-  for(const product of rankedPicks){
-    if(homePicks.length>=4)break;
-    if(pickUsed.has(product.id))continue;
-    pickUsed.add(product.id);
-    homePicks.push({
-      product,
-      reason:product.is_bestseller?'Best-seller sélectionné par la boutique'
-        :discountRate(product)>=0.05?'Une réduction intéressante'
-        :product.is_new?'Une nouveauté à découvrir'
-        :product.featured?'Un coup de cœur de la boutique'
-        :'Une belle découverte disponible en stock'
-    });
-  }
+  const homePicks:{product:any;reason:string}[]=rankedPicks.slice(0,4).map((product:any)=>({
+    product,
+    reason:product.is_bestseller?'Best-seller sélectionné par la boutique'
+      :discountRate(product)>=0.05?'Une réduction intéressante'
+      :product.is_new?'Une nouveauté à découvrir'
+      :product.featured?'Un coup de cœur de la boutique'
+      :'Une belle découverte disponible en stock'
+  }));
 
   return (
     <>
