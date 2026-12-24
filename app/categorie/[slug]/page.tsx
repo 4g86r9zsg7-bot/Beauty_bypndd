@@ -168,6 +168,10 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
       .in('category_id', subtree(all, c.id))
       .order('sold', { ascending: false });
   } else {
+    if (s === 'korean-beauty') {
+      const ids = await getKoreanBrandIds();
+      pq = ids.length ? pq.in('brand_id', ids) : pq.eq('id', '00000000-0000-0000-0000-000000000000');
+    }
     pq = (f?.filter ? f.filter(pq) : pq)
       .order('created_at', { ascending: false });
   }
@@ -246,6 +250,11 @@ export default async function Cat({ params, searchParams }: PageProps) {
 
   if (cat) {
     q = q.in('category_id', subtree(all, cat.id));
+  }
+
+  if (s === 'korean-beauty') {
+    const ids = await getKoreanBrandIds();
+    q = ids.length ? q.in('brand_id', ids) : q.eq('id', '00000000-0000-0000-0000-000000000000');
   }
 
   const t = (sp.q || '').replace(/[%,()*]/g, ' ').trim();
