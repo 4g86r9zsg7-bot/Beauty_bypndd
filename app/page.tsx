@@ -53,7 +53,7 @@ export default async function Home(){
       .select('id,name')
       .order('name'),
     supabase.from('promo_codes')
-      .select('code,kind,percent,amount,expires_at,target_type,target_id,target_variant,starts_at,created_at,min_subtotal,first_order_only,excluded_product_ids')
+      .select('code,kind,percent,amount,expires_at,target_type,target_id,target_variant,starts_at,created_at,min_subtotal,first_order_only,excluded_product_ids,active')
       .order('created_at',{ascending:false}),
     supabase.from('reviews')
       .select('id,rating,comment,customer_name,created_at,order_id')
@@ -97,7 +97,8 @@ export default async function Home(){
     const ends=p.expires_at?new Date(p.expires_at):null;
     const value=p.kind==='percent'?Number(p.percent):Number(p.amount);
 
-    return (!starts||starts<=now)
+    return p.active===true
+      &&(!starts||starts<=now)
       &&(!ends||ends>now)
       &&value>0;
   });
