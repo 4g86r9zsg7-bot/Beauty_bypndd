@@ -121,19 +121,19 @@ export default async function Home(){
       tone:'ventes',
       title:'Meilleures ventes',
       href:'/categorie/meilleures-ventes',
-      f:q=>q.eq('is_bestseller',true).in('availability',['available','last']).gt('stock',0)
+      f:q=>q.eq('is_bestseller',true).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'nouveautes',
       title:'Nouveautés',
       href:'/categorie/nouveautes',
-      f:q=>q.eq('is_new',true).not('availability','in','(arrival,preorder)')
+      f:q=>q.eq('is_new',true).or('availability.is.null,availability.not.in.(arrival,preorder)')
     },
     {
       tone:'promo',
       title:'Promotions et bonnes affaires',
       href:'/categorie/promotions',
-      f:q=>q.not('old_price','is',null).not('availability','in','(arrival,preorder)')
+      f:q=>q.not('old_price','is',null).or('availability.is.null,availability.not.in.(arrival,preorder)')
     },
     {
       tone:'coeur',
@@ -145,7 +145,7 @@ export default async function Home(){
       tone:'immediat',
       title:'Disponibles immédiatement',
       href:'/categorie/tous',
-      f:q=>q.in('availability',['available','last']).gt('stock',0)
+      f:q=>q.or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'precommandes',
@@ -163,7 +163,7 @@ export default async function Home(){
       tone:'cadeaux',
       title:'Coffrets cadeaux',
       href:'/categorie/coffrets-cadeaux',
-      f:q=>q.eq('category_id',coffretsId).not('availability','in','(arrival,preorder)')
+      f:q=>q.eq('category_id',coffretsId).or('availability.is.null,availability.not.in.(arrival,preorder)')
     }
   ];
 
