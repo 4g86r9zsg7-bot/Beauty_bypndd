@@ -184,13 +184,22 @@ export default async function Home(){
     return available?0:p.availability==='preorder'||p.availability==='arrival'?1:2;
   };
 
+  const brandStockPriority=(p:any)=>{
+    const available=stockPriority(p)===0;
+    return available&&p.brands?.name?0:1;
+  };
+
   const groups=defs.map((d,i)=>({
     tone:d.tone,
     title:d.title,
     href:d.href,
     items:(((fetched[i] as any).data)||[])
       .filter((p:any)=>p.availability!=='soldout')
-      .sort((a:any,b:any)=>stockPriority(a)-stockPriority(b))
+      .sort((a:any,b:any)=>
+        stockPriority(a)-stockPriority(b)
+        ||brandStockPriority(a)-brandStockPriority(b)
+        ||new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime()
+      )
   }));
 
   // Réserve de produits plus anciens pour compléter la découverte sans doublons.

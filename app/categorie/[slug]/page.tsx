@@ -358,10 +358,18 @@ export default async function Cat({ params, searchParams }: PageProps) {
     .filter((p: any) => !sp.min || !isFinite(Number(sp.min)) || productPrice(p) >= Number(sp.min))
     .filter((p: any) => !sp.max || !isFinite(Number(sp.max)) || productPrice(p) <= Number(sp.max))
     .sort((x: any, y: any) => {
-      // Priorité commerciale : les articles réellement disponibles passent avant
-      // les précommandes, arrivages et produits épuisés, quel que soit le tri choisi.
+      // Priorité commerciale : les articles en stock passent d'abord.
+      // À disponibilité égale, les produits de marques identifiées sont mis en avant
+      // dans le tri par défaut, avant le classement par date.
       const availabilityOrder = rank(x) - rank(y);
       if (availabilityOrder !== 0) return availabilityOrder;
+
+      const defaultSort = !o || (s === 'nouveautes' && o === '');
+      if (defaultSort) {
+        const xBranded = Boolean(x.brands?.name) && rank(x) === 0;
+        const yBranded = Boolean(y.brands?.name) && rank(y) === 0;
+        if (xBranded !== yBranded) return xBranded ? -1 : 1;
+      }
 
       if (o === 'asc') return productPrice(x) - productPrice(y);
       if (o === 'desc') return productPrice(y) - productPrice(x);
