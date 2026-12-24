@@ -25,6 +25,18 @@ type PageProps = {
   searchParams: Promise<SP>;
 };
 
+const KOREAN_BRANDS = new Set([
+  'anua', 'arencia', 'beauty of joseon', 'celimax', 'cosrx',
+  'dr.althea', 'medicube', 'skin1004', 'some by mi'
+]);
+
+const getKoreanBrandIds = cache(async () => {
+  const { data } = await supabase.from('brands').select('id,name');
+  return (data || [])
+    .filter((brand: any) => KOREAN_BRANDS.has(String(brand.name || '').trim().toLowerCase()))
+    .map((brand: any) => brand.id);
+});
+
 const FIXED: Record<string, { title: string; desc: string; filter?: (q: any) => any }> = {
   'korean-beauty': {
     title: 'Korean Beauty',
@@ -297,7 +309,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
     .eq('active', true);
 
   if (fixed?.filter) brandProductsQuery = fixed.filter(brandProductsQuery);
-  if (cat) brandProductsQuery = brandProductsQuery.in('category_id', subtree(all, cat.id));
+  if (cat) brandProductsQuery = brandProductsQuery.in('category_id', subtree(all, cat.id));\n  if (s === 'korean-beauty') {\n    const ids = await getKoreanBrandIds();\n    brandProductsQuery = ids.length ? brandProductsQuery.in('brand_id', ids) : brandProductsQuery.eq('brand_id', '00000000-0000-0000-0000-000000000000');\n  }
 
   const [{ data }, { data: brandProducts }] = await Promise.all([
     q,
