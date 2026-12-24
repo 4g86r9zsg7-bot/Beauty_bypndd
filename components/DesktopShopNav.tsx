@@ -7,7 +7,7 @@ const links=[
   {label:'Corps et bain',href:'/categorie/soins-corps'},
   {label:'Cheveux',href:'/categorie/cheveux'},
   {label:'Mode et vêtements',href:'/categorie/mode'},
-  {label:'Korean Beauty',href:'/categorie/tous?q=Korean%20Beauty'},
+  {label:'Korean Beauty',href:'/categorie/korean-beauty'},
   {label:'Compléments',href:'/categorie/compl-ments'},
   {label:'Coffrets et packs',href:'/categorie/coffrets-et-packs'},
   {label:'Marques',href:'/#marques'}

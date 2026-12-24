@@ -61,6 +61,11 @@ export default function HomeShelves({groups,olderItems,picks}:{groups:Group[];ol
         .filter((p:any)=>p&&p.id&&p.availability!=='soldout'&&!used.has(p.id))
         .filter((p:any)=>tone!=='promo'||(Number(p.old_price)>Number(p.price)&&Number(p.price)>0))
         .sort((a:any,b:any)=>{
+          const aAvailable=(a.availability==null||['available','last'].includes(a.availability))&&Number(a.stock||0)>0;
+          const bAvailable=(b.availability==null||['available','last'].includes(b.availability))&&Number(b.stock||0)>0;
+          const aPriority=aAvailable&&a.brand_id?0:aAvailable?1:a.availability==='preorder'||a.availability==='arrival'?2:3;
+          const bPriority=bAvailable&&b.brand_id?0:bAvailable?1:b.availability==='preorder'||b.availability==='arrival'?2:3;
+          if(aPriority!==bPriority)return aPriority-bPriority;
           const aSeen=viewed.has(a.id)?1:0;
           const bSeen=viewed.has(b.id)?1:0;
           if(aSeen!==bSeen)return aSeen-bSeen;

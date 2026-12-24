@@ -43,10 +43,10 @@ export default function Suggestions({
 
       let query=supabase
         .from('products')
-        .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,source_name,commercial_range,brand_id,sold,created_at,brands(name)')
+        .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,source_name,commercial_range,brand_id,sold,created_at,category_id,brands(name)')
         .eq('active',true)
         .order('created_at',{ascending:false})
-        .limit(100);
+        .limit(500);
 
       // Sur une fiche produit, on impose la même catégorie.
       if(categoryId){
@@ -71,11 +71,11 @@ export default function Suggestions({
       if(categoryId && categoryRemaining<limit){
         const {data:otherData,error:otherError}=await supabase
           .from('products')
-          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,source_name,commercial_range,brand_id,sold,created_at,brands(name)')
+          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,source_name,commercial_range,brand_id,sold,created_at,category_id,brands(name)')
           .eq('active',true)
           .neq('category_id',categoryId)
           .order('created_at',{ascending:false})
-          .limit(100);
+          .limit(500);
 
         if(!active)return;
 
@@ -85,16 +85,14 @@ export default function Suggestions({
         }
       }
 
-      const available=(p:any)=>{
-        if(p.availability==='soldout')return false;
-        if(p.availability==='preorder'||p.availability==='arrival')return true;
-        return Number(p.stock||0)>0;
-      };
+      const inStock=(p:any)=>(p.availability==null||['available','last'].includes(p.availability))&&Number(p.stock||0)>0;
+      const available=(p:any)=>p.availability==='preorder'||p.availability==='arrival'||inStock(p);
 
       const ranked=data
         .filter((p:any)=>!excludedIds.has(p.id))
         .map((p:any)=>{
           let score=0;
+          const priority=inStock(p)&&p.brand_id?0:inStock(p)?1:p.availability==='preorder'||p.availability==='arrival'?2:3;
 
           if(categoryId&&p.category_id===categoryId)score+=40;
           if(brandId&&p.brand_id===brandId)score+=50;
@@ -105,9 +103,9 @@ export default function Suggestions({
 
           score+=Math.min(Number(p.sold)||0,20);
 
-          return {product:p,score};
+          return {product:p,score,priority};
         })
-        .sort((a:any,b:any)=>b.score-a.score);
+        .sort((a:any,b:any)=>a.priority-b.priority||b.score-a.score);
 
       setProducts(ranked.slice(0,limit).map((x:any)=>x.product));
       setLoading(false);

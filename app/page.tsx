@@ -121,19 +121,19 @@ export default async function Home(){
       tone:'ventes',
       title:'Meilleures ventes',
       href:'/categorie/meilleures-ventes',
-      f:q=>q.eq('is_bestseller',true).in('availability',['available','last']).gt('stock',0)
+      f:q=>q.eq('is_bestseller',true).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'nouveautes',
       title:'Nouveautés',
       href:'/categorie/nouveautes',
-      f:q=>q.eq('is_new',true).not('availability','in','(arrival,preorder)')
+      f:q=>q.eq('is_new',true).or('availability.is.null,availability.not.in.(arrival,preorder)')
     },
     {
       tone:'promo',
       title:'Promotions et bonnes affaires',
       href:'/categorie/promotions',
-      f:q=>q.not('old_price','is',null).not('availability','in','(arrival,preorder)')
+      f:q=>q.not('old_price','is',null).or('availability.is.null,availability.not.in.(arrival,preorder)')
     },
     {
       tone:'coeur',
@@ -145,7 +145,7 @@ export default async function Home(){
       tone:'immediat',
       title:'Disponibles immédiatement',
       href:'/categorie/tous',
-      f:q=>q.in('availability',['available','last']).gt('stock',0)
+      f:q=>q.or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'precommandes',
@@ -163,7 +163,7 @@ export default async function Home(){
       tone:'cadeaux',
       title:'Coffrets cadeaux',
       href:'/categorie/coffrets-cadeaux',
-      f:q=>q.eq('category_id',coffretsId).not('availability','in','(arrival,preorder)')
+      f:q=>q.eq('category_id',coffretsId).or('availability.is.null,availability.not.in.(arrival,preorder)')
     }
   ];
 
@@ -171,22 +171,22 @@ export default async function Home(){
     defs.map(d=>
       d.f(
         supabase.from('products')
-          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brands(name)')
+          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brand_id,brands(name)')
           .eq('active',true)
           .order('created_at',{ascending:false})
-          .limit(40)
+          .limit(500)
       )
     )
   );
 
   const stockPriority=(p:any)=>{
-    const available=['available','last'].includes(p.availability)&&Number(p.stock||0)>0;
+    const available=(p.availability==null||['available','last'].includes(p.availability))&&Number(p.stock||0)>0;
     return available?0:p.availability==='preorder'||p.availability==='arrival'?1:2;
   };
 
   const brandStockPriority=(p:any)=>{
     const available=stockPriority(p)===0;
-    return available&&p.brands?.name?0:1;
+    return available&&Boolean(p.brand_id)?0:1;
   };
 
   const groups=defs.map((d,i)=>({
@@ -204,7 +204,7 @@ export default async function Home(){
 
   // Réserve de produits plus anciens pour compléter la découverte sans doublons.
   const {data:olderData}=await supabase.from('products')
-    .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brands(name)')
+    .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brand_id,brands(name)')
     .eq('active',true)
     .order('created_at',{ascending:true})
     .limit(40);
@@ -216,7 +216,7 @@ export default async function Home(){
   // les ventes réelles ne sont pas présentées comme un classement statistique.
   const pickPool=new Map<string,any>();
   [...groups.flatMap(g=>g.items||[]),...olderItems].forEach((p:any)=>{
-    if(!p?.id||!['available','last'].includes(p.availability))return;
+    if(!p?.id||(p.availability!=null&&!['available','last'].includes(p.availability)))return;
     if(Number(p.stock||0)<=0)return;
     if(!pickPool.has(p.id))pickPool.set(p.id,p);
   });
@@ -233,37 +233,18 @@ export default async function Home(){
       +discountRate(p)*60
       +(p.availability==='available'?20:10)
       +Math.min(Number(p.stock||0),10);
-    return score(b)-score(a)
+    return brandStockPriority(a)-brandStockPriority(b)
+      ||score(b)-score(a)
       ||new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
-  const pickUsed=new Set<string>();
-  const homePicks:{product:any;reason:string}[]=[];
-  const pickRules=[
-    {match:(p:any)=>!!p.is_bestseller,reason:'Best-seller sélectionné par la boutique'},
-    {match:(p:any)=>discountRate(p)>=0.05,reason:'Une réduction intéressante'},
-    {match:(p:any)=>!!p.is_new,reason:'Une nouveauté à découvrir'},
-    {match:(p:any)=>!!p.featured,reason:'Un coup de cœur de la boutique'}
-  ];
-  for(const rule of pickRules){
-    if(homePicks.length>=4)break;
-    const product=rankedPicks.find((p:any)=>!pickUsed.has(p.id)&&rule.match(p));
-    if(!product)continue;
-    pickUsed.add(product.id);
-    homePicks.push({product,reason:rule.reason});
-  }
-  for(const product of rankedPicks){
-    if(homePicks.length>=4)break;
-    if(pickUsed.has(product.id))continue;
-    pickUsed.add(product.id);
-    homePicks.push({
-      product,
-      reason:product.is_bestseller?'Best-seller sélectionné par la boutique'
-        :discountRate(product)>=0.05?'Une réduction intéressante'
-        :product.is_new?'Une nouveauté à découvrir'
-        :product.featured?'Un coup de cœur de la boutique'
-        :'Une belle découverte disponible en stock'
-    });
-  }
+  const homePicks:{product:any;reason:string}[]=rankedPicks.slice(0,4).map((product:any)=>({
+    product,
+    reason:product.is_bestseller?'Best-seller sélectionné par la boutique'
+      :discountRate(product)>=0.05?'Une réduction intéressante'
+      :product.is_new?'Une nouveauté à découvrir'
+      :product.featured?'Un coup de cœur de la boutique'
+      :'Une belle découverte disponible en stock'
+  }));
 
   return (
     <>

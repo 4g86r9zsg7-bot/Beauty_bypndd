@@ -231,7 +231,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
   // ---------- Produits ----------
   let q: any = supabase
     .from('products')
-    .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,source_name,commercial_range,sold,created_at,brands(name)')
+    .select('id,name,slug,price,old_price,images,variants,availability,stock,brand_id,is_bestseller,is_new,source_name,commercial_range,sold,created_at,brands(name)')
     .eq('active', true);
 
   if (fixed?.filter) q = fixed.filter(q);
@@ -366,8 +366,8 @@ export default async function Cat({ params, searchParams }: PageProps) {
 
       const defaultSort = !o || (s === 'nouveautes' && o === '');
       if (defaultSort) {
-        const xBranded = Boolean(x.brands?.name) && rank(x) === 0;
-        const yBranded = Boolean(y.brands?.name) && rank(y) === 0;
+        const xBranded = Boolean(x.brand_id) && rank(x) === 0;
+        const yBranded = Boolean(y.brand_id) && rank(y) === 0;
         if (xBranded !== yBranded) return xBranded ? -1 : 1;
       }
 
