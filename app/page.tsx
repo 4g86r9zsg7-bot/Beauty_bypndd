@@ -171,22 +171,22 @@ export default async function Home(){
     defs.map(d=>
       d.f(
         supabase.from('products')
-          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brands(name)')
+          .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brand_id,brands(name)')
           .eq('active',true)
           .order('created_at',{ascending:false})
-          .limit(40)
+          .limit(500)
       )
     )
   );
 
   const stockPriority=(p:any)=>{
-    const available=['available','last'].includes(p.availability)&&Number(p.stock||0)>0;
+    const available=(p.availability==null||['available','last'].includes(p.availability))&&Number(p.stock||0)>0;
     return available?0:p.availability==='preorder'||p.availability==='arrival'?1:2;
   };
 
   const brandStockPriority=(p:any)=>{
     const available=stockPriority(p)===0;
-    return available&&p.brands?.name?0:1;
+    return available&&Boolean(p.brand_id)?0:1;
   };
 
   const groups=defs.map((d,i)=>({
@@ -204,7 +204,7 @@ export default async function Home(){
 
   // Réserve de produits plus anciens pour compléter la découverte sans doublons.
   const {data:olderData}=await supabase.from('products')
-    .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brands(name)')
+    .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,brand_id,brands(name)')
     .eq('active',true)
     .order('created_at',{ascending:true})
     .limit(40);
@@ -216,7 +216,7 @@ export default async function Home(){
   // les ventes réelles ne sont pas présentées comme un classement statistique.
   const pickPool=new Map<string,any>();
   [...groups.flatMap(g=>g.items||[]),...olderItems].forEach((p:any)=>{
-    if(!p?.id||!['available','last'].includes(p.availability))return;
+    if(!p?.id||(p.availability!=null&&!['available','last'].includes(p.availability)))return;
     if(Number(p.stock||0)<=0)return;
     if(!pickPool.has(p.id))pickPool.set(p.id,p);
   });
@@ -233,7 +233,8 @@ export default async function Home(){
       +discountRate(p)*60
       +(p.availability==='available'?20:10)
       +Math.min(Number(p.stock||0),10);
-    return score(b)-score(a)
+    return brandStockPriority(a)-brandStockPriority(b)
+      ||score(b)-score(a)
       ||new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
   const pickUsed=new Set<string>();
