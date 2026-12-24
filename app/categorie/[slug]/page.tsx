@@ -25,7 +25,23 @@ type PageProps = {
   searchParams: Promise<SP>;
 };
 
+const KOREAN_BRANDS = new Set([
+  'anua', 'arencia', 'beauty of joseon', 'celimax', 'cosrx',
+  'dr.althea', 'medicube', 'skin1004', 'some by mi'
+]);
+
+const getKoreanBrandIds = cache(async () => {
+  const { data } = await supabase.from('brands').select('id,name');
+  return (data || [])
+    .filter((brand: any) => KOREAN_BRANDS.has(String(brand.name || '').trim().toLowerCase()))
+    .map((brand: any) => brand.id);
+});
+
 const FIXED: Record<string, { title: string; desc: string; filter?: (q: any) => any }> = {
+  'korean-beauty': {
+    title: 'Korean Beauty',
+    desc: 'Découvrez la K-Beauty chez BeautyByPND : soins coréens, sérums, crèmes et protections solaires de marques reconnues.'
+  },
   'coups-de-coeur': {
     title: 'Coups de cœur',
     desc: 'Découvrez les coups de cœur BeautyByPND : une sélection de maquillage, soins, parfums et produits beauté appréciés par nos clientes au Maroc.',
@@ -140,6 +156,10 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
       .in('category_id', subtree(all, c.id))
       .order('sold', { ascending: false });
   } else {
+    if (s === 'korean-beauty') {
+      const ids = await getKoreanBrandIds();
+      pq = ids.length ? pq.in('brand_id', ids) : pq.eq('id', '00000000-0000-0000-0000-000000000000');
+    }
     pq = (f?.filter ? f.filter(pq) : pq)
       .order('created_at', { ascending: false });
   }
@@ -220,6 +240,11 @@ export default async function Cat({ params, searchParams }: PageProps) {
     q = q.in('category_id', subtree(all, cat.id));
   }
 
+  if (s === 'korean-beauty') {
+    const ids = await getKoreanBrandIds();
+    q = ids.length ? q.in('brand_id', ids) : q.eq('id', '00000000-0000-0000-0000-000000000000');
+  }
+
   const t = (sp.q || '').replace(/[%,()*]/g, ' ').trim();
 
   if (t) {
@@ -282,6 +307,10 @@ export default async function Cat({ params, searchParams }: PageProps) {
 
   if (fixed?.filter) brandProductsQuery = fixed.filter(brandProductsQuery);
   if (cat) brandProductsQuery = brandProductsQuery.in('category_id', subtree(all, cat.id));
+  if (s === 'korean-beauty') {
+    const ids = await getKoreanBrandIds();
+    brandProductsQuery = ids.length ? brandProductsQuery.in('brand_id', ids) : brandProductsQuery.eq('brand_id', '00000000-0000-0000-0000-000000000000');
+  }
 
   const [{ data }, { data: brandProducts }] = await Promise.all([
     q,
