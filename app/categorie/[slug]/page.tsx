@@ -86,18 +86,6 @@ const SORTS: [string, string][] = [
   ['desc', 'Prix décroissant']
 ];
 
-const KOREAN_BRANDS = new Set([
-  'anua', 'arencia', 'beauty of joseon', 'celimax', 'cosrx',
-  'dr.althea', 'medicube', 'skin1004', 'some by mi'
-]);
-
-const getKoreanBrandIds = cache(async () => {
-  const { data } = await supabase.from('brands').select('id,name');
-  return (data || [])
-    .filter((brand: any) => KOREAN_BRANDS.has(String(brand.name || '').trim().toLowerCase()))
-    .map((brand: any) => brand.id);
-});
-
 const PAGE_SIZE = 24;
 
 const AVAILABILITY: [string, string][] = [
