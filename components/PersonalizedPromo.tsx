@@ -43,7 +43,7 @@ export default function PersonalizedPromo({codes}:{codes:any[]}){
     };
     return [...codes]
       .map((promo:any)=>({...promo,_personalScore:score(promo)}))
-      .filter((promo:any)=>promo._personalScore>0)
+      // Afficher aussi les codes ciblés même si le visiteur n'a pas encore consulté leurs produits.
       .sort((a:any,b:any)=>b._personalScore-a._personalScore)
       .slice(0,4);
   },[codes,history,ready]);
