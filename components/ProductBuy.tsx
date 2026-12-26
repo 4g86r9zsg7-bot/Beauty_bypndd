@@ -300,20 +300,13 @@ export default function ProductBuy({p}:{p:any}) {
     };
   },[galleryOpen,shownIndex,thumbs.length]);
 
-  const availableVariants=vs.filter((x:any)=>{
-    if(!x||typeof x!=='object')return false;
-    const status=x.status||'available';
-    if(status==='soldout')return false;
-    if(status==='preorder'||status==='arrival')return true;
-    const parentReservable=p.availability==='preorder'||p.availability==='arrival';
-    return ['available','last'].includes(status)&&(x.stock==null||Number(x.stock)>0||parentReservable);
-  });
-  const availablePrices=availableVariants.map((x:any)=>Number(x.price??p.price)).filter((n:number)=>Number.isFinite(n)&&n>0);
-  const startPrice=availablePrices.length?Math.min(...availablePrices):Number(p.price);
-  const hasPriceRange=!cur&&availablePrices.length>1&&Math.max(...availablePrices)!==Math.min(...availablePrices);
+  // Le prix "À partir de" reflète toutes les variantes, y compris celles épuisées.
+  const allVariantPrices=vs.map((x:any)=>Number(x?.price??p.price)).filter((n:number)=>Number.isFinite(n)&&n>0);
+  const startPrice=allVariantPrices.length?Math.min(...allVariantPrices):Number(p.price);
+  const hasPriceRange=!cur&&allVariantPrices.length>1&&Math.max(...allVariantPrices)!==Math.min(...allVariantPrices);
   const price=cur
     ?Number(cur.price??p.price)
-    :(availablePrices.length?startPrice:Number(p.price));
+    :(allVariantPrices.length?startPrice:Number(p.price));
   const promo=cur?.price==null&&p.old_price&&p.old_price>price;
 
   const pre=p.availability==='preorder';
