@@ -254,14 +254,32 @@ export default function ProductBuy({p}:{p:any}) {
 
   const hasOptionGroups=optionGroups.length>0;
 
+  // Certains produits ont des variantes historiques sans objet "options"
+  // alors que les autres variantes utilisent un groupe (ex. Teinte).
+  // Dans ce cas, le nom de la variante est sa valeur pour ce groupe.
+  const optionValue=(variant:any,groupName:string)=>{
+    const value=variant?.options?.[groupName];
+    if(value!=null&&String(value).trim()!=='')return String(value);
+    return optionGroups.length===1?String(variant?.name??''):'';
+  };
+
+  // Ne pas perdre les variantes mixtes (avec/sans options) sur les fiches produit.
+  if(optionGroups.length===1){
+    const group=optionGroups[0];
+    vs.forEach(x=>{
+      const value=optionValue(x,group.name);
+      if(value&&!group.values.includes(value))group.values.push(value);
+    });
+  }
+
   const allOptionsSelected=hasOptionGroups&&optionGroups.every(
     group=>Boolean(selectedOptions[group.name])
   );
 
   const selectedCombo=hasOptionGroups&&allOptionsSelected
     ?vs.find(x=>
-        x.options&&optionGroups.every(
-          group=>String(x.options[group.name]??'')===selectedOptions[group.name]
+        optionGroups.every(
+          group=>optionValue(x,group.name)===selectedOptions[group.name]
         )
       )
     :null;
@@ -682,7 +700,7 @@ export default function ProductBuy({p}:{p:any}) {
                       {visibleValues.map(value=>{
                         const on=selectedOptions[group.name]===value;
                         const matching=vs.filter(x=>
-                          String(x.options?.[group.name]??'')===value
+                          optionValue(x,group.name)===value
                         );
                         // Evaluate each option across all its real variants.
                         // This lets shoppers change another option when their current
@@ -690,7 +708,7 @@ export default function ProductBuy({p}:{p:any}) {
                         const unavailable=matching.length>0&&matching.every(isVariantSoldOut);
                         const exists=matching.length>0;
                         const representative=matching[0]||vs.find(x=>
-                          String(x.options?.[group.name]??'')===value
+                          optionValue(x,group.name)===value
                         );
                         const swatch=getSwatch(representative,value);
 
@@ -735,7 +753,7 @@ export default function ProductBuy({p}:{p:any}) {
                       {group.values.map(value=>{
                         const on=selectedOptions[group.name]===value;
                         const matching=vs.filter(x=>
-                          String(x.options?.[group.name]??'')===value
+                          optionValue(x,group.name)===value
                         );
                         // Evaluate each option across all its real variants.
                         // This lets shoppers change another option when their current
