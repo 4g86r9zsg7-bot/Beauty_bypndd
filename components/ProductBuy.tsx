@@ -9,6 +9,7 @@ import HeartButton from '@/components/HeartButton';
 import {useCart} from '@/lib/cart';
 import {WA,eur} from '@/lib/supabase';
 import {DELIVERY,PREORDER} from '@/lib/shop';
+import {trackTikTokEvent} from '@/lib/tiktok';
 
 const colorMap:Record<string,string>={
   noir:'#171717',black:'#171717',
@@ -173,6 +174,12 @@ export default function ProductBuy({p}:{p:any}) {
           pixelAvailable:true,
           productId:String(p.id),
           attempt:attempts+1
+        });
+        trackTikTokEvent('ViewContent',{
+          contents:[{content_id:String(p.id),content_name:String(p.name||''),quantity:1,price:Number(p.price)||0}],
+          content_type:'product',
+          value:Number(p.price)||0,
+          currency:'MAD'
         });
         try{
           fbq('track','ViewContent',payload);
@@ -928,6 +935,12 @@ export default function ProductBuy({p}:{p:any}) {
                   }catch(error){
                     console.error('[BeautyByPND Meta Pixel] AddToCart call failed',error);
                   }
+                  trackTikTokEvent('AddToCart',{
+                    contents:[{content_id:String(p.id),content_name:String(p.name||''),quantity:1,price:Number(price)||0}],
+                    content_type:'product',
+                    value:Number(price)||0,
+                    currency:'MAD'
+                  });
                   add({
                     id:p.id,name:p.name,price,qty:1,
                     image:vph[0]||base,variant:v,max,pre:mode==='reserve'?false:needAck
