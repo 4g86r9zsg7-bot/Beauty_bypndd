@@ -306,12 +306,35 @@ export default function Panier(){
     const fbq=(window as any).fbq;
     const purchaseOrderKey=String(data?.access_code||'').trim();
     if(purchaseOrderKey&&tiktokPurchaseSentForOrder.current!==purchaseOrderKey){
-      tiktokPurchaseSentForOrder.current=purchaseOrderKey;
-      trackTikTokEvent('Purchase',{
-        contents:lines.map((l:any)=>({content_id:String(l.offer?l.offer:l.id),content_name:String(l.name||''),quantity:Number(l.qty)||1,price:Number(l.price)||0})),
-        content_type:'product',
+      // Always use the real product ID first. Offer IDs are only a fallback
+      // for legacy cart rows that do not contain a product ID.
+      const tiktokContents=lines
+        .map((l:any)=>({
+          content_id:String(l.id||l.offer||'').trim(),
+          content_name:String(l.name||'').trim(),
+          quantity:Math.max(1,Number(l.qty)||1),
+          price:Math.max(0,Number(l.price)||0)
+        }))
+        .filter((item:any)=>item.content_id.length>0);
+
+      const tiktokContentIds=tiktokContents.map((item:any)=>item.content_id);
+      const tiktokPurchasePayload={
+        ...(tiktokContentIds.length?{
+          content_id:tiktokContentIds[0],
+          content_ids:tiktokContentIds,
+          contents:tiktokContents,
+          content_type:'product'
+        }:{}),
         value:Number(data?.total??finalTotal)||0,
         currency:'MAD'
+      };
+
+      tiktokPurchaseSentForOrder.current=purchaseOrderKey;
+      trackTikTokEvent('Purchase',tiktokPurchasePayload);
+      console.info('[BeautyByPND TikTok Pixel] Purchase payload prepared',{
+        productCount:tiktokContentIds.length,
+        hasContentId:tiktokContentIds.length>0,
+        orderKey:purchaseOrderKey
       });
     }
     if(typeof fbq==='function'&&purchaseOrderKey&&purchaseSentForOrder.current!==purchaseOrderKey){
