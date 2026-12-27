@@ -9,6 +9,7 @@ import Suggestions from '@/components/Suggestions';
 import CartOfferUpsell from '@/components/CartOfferUpsell';
 import {DELIVERY,PREORDER} from '@/lib/shop';
 import {useClient} from '@/components/ClientProvider';
+import {trackTikTokEvent} from '@/lib/tiktok';
 
 const bag=<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8.5h14l-1 11.5H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>;
 
@@ -29,7 +30,9 @@ export default function Panier(){
   const {lines,setQty,remove,clear,subtotal,count}=useCart();
   const {clientKey,setPhone}=useClient();
   const initiateCheckoutSent=useRef(false);
+  const tiktokInitiateCheckoutSent=useRef(false);
   const purchaseSentForOrder=useRef<string|null>(null);
+  const tiktokPurchaseSentForOrder=useRef<string|null>(null);
   const checkoutLock=useRef(false);
   const errorRef=useRef<HTMLParagraphElement>(null);
 
@@ -81,8 +84,19 @@ export default function Panier(){
   },[lines]);
 
   useEffect(()=>{
-    if(!lines.length||initiateCheckoutSent.current)return;
+    if(!lines.length)return;
 
+    if(!tiktokInitiateCheckoutSent.current){
+      tiktokInitiateCheckoutSent.current=true;
+      trackTikTokEvent('InitiateCheckout',{
+        contents:lines.map((l:any)=>({content_id:String(l.offer?l.offer:l.id),content_name:String(l.name||''),quantity:Number(l.qty)||1,price:Number(l.price)||0})),
+        content_type:'product',
+        value:Number(subtotal)||0,
+        currency:'MAD'
+      });
+    }
+
+    if(initiateCheckoutSent.current)return;
     const fbq=(window as any).fbq;
     if(typeof fbq!=='function')return;
 
@@ -291,6 +305,15 @@ export default function Panier(){
     // Meta Purchase is sent only once per confirmed order.
     const fbq=(window as any).fbq;
     const purchaseOrderKey=String(data?.access_code||'').trim();
+    if(purchaseOrderKey&&tiktokPurchaseSentForOrder.current!==purchaseOrderKey){
+      tiktokPurchaseSentForOrder.current=purchaseOrderKey;
+      trackTikTokEvent('Purchase',{
+        contents:lines.map((l:any)=>({content_id:String(l.offer?l.offer:l.id),content_name:String(l.name||''),quantity:Number(l.qty)||1,price:Number(l.price)||0})),
+        content_type:'product',
+        value:Number(data?.total??finalTotal)||0,
+        currency:'MAD'
+      });
+    }
     if(typeof fbq==='function'&&purchaseOrderKey&&purchaseSentForOrder.current!==purchaseOrderKey){
       purchaseSentForOrder.current=purchaseOrderKey;
       const purchasePayload={
