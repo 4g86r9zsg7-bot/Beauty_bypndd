@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { supabase, WA } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import Suggestions from '@/components/Suggestions';
+import SearchTracker from '@/components/SearchTracker';
 
 export const dynamic = 'force-dynamic';
 
@@ -724,6 +725,8 @@ export default async function Cat({ params, searchParams }: PageProps) {
           </Link>
         </div>
       )}
+
+      {sp.q&&<SearchTracker term={sp.q} resultsCount={list.length}/>}
 
       {/* Produits */}
       <div className="relative z-0 mt-6">
