@@ -5,6 +5,7 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import Link from 'next/link';
 import {supabase} from '@/lib/supabase';
+import {brandSlug} from '@/lib/brands';
 import SearchBox from '@/components/SearchBox';
 
 const LABEL:Record<string,string>={
@@ -302,7 +303,7 @@ export default function SideMenu(){
 
               <Acc k="marques" label="Nos marques">
                 {brandsU.length>0?brandsU.map(b=>(
-                  <Link key={b.id} href={`/categorie/tous?brand=${b.id}`} onClick={hide} className={lnk}>
+                  <Link key={b.id} href={`/marque/${brandSlug(b.name||'')}`} onClick={hide} className={lnk}>
                     {b.name}
                   </Link>
                 )):<p className="px-3 py-3 text-sm text-[#987C8A]">Aucune marque disponible pour le moment.</p>}
