@@ -13,6 +13,10 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   const fixedPaths=[
     '',
     '/livraison',
+    '/retours',
+    '/authenticite',
+    '/faq',
+    '/precommande',
     '/contact',
     '/categorie/nouveautes',
     '/categorie/promotions',

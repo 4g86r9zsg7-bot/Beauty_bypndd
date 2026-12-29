@@ -56,7 +56,7 @@ export default async function Home(){
       .select('code,kind,percent,amount,expires_at,target_type,target_id,target_variant,starts_at,created_at,min_subtotal,first_order_only,excluded_product_ids,active')
       .order('created_at',{ascending:false}),
     supabase.from('reviews')
-      .select('id,rating,comment,customer_name,created_at,order_id')
+      .select('id,rating,comment,customer_name,created_at,order_id,products(name)')
       .eq('published',true)
       .order('created_at',{ascending:false})
   ]);

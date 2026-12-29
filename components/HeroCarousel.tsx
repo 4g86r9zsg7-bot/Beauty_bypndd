@@ -33,13 +33,14 @@ export default function HeroCarousel({
 
   const slides=[
     {
-      eyebrow:'Bienvenue chez BeautyByPND',
-      title:'L’élégance au féminin',
-      subtitle:'Beauté, parfums et mode : découvrez vos marques préférées, soigneusement sélectionnées.',
-      button:'Découvrir la boutique',
-      href:'/categorie/tous',
-      second:'Voir les nouveautés',
+      eyebrow:'Produits achetés en Europe',
+      title:'Tes marques beauté préférées, livrées partout au Maroc',
+      subtitle:'Maquillage, parfums et soins achetés en Europe et sélectionnés pour toi. À Fès, reçois ta commande en 24 h. Dans les autres villes, compte 24 à 48 h. Et tu paies uniquement à la réception de ton colis.',
+      button:'Voir les meilleures ventes',
+      href:'/categorie/meilleures-ventes',
+      second:'Découvrir les nouveautés',
       secondHref:'/categorie/nouveautes',
+      trust:'Paiement à la livraison · Livraison gratuite dès 600 DH · Aide sur WhatsApp de 9 h à 22 h',
       image:src
     },
     {
@@ -50,6 +51,7 @@ export default function HeroCarousel({
       href:'/categorie/nouveautes',
       second:'Nos coups de cœur',
       secondHref:'/categorie/coups-de-coeur',
+      trust:'Paiement à la livraison · Fès en 24 h · Autres villes en 24 à 48 h',
       image:newSrc
     },
     {
@@ -60,6 +62,7 @@ export default function HeroCarousel({
       href:'/offres',
       second:'Voir les promotions',
       secondHref:'/categorie/promotions',
+      trust:'Livraison gratuite dès 600 DH · Paiement à la réception',
       image:pleasureSrc
     }
   ];
@@ -126,7 +129,7 @@ export default function HeroCarousel({
               Beauté · Parfums · Mode
             </p>
 
-            <h1 className="mt-3 max-w-2xl break-words font-serif text-[2.55rem] leading-[1.02] sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="mt-3 max-w-2xl break-words font-serif text-[2.1rem] leading-[1.05] sm:text-5xl md:text-6xl lg:text-7xl">
               {slide.title}
             </h1>
 
@@ -151,6 +154,10 @@ export default function HeroCarousel({
                 {slide.second}
               </Link>
             </div>
+
+            <p className="mt-4 max-w-md text-[11px] font-medium leading-relaxed text-white/75">
+              {slide.trust}
+            </p>
           </div>
         </div>
 

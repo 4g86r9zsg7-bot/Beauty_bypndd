@@ -1,3 +1,10 @@
-export const DELIVERY='24 à 48 h';
+export const DELIVERY_FES='24 h';
+export const DELIVERY_OTHER_CITIES='24 à 48 h';
+export const DELIVERY='Fès en 24 h · autres villes en 24 à 48 h';
+export const FREE_SHIPPING_THRESHOLD=600;
 export const PREORDER='2 à 3 semaines';
+export const PREORDER_ADVANCE='une avance d’au moins 50 % du prix';
+export const WHATSAPP_NUMBER='34631276315';
+export const WHATSAPP_DISPLAY='+34 631 27 63 15';
+export const WHATSAPP_HOURS='de 9 h à 22 h';
 export const IG=(process.env.NEXT_PUBLIC_INSTAGRAM||'').split('?')[0]||'https://www.instagram.com/beauty_bypndd';

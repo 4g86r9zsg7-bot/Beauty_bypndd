@@ -8,7 +8,7 @@ import Stars from '@/components/Stars';
 import HeartButton from '@/components/HeartButton';
 import {useCart} from '@/lib/cart';
 import {WA,eur} from '@/lib/supabase';
-import {DELIVERY,PREORDER} from '@/lib/shop';
+import {DELIVERY,PREORDER,WHATSAPP_HOURS} from '@/lib/shop';
 import {trackTikTokEvent} from '@/lib/tiktok';
 
 const colorMap:Record<string,string>={
@@ -371,7 +371,7 @@ export default function ProductBuy({p}:{p:any}) {
     :mode==='notify'
     ?{label:'Épuisé',detail:'Actuellement indisponible',tone:'red',icon:'x'}
     :(vst==='last'||(left!=null&&left>0&&left<=3))
-    ?{label:'Stock limité',detail:'Dernières pièces disponibles',tone:'amber',icon:'alert'}
+    ?{label:'Stock limité',detail:left!=null&&left>0?`Plus que ${left} en stock`:'Dernières pièces disponibles',tone:'amber',icon:'alert'}
     :{label:'En stock',detail:`Disponible immédiatement · livraison ${DELIVERY}`,tone:'green',icon:'check'};
 
   const label=(x:any)=>{
@@ -661,7 +661,7 @@ export default function ProductBuy({p}:{p:any}) {
         {!needV&&(mode==='pre'||(pre&&mode==='cart'))&&(
           <div className={note}>
             <b className="text-plum">Précommande.</b>
-            {' '}Cet article n’est pas en stock : il est commandé pour vous, avec un délai de <b>{PREORDER}</b>, confirmé par WhatsApp.
+            {' '}Passe ta commande sur le site, puis finalise-la sur WhatsApp. Une <b>avance d’au moins 50 % du prix</b> est demandée pour réserver le produit. Délai estimé : <b>{PREORDER}</b>, confirmé avant le paiement de l’avance.
           </div>
         )}
 
@@ -1002,7 +1002,7 @@ export default function ProductBuy({p}:{p:any}) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-plum">Une question sur ce produit ?</span>
-            <span className="mt-0.5 block text-xs text-ink/60">Notre équipe vous répond sur WhatsApp</span>
+            <span className="mt-0.5 block text-xs text-ink/60">Notre équipe vous répond sur WhatsApp {WHATSAPP_HOURS}</span>
           </span>
           <svg className="shrink-0 text-plum/45 transition group-hover:translate-x-0.5 group-hover:text-plum" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
