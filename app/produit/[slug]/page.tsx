@@ -332,6 +332,7 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
       />
 
       <RecentlyViewed product={p}/>
+      <div aria-hidden="true" className="h-28 md:hidden"/>
     </>
   );
 }

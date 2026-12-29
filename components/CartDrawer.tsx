@@ -29,7 +29,7 @@ export default function CartDrawer(){
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-rose">Ajouté au panier</p>
             <h2 className="mt-1 font-serif text-2xl text-plum">Mon panier · {count} article{count>1?'s':''}</h2>
           </div>
-          <button type="button" onClick={closeCart} aria-label="Fermer" className="flex h-10 w-10 items-center justify-center rounded-full border border-plum/15 text-plum">×</button>
+          <button type="button" autoFocus onClick={closeCart} aria-label="Fermer" className="flex h-10 w-10 items-center justify-center rounded-full border border-plum/15 text-plum">×</button>
         </div>
         {lastAdded&&(
           <div className="mt-4 flex gap-3 rounded-2xl border border-sand bg-[#fbf7f5] p-3">
@@ -54,7 +54,7 @@ export default function CartDrawer(){
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-white" aria-label="Progression vers la livraison gratuite">
             <div className="h-full rounded-full bg-rose transition-all" style={{width:`${progress}%`}}/>
           </div>
-          <p className="mt-2 text-xs text-ink/65">{left>0?`Plus que ${eur(left)} pour la livraison gratuite dès ${FREE_SHIPPING_THRESHOLD} DH.`:'Bravo, ta livraison est gratuite.'}</p>
+          <p className="mt-2 text-xs text-ink/65">{left>0?`Plus que ${eur(left)} pour la livraison gratuite dès ${FREE_SHIPPING_THRESHOLD} DH.`:'Bravo, ta livraison est gratuite.'} Calcul avant remises éventuelles ; le total exact est confirmé au panier.</p>
         </div>
         <div className="mt-4"><DeliveryEstimator compact/></div>
         <div className="mt-5 grid gap-2">

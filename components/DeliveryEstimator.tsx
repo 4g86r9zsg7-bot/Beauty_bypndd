@@ -15,8 +15,8 @@ export default function DeliveryEstimator({compact=false}:{compact?:boolean}){
         </div>
       </div>
       <p className="mt-2 text-xs leading-relaxed text-ink/65">
-        {zone==='fes'?'Livraison estimée en 24 h à Fès.':'Livraison estimée en 24 à 48 h dans les autres villes.'}
-        {' '}Frais généralement de 20 à 35 DH selon la ville, calculés exactement au panier. Livraison gratuite dès {FREE_SHIPPING_THRESHOLD} DH. Paiement à la livraison.
+        {zone==='fes'?'Livraison en 24 h à Fès : 20 DH.':'Livraison en 24 à 48 h dans les autres villes : 35 DH.'}
+        {' '}Livraison gratuite dès {FREE_SHIPPING_THRESHOLD} DH d’achat. Paiement à la livraison.
       </p>
     </div>
   );

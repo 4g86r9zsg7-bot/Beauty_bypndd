@@ -901,7 +901,7 @@ export default function Panier(){
                     </p>
 
                     <span className="text-xs font-semibold text-rose">
-                      {Math.round(progress)}%
+                      {freeDeliveryReached?100:Math.floor(progress)}%
                     </span>
                   </div>
 
@@ -911,7 +911,7 @@ export default function Panier(){
                     aria-label="Progression vers la livraison gratuite"
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-valuenow={Math.round(progress)}
+                    aria-valuenow={freeDeliveryReached?100:Math.floor(progress)}
                   >
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-rose to-amber-400 transition-all duration-500"
