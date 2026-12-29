@@ -14,6 +14,7 @@ import {trackTikTokEvent} from '@/lib/tiktok';
 import {gaItem,trackGaEvent} from '@/lib/analytics';
 import {trackMetaEvent} from '@/lib/meta';
 import {canTrack} from '@/lib/consent';
+import {PRODUCT_CONTENT_OVERRIDES} from '@/lib/productContentOverrides';
 
 const colorMap:Record<string,string>={
   noir:'#171717',black:'#171717',
@@ -243,7 +244,7 @@ export default function ProductBuy({p}:{p:any}) {
   const [done,setDone]=useState(false);
   const [ack,setAck]=useState(false);
   const [descriptionExpanded,setDescriptionExpanded]=useState(false);
-  const productDescription=String(p.description??'').trim();
+  const productDescription=String(PRODUCT_CONTENT_OVERRIDES[p.slug]||p.description||'').trim();
   const productIngredients=String(p.ingredients??'').trim();
   const productBenefits=String(p.benefits??'').trim();
   const [expandedOptionGroups,setExpandedOptionGroups]=useState<Record<string,boolean>>({});

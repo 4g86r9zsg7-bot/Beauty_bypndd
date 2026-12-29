@@ -8,6 +8,7 @@ import Suggestions from '@/components/Suggestions';
 import TrustBlock from '@/components/TrustBlock';
 import Reviews from '@/components/Reviews';
 import RecentlyViewed from '@/components/RecentlyViewed';
+import {PRODUCT_CONTENT_OVERRIDES} from '@/lib/productContentOverrides';
 
 export const dynamic='force-dynamic';
 
@@ -46,7 +47,7 @@ export async function generateMetadata({params}:{params:Promise<{slug:string}>})
   const d:any=data;
   const brand=getBrand(d.brands);
   const name=cleanText(d.name);
-  const clean=cleanText(d.description);
+  const clean=cleanText(PRODUCT_CONTENT_OVERRIDES[slug]||d.description);
 
   const title=`${name}${brand&&!name.toLowerCase().includes(String(brand).toLowerCase())?` – ${brand}`:''}`;
   const socialTitle=`${title} | BeautyByPND`;
@@ -191,7 +192,7 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
         }
       }
     }));
-  const schemaDescription=cleanText(p.description)||`Découvrez ${cleanText(p.name)}${brand?` de ${brand}`:''} chez BeautyByPND. Commandez en ligne au Maroc avec paiement à la livraison.`;
+  const schemaDescription=cleanText(PRODUCT_CONTENT_OVERRIDES[p.slug]||p.description)||`Découvrez ${cleanText(p.name)}${brand?` de ${brand}`:''} chez BeautyByPND. Commandez en ligne au Maroc avec paiement à la livraison.`;
 
   const schemaVariants=Array.isArray(p.variants)
     ?p.variants.filter((v:any)=>v&&typeof v==='object')
