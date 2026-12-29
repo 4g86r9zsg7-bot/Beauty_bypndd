@@ -37,11 +37,11 @@ export default function ProductCardGallery({
       tabIndex={photos.length>1?0:undefined}
       aria-label={photos.length>1? `Photos de ${name}. Faites glisser pour voir les autres photos.`:name}
     >
-      {photos.length?photos.map((src,index)=>(
-        <div key={src} className={`absolute inset-0 transition-opacity duration-300 ${index===active?'opacity-100':'pointer-events-none opacity-0'}`}>
-          <ProductImage src={src} alt={index===0?name:''} className={`absolute inset-0 h-full w-full ${imageClass} ${sold?'opacity-60':''}`}/>
+      {photos.length?(
+        <div key={photos[active]} className="absolute inset-0">
+          <ProductImage src={photos[active]} alt={active===0?name:''} className={`absolute inset-0 h-full w-full ${imageClass} ${sold?'opacity-60':''}`}/>
         </div>
-      )):(
+      ):(
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#FCF4F6] to-white">
           <span className="font-serif text-4xl text-plum/35">{String(name||'B').charAt(0)}</span>
         </div>

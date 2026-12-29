@@ -4,6 +4,7 @@
 import {useState,useEffect,useRef} from 'react';
 import {useClient} from '@/components/ClientProvider';
 import Link from 'next/link';
+import Image from 'next/image';
 import Stars from '@/components/Stars';
 import HeartButton from '@/components/HeartButton';
 import {useCart} from '@/lib/cart';
@@ -456,13 +457,16 @@ export default function ProductBuy({p}:{p:any}) {
                     <span className="h-8 w-8 animate-spin rounded-full border-2 border-plum/15 border-t-rose/70"/>
                   </span>
                 )}
-                <img src={shown} alt={p.name}
-                  ref={el=>{if(el?.complete)setLoadedPhoto(shown)}}
-                  loading="eager" fetchPriority="high" decoding="async"
+                <Image src={shown} alt={p.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  quality={82}
+                  priority
+                  fetchPriority="high"
                   onLoad={()=>setLoadedPhoto(shown)}
                   onError={()=>setLoadedPhoto(shown)}
                   draggable={false}
-                  className={`absolute inset-0 h-full w-full bg-white object-contain transition-opacity duration-300 group-hover:scale-[1.02] ${loadedPhoto===shown?'opacity-100':'opacity-0'}`}/>
+                  className={`bg-white object-contain transition-opacity duration-300 group-hover:scale-[1.02] ${loadedPhoto===shown?'opacity-100':'opacity-0'}`}/>
               </>
             )}
             {thumbs.length>0&&(
@@ -508,7 +512,7 @@ export default function ProductBuy({p}:{p:any}) {
                 className={`relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose ${
                   u===shown?'border-rose shadow-md ring-1 ring-rose/20':'border-sand opacity-80 hover:border-plum/40 hover:opacity-100'
                 }`}>
-                <img src={u} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain bg-white"/>
+                <Image src={u} alt="" fill sizes="64px" quality={65} loading="lazy" className="object-contain bg-white p-1"/>
                 {u===shown&&<span className="absolute inset-x-1 bottom-1 h-0.5 rounded-full bg-rose"/>}
               </button>
             ))}
