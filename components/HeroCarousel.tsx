@@ -33,8 +33,8 @@ export default function HeroCarousel({
 
   const slides=[
     {
-      eyebrow:'Produits achetés en Europe',
-      title:'Tes marques beauté préférées, livrées partout au Maroc',
+      eyebrow:'Bienvenue chez BeautyByPND',
+      title:'L’élégance au féminin',
       subtitle:'Maquillage, parfums et soins achetés en Europe et sélectionnés pour toi. À Fès, reçois ta commande en 24 h. Dans les autres villes, compte 24 à 48 h. Et tu paies uniquement à la réception de ton colis.',
       button:'Voir les meilleures ventes',
       href:'/categorie/meilleures-ventes',
@@ -129,7 +129,7 @@ export default function HeroCarousel({
               Beauté · Parfums · Mode
             </p>
 
-            <h1 className="mt-3 max-w-2xl break-words font-serif text-[2.1rem] leading-[1.05] sm:text-5xl md:text-6xl lg:text-7xl">
+            <h1 className="mt-3 max-w-2xl break-words font-serif text-[2.55rem] leading-[1.02] sm:text-5xl md:text-6xl lg:text-7xl">
               {slide.title}
             </h1>
 
