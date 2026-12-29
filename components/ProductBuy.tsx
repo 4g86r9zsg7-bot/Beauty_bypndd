@@ -11,6 +11,7 @@ import {WA,eur} from '@/lib/supabase';
 import {DELIVERY,PREORDER,WHATSAPP_HOURS} from '@/lib/shop';
 import DeliveryEstimator from '@/components/DeliveryEstimator';
 import {trackTikTokEvent} from '@/lib/tiktok';
+import {gaItem,trackGaEvent} from '@/lib/analytics';
 
 const colorMap:Record<string,string>={
   noir:'#171717',black:'#171717',
@@ -171,11 +172,6 @@ export default function ProductBuy({p}:{p:any}) {
           value:Number(p.price)||0,
           currency:'MAD'
         };
-        console.info('[BeautyByPND Meta Pixel] ViewContent queued', {
-          pixelAvailable:true,
-          productId:String(p.id),
-          attempt:attempts+1
-        });
         trackTikTokEvent('ViewContent',{
           contents:[{content_id:String(p.id),content_name:String(p.name||''),quantity:1,price:Number(p.price)||0}],
           content_type:'product',
@@ -198,9 +194,7 @@ export default function ProductBuy({p}:{p:any}) {
       }
     };
 
-    console.info('[BeautyByPND Meta Pixel] Product page effect started', {
-      productId:String(p.id)
-    });
+    trackGaEvent('view_item',{currency:'MAD',value:Number(p.price)||0,items:[gaItem({id:p.id,name:p.name,price:Number(p.price)||0,brand:p.brands?.name})]});
     sendViewContent();
 
     return ()=>{
@@ -947,7 +941,6 @@ export default function ProductBuy({p}:{p:any}) {
                     const fbq=(window as any).fbq;
                     if(typeof fbq==='function'){
                       fbq('trackSingle','1521918709857430','AddToCart',payload);
-                      console.info('[BeautyByPND Meta Pixel] AddToCart sent with trackSingle',payload);
                     }else{
                       console.error('[BeautyByPND Meta Pixel] AddToCart not sent: fbq unavailable');
                     }

@@ -1,5 +1,6 @@
 'use client';
 import {createContext,useContext,useEffect,useRef,useState} from 'react';
+import {gaItem,trackGaEvent} from '@/lib/analytics';
 export type Line={id:string;name:string;price:number;qty:number;image?:string;variant?:string;max?:number|null;pre?:boolean;offer?:string};
 const C=createContext<any>(null);
 export const useCart=()=>useContext(C);
@@ -34,6 +35,7 @@ export function CartProvider({children}:{children:React.ReactNode}){
   const now=Date.now();
   if(!opts?.silent&&lastAddRef.current?.key===key&&now-lastAddRef.current.at<600)return;
   lastAddRef.current={key,at:now};
+  trackGaEvent('add_to_cart',{currency:'MAD',value:Math.max(0,Number(l.price)||0)*Math.max(1,Number(l.qty)||1),items:[gaItem({id:l.offer||l.id,name:l.name,price:l.price,quantity:l.qty,variant:l.variant})]});
   setLines(a=>{
    const k=a.find(x=>x.id===l.id&&(x.variant||'')===l.variant&&(x.offer||'')===(l.offer||''));
    if(k){
