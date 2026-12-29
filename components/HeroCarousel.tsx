@@ -3,6 +3,7 @@
 import type {ReactNode} from 'react';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function HeroCarousel({
   src,
@@ -95,15 +96,20 @@ export default function HeroCarousel({
             }}
           />
           {slide.image?(
-            <img
+            <div className="absolute bottom-0 left-0 h-[185px] w-full sm:h-[200px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[59%]">
+            <Image
               key={slide.image}
               src={slide.image}
               alt=""
               aria-hidden="true"
+              fill
+              priority={active===0}
               fetchPriority={active===0?'high':'auto'}
-              decoding="async"
-              className="absolute bottom-0 left-0 h-[185px] w-full object-cover object-center opacity-75 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none sm:h-[200px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[59%] md:object-center"
+              sizes="(max-width: 768px) 100vw, 59vw"
+              quality={80}
+              className="object-cover object-center opacity-75 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none"
             />
+            </div>
           ):(
             <div className="absolute bottom-0 right-0 hidden h-full w-[59%] items-center justify-center md:flex">
               <span className="font-serif text-7xl italic text-[#EE6FB0]/50">

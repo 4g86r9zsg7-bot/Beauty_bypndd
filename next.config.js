@@ -12,6 +12,10 @@ const nextConfig = {
     }];
   },
   images: {
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [360, 390, 430, 640, 768, 1024, 1280, 1536],
+    imageSizes: [64, 96, 128, 256, 384],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: 'https', hostname: 'aiuraeivdfihnialarfz.supabase.co', pathname: '/**' },
       { protocol: 'https', hostname: 'zwine.ma', pathname: '/**' },
@@ -36,6 +40,13 @@ const nextConfig = {
       { protocol: 'https', hostname: 'main.thgimages.com', pathname: '/**' },
       { protocol: 'https', hostname: 'dodo.ma', pathname: '/**' },
       { protocol: 'https', hostname: 'maroccosmetic.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'beautymarket.ma', pathname: '/**' },
+      { protocol: 'https', hostname: 'mero.ma', pathname: '/**' },
+      { protocol: 'https', hostname: 'dreamshop.ma', pathname: '/**' },
+      { protocol: 'https', hostname: 'www.my-origines.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'lyko.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'sitaracosmetics.com', pathname: '/**' },
+      { protocol: 'https', hostname: 'moons.ma', pathname: '/**' },
       { protocol: 'https', hostname: 'images.pexels.com', pathname: '/**' }
     ],
   },
