@@ -12,6 +12,8 @@ import {DELIVERY,PREORDER,WHATSAPP_HOURS} from '@/lib/shop';
 import DeliveryEstimator from '@/components/DeliveryEstimator';
 import {trackTikTokEvent} from '@/lib/tiktok';
 import {gaItem,trackGaEvent} from '@/lib/analytics';
+import {trackMetaEvent} from '@/lib/meta';
+import {canTrack} from '@/lib/consent';
 
 const colorMap:Record<string,string>={
   noir:'#171717',black:'#171717',
@@ -162,8 +164,7 @@ export default function ProductBuy({p}:{p:any}) {
     const sendViewContent=()=>{
       if(cancelled||viewContentSent.current)return;
 
-      const fbq=(window as any).fbq;
-      if(typeof fbq==='function'){
+      if(canTrack()&&typeof (window as any).fbq==='function'){
         viewContentSent.current=true;
         const payload={
           content_ids:[String(p.id)],
@@ -179,7 +180,7 @@ export default function ProductBuy({p}:{p:any}) {
           currency:'MAD'
         });
         try{
-          fbq('track','ViewContent',payload);
+          trackMetaEvent('ViewContent',payload);
         }catch(error){
           console.error('[BeautyByPND Meta Pixel] ViewContent call failed',error);
         }
@@ -190,7 +191,6 @@ export default function ProductBuy({p}:{p:any}) {
         attempts++;
         timer=setTimeout(sendViewContent,100);
       }else{
-        console.error('[BeautyByPND Meta Pixel] ViewContent not sent: fbq unavailable after 5 seconds');
       }
     };
 
@@ -937,16 +937,7 @@ export default function ProductBuy({p}:{p:any}) {
                     currency:'MAD',
                     num_items:1
                   };
-                  try{
-                    const fbq=(window as any).fbq;
-                    if(typeof fbq==='function'){
-                      fbq('trackSingle','1521918709857430','AddToCart',payload);
-                    }else{
-                      console.error('[BeautyByPND Meta Pixel] AddToCart not sent: fbq unavailable');
-                    }
-                  }catch(error){
-                    console.error('[BeautyByPND Meta Pixel] AddToCart call failed',error);
-                  }
+                  trackMetaEvent('AddToCart',payload);
                   trackTikTokEvent('AddToCart',{
                     contents:[{content_id:String(p.id),content_name:String(p.name||''),quantity:1,price:Number(price)||0}],
                     content_type:'product',

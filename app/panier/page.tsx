@@ -11,6 +11,8 @@ import {DELIVERY,PREORDER} from '@/lib/shop';
 import {useClient} from '@/components/ClientProvider';
 import {trackTikTokEvent} from '@/lib/tiktok';
 import {gaItem,hashedTransactionId,trackGaEvent} from '@/lib/analytics';
+import {trackMetaEvent} from '@/lib/meta';
+import {canTrack} from '@/lib/consent';
 
 const bag=<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8.5h14l-1 11.5H6z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5"/></svg>;
 
@@ -106,12 +108,9 @@ export default function Panier(){
       });
     }
 
-    if(initiateCheckoutSent.current)return;
-    const fbq=(window as any).fbq;
-    if(typeof fbq!=='function')return;
-
+    if(initiateCheckoutSent.current||!canTrack())return;
     initiateCheckoutSent.current=true;
-    fbq('trackSingle','1521918709857430','InitiateCheckout',{
+    trackMetaEvent('InitiateCheckout',{
       content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
       content_type:'product',
       value:Number(subtotal)||0,
@@ -307,7 +306,6 @@ export default function Panier(){
     }
 
     // Meta Purchase is sent only once per confirmed order.
-    const fbq=(window as any).fbq;
     const purchaseOrderKey=String(data?.access_code||'').trim();
     if(purchaseOrderKey&&tiktokPurchaseSentForOrder.current!==purchaseOrderKey){
       // Always use the real product ID first. Offer IDs are only a fallback
@@ -336,7 +334,7 @@ export default function Panier(){
       tiktokPurchaseSentForOrder.current=purchaseOrderKey;
       trackTikTokEvent('Purchase',tiktokPurchasePayload);
     }
-    if(typeof fbq==='function'&&purchaseOrderKey&&purchaseSentForOrder.current!==purchaseOrderKey){
+    if(purchaseOrderKey&&purchaseSentForOrder.current!==purchaseOrderKey){
       purchaseSentForOrder.current=purchaseOrderKey;
       const purchasePayload={
         content_ids:lines.map((l:any)=>String(l.offer?l.offer:l.id)),
@@ -345,10 +343,7 @@ export default function Panier(){
         currency:'MAD',
         num_items:lines.reduce((total:number,l:any)=>total+(Number(l.qty)||0),0)
       };
-      fbq('trackSingle','1521918709857430','Purchase',purchasePayload);
-    }else if(typeof fbq!=='function'){
-      console.error('[BeautyByPND Meta Pixel] Purchase not sent: fbq unavailable');
-    }
+      trackMetaEvent('Purchase',purchasePayload);}
 
     if(purchaseOrderKey&&gaPurchaseSentForOrder.current!==purchaseOrderKey){
       gaPurchaseSentForOrder.current=purchaseOrderKey;
@@ -358,6 +353,8 @@ export default function Panier(){
         currency:'MAD',
         value:Number(data?.total??finalTotal)||0,
         shipping:Number(data?.delivery_fee??fee)||0,
+        payment_type:'cash_on_delivery',
+        order_status:'pending_delivery',
         ...(f.promo?.trim()?{coupon:f.promo.trim().toUpperCase()}:{}),
         items:lines.map((l:any)=>gaItem({id:l.offer||l.id,name:l.name,price:l.price,quantity:l.qty,variant:l.variant}))
       });

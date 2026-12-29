@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import {trackGaEvent} from '@/lib/analytics';
 import {trackTikTokEvent} from '@/lib/tiktok';
+import {trackMetaEvent} from '@/lib/meta';
+import {CONSENT_EVENT,getConsent,isProductionHost} from '@/lib/consent';
 
 declare global {
   interface Window {
@@ -18,6 +20,14 @@ const MEASUREMENT_ID = 'G-H8NM6GS94F';
 export default function GoogleAnalytics() {
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
+  const [allowed, setAllowed] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setAllowed(isProductionHost() && getConsent() === 'accepted');
+    sync();
+    window.addEventListener(CONSENT_EVENT, sync);
+    return () => window.removeEventListener(CONSENT_EVENT, sync);
+  }, []);
 
   useEffect(() => {
     if (!ready || !pathname || typeof window.gtag !== 'function') return;
@@ -45,15 +55,14 @@ export default function GoogleAnalytics() {
       };
       trackGaEvent('whatsapp_click', params);
       trackGaEvent('generate_lead', { ...params, currency: 'MAD', value: 0 });
-      const fbq = (window as any).fbq;
-      if (typeof fbq === 'function') {
-        try { fbq('trackSingle', '1521918709857430', 'Contact', { content_name: params.link_text }); } catch {}
-      }
+      trackMetaEvent('Contact', { content_name: params.link_text });
       trackTikTokEvent('Contact', { content_name: params.link_text });
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
   }, []);
+
+  if (!allowed) return null;
 
   return (
     <>
@@ -62,6 +71,8 @@ export default function GoogleAnalytics() {
           window.dataLayer = window.dataLayer || [];
           window.gtag = function(){window.dataLayer.push(arguments);};
           window.gtag('js', new Date());
+          window.gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+          window.gtag('consent', 'update', { ad_storage: 'granted', analytics_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
           window.gtag('config', '${MEASUREMENT_ID}', { send_page_view: false });
         `}
       </Script>

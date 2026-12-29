@@ -1,3 +1,5 @@
+import {canTrack} from '@/lib/consent';
+
 export type AnalyticsItem={
   item_id:string;
   item_name:string;
@@ -29,7 +31,7 @@ export function gaItem(input:{
 }
 
 export function trackGaEvent(eventName:string,params:Record<string,unknown>={}){
-  if(typeof window==='undefined')return false;
+  if(typeof window==='undefined'||!canTrack())return false;
   try{
     const w=window as any;
     w.dataLayer=w.dataLayer||[];
