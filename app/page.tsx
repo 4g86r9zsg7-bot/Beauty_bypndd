@@ -9,6 +9,7 @@ import HomeShelves from '@/components/HomeShelves';
 import Suggestions from '@/components/Suggestions';
 import PersonalizedPromo from '@/components/PersonalizedPromo';
 import HomeTrust from '@/components/HomeTrust';
+import {brandSlug} from '@/lib/brands';
 import HomeReviews from '@/components/HomeReviews';
 
 export const revalidate=30;
@@ -337,14 +338,14 @@ export default async function Home(){
                 <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Nos partenaires</p>
                 <h2 className="mt-1 font-serif text-xl text-plum sm:text-2xl">Marques populaires</h2>
               </div>
-              <Link href="/categorie/tous" className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-plum underline underline-offset-4">
+              <Link href="/marques" className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-plum underline underline-offset-4">
                 Toutes les marques
               </Link>
             </div>
             <div className="-mx-4 mt-3 overflow-hidden" aria-label="Défilement des marques">
               <div className="brands-ticker-track flex w-max items-center gap-2 px-4">
                 {[...brands,...brands].map((x:any,i:number)=>(
-                  <Link key={x.id+'-'+i} href={`/categorie/tous?brand=${x.id}`} aria-label={x.name}
+                  <Link key={x.id+'-'+i} href={`/marque/${brandSlug(x.name||'')}`} aria-label={x.name}
                     tabIndex={i>=brands.length?-1:0}
                     aria-hidden={i>=brands.length}
                     className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#E8DFD2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
