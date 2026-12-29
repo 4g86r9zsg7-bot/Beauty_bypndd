@@ -4,6 +4,7 @@ import Script from 'next/script';
 import './globals.css';
 import Link from 'next/link';
 import {CartProvider} from '@/lib/cart';
+import CartDrawer from '@/components/CartDrawer';
 import {WA} from '@/lib/supabase';
 import CartLink from '@/components/CartLink';
 import SideMenu from '@/components/SideMenu';
@@ -199,6 +200,7 @@ export default function L({children}:{children:React.ReactNode}){
             </p>
           </footer>
 
+          <CartDrawer/>
           <BackToTop/>
         </CartProvider>
       </ClientProvider>

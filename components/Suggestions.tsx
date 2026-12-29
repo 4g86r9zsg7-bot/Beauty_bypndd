@@ -12,6 +12,7 @@ export default function Suggestions({
   brandId=null,
   exclude=[],
   excludeCart=false,
+  inStockOnly=false,
   limit=8
 }:{
   title?:string;
@@ -19,6 +20,7 @@ export default function Suggestions({
   brandId?:string|null;
   exclude?:string[];
   excludeCart?:boolean;
+  inStockOnly?:boolean;
   limit?:number;
 }) {
   const {lines=[]}=useCart();
@@ -64,10 +66,11 @@ export default function Suggestions({
       }
 
       let data=categoryData;
+      const inStock=(p:any)=>(p.availability==null||['available','last'].includes(p.availability))&&Number(p.stock||0)>0;
 
       // Si la catégorie ne fournit pas assez de suggestions, compléter
       // avec le catalogue global sans répéter les produits déjà récupérés.
-      const categoryRemaining=categoryData.filter((p:any)=>!excludedIds.has(p.id)).length;
+      const categoryRemaining=categoryData.filter((p:any)=>!excludedIds.has(p.id)&&(!inStockOnly||inStock(p))).length;
       if(categoryId && categoryRemaining<limit){
         const {data:otherData,error:otherError}=await supabase
           .from('products')
@@ -85,11 +88,10 @@ export default function Suggestions({
         }
       }
 
-      const inStock=(p:any)=>(p.availability==null||['available','last'].includes(p.availability))&&Number(p.stock||0)>0;
       const available=(p:any)=>p.availability==='preorder'||p.availability==='arrival'||inStock(p);
 
       const ranked=data
-        .filter((p:any)=>!excludedIds.has(p.id))
+        .filter((p:any)=>!excludedIds.has(p.id)&&(!inStockOnly||inStock(p)))
         .map((p:any)=>{
           let score=0;
           const priority=inStock(p)&&p.brand_id?0:inStock(p)?1:p.availability==='preorder'||p.availability==='arrival'?2:3;
@@ -114,7 +116,7 @@ export default function Suggestions({
     load();
 
     return ()=>{active=false};
-  },[categoryId,brandId,excludedIds,limit]);
+  },[categoryId,brandId,excludedIds,inStockOnly,limit]);
 
   if(loading&&!products.length)return null;
   if(!products.length)return null;

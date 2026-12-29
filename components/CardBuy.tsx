@@ -39,34 +39,38 @@ export default function CardBuy({p}:{p:any}){
     </Link>
   );
 
-  if(hasV)return (
+  const variants=(p.variants||[]).map((v:any)=>typeof v==='string'?{name:v}:v);
+  const singleVariant=variants.length===1?variants[0]:null;
+  const singleVariantSoldOut=singleVariant&&(singleVariant.status==='soldout'||(singleVariant.stock!=null&&Number(singleVariant.stock)<=0));
+  if(hasV&&(!singleVariant||singleVariantSoldOut))return (
     <Link href={href} className={`${base} border-rose bg-white text-plum hover:bg-rose hover:text-white`}>
       Choisir les options
     </Link>
   );
 
   const inCart=(lines||[]).find(
-    (l:any)=>l.id===p.id&&!l.variant
+    (l:any)=>l.id===p.id&&(l.variant||'')===(singleVariant?.name||'')
   )?.qty||0;
 
-  const full=p.stock!=null&&inCart>=p.stock;
+  const maxStock=singleVariant?.stock??p.stock;
+  const full=maxStock!=null&&inCart>=maxStock;
 
-  const addProduct=()=>{
+  const addProduct=(silent=false)=>{
     add({
       id:p.id,
       name:p.name,
-      price:Number(p.price),
+      price:Number(singleVariant?.price??p.price),
       qty:1,
-      image:p.images?.[0],
-      variant:'',
-      max:p.stock??null
-    });
+      image:singleVariant?.images?.[0]||singleVariant?.image||p.images?.[0],
+      variant:singleVariant?.name||'',
+      max:singleVariant?.stock??p.stock??null
+    },{silent});
   };
 
   const buyNow=()=>{
     if(full||busy)return;
     setBusy(true);
-    addProduct();
+    addProduct(true);
     router.push('/panier');
   };
 

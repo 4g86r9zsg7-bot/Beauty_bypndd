@@ -791,6 +791,8 @@ export default function Panier(){
 
             <CartOfferUpsell/>
 
+            <Suggestions title="Complétez votre commande" excludeCart inStockOnly limit={4}/>
+
             <section className={card}>
               <div className="mb-5">
                 <h2 className={h2}>Informations de livraison</h2>
@@ -1166,7 +1168,6 @@ export default function Panier(){
         </div>
       </div>
 
-      <Suggestions title="Complétez votre commande" excludeCart limit={4}/>
     </>
   );
 }
