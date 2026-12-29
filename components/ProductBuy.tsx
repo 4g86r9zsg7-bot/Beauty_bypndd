@@ -9,6 +9,7 @@ import HeartButton from '@/components/HeartButton';
 import {useCart} from '@/lib/cart';
 import {WA,eur} from '@/lib/supabase';
 import {DELIVERY,PREORDER,WHATSAPP_HOURS} from '@/lib/shop';
+import DeliveryEstimator from '@/components/DeliveryEstimator';
 import {trackTikTokEvent} from '@/lib/tiktok';
 
 const colorMap:Record<string,string>={
@@ -225,8 +226,22 @@ export default function ProductBuy({p}:{p:any}) {
     return ()=>observer.disconnect();
   },[]);
 
-  const [legacyV,setLegacyV]=useState('');
-  const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>({});
+  const initialLegacyV=vs.length===1?String(vs[0]?.name||''):'';
+  const initialSelectedOptions:Record<string,string>={};
+  const optionValues=new Map<string,Set<string>>();
+  vs.forEach((variant:any)=>{
+    if(!variant?.options||typeof variant.options!=='object'||Array.isArray(variant.options))return;
+    Object.entries(variant.options).forEach(([name,value])=>{
+      if(value==null||String(value).trim()==='')return;
+      if(!optionValues.has(name))optionValues.set(name,new Set());
+      optionValues.get(name)?.add(String(value));
+    });
+  });
+  optionValues.forEach((values,name)=>{
+    if(values.size===1)initialSelectedOptions[name]=[...values][0];
+  });
+  const [legacyV,setLegacyV]=useState(initialLegacyV);
+  const [selectedOptions,setSelectedOptions]=useState<Record<string,string>>(initialSelectedOptions);
   const [pic,setPic]=useState<string|null>(null);
   const [loadedPhoto,setLoadedPhoto]=useState<string|null>(null);
   const [galleryOpen,setGalleryOpen]=useState(false);
@@ -658,6 +673,10 @@ export default function ProductBuy({p}:{p:any}) {
           </div>
         )}
 
+        {!needV&&mode!=='notify'&&(
+          <div className="mt-3"><DeliveryEstimator compact/></div>
+        )}
+
         {!needV&&(mode==='pre'||(pre&&mode==='cart'))&&(
           <div className={note}>
             <b className="text-plum">Précommande.</b>
@@ -975,6 +994,7 @@ export default function ProductBuy({p}:{p:any}) {
               <div className="min-w-0 flex-1">
                 <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-ink/50">Prix</p>
                 <p className="truncate font-serif text-xl leading-tight text-plum">{eur(price)}</p>
+                <p className="truncate text-[10px] font-medium text-ink/55">{needV?'Choisis une option':status.label}</p>
               </div>
               <button type="button"
                 onClick={()=>{
@@ -986,7 +1006,7 @@ export default function ProductBuy({p}:{p:any}) {
                 }}
                 disabled={mode==='notify'?Boolean(restockStatus[restockKey]):full}
                 className="flex min-h-12 flex-1 items-center justify-center rounded-full bg-rose px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white shadow-md transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
-                {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):mode==='reserve'?'Réserver':mode==='pre'||needAck?'Précommander':needV?'Choisir les options':'Ajouter au panier'}
+                {mode==='notify'?(restockStatus[restockKey]?'Alerte activée ✓':'Me prévenir du retour en stock'):full?'Stock maximum atteint':mode==='reserve'?'Réserver':mode==='pre'||needAck?'Précommander':needV?'Choisir les options':'Ajouter au panier'}
               </button>
             </div>
           </div>

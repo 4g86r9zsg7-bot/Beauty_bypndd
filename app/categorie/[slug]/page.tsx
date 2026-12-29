@@ -45,12 +45,12 @@ const FIXED: Record<string, { title: string; desc: string; filter?: (q: any) => 
   'coups-de-coeur': {
     title: 'Coups de cœur',
     desc: 'Découvrez les coups de cœur BeautyByPND : une sélection de maquillage, soins, parfums et produits beauté appréciés par nos clientes au Maroc.',
-    filter: (q) => q.eq('featured', true)
+    filter: (q) => q.eq('featured', true).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock', 0)
   },
   'meilleures-ventes': {
     title: 'Meilleures ventes',
     desc: 'Découvrez les meilleures ventes BeautyByPND : maquillage, parfums, soins et produits de beauté tendance au Maroc.',
-    filter: (q) => q.eq('is_bestseller', true)
+    filter: (q) => q.eq('is_bestseller', true).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock', 0)
   },
   tous: {
     title: 'Tous les produits',

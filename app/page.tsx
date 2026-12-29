@@ -140,7 +140,7 @@ export default async function Home(){
       tone:'coeur',
       title:'Coups de cœur',
       href:'/categorie/coups-de-coeur',
-      f:q=>q.eq('featured',true)
+      f:q=>q.eq('featured',true).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'immediat',
