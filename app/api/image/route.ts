@@ -19,6 +19,7 @@ export async function GET(request:Request){
   const quality=Math.min(90,Math.max(50,Number(searchParams.get('q')||75)));
   let target:URL;
   try{target=new URL(raw);}catch{return new Response('Bad request',{status:400});}
+  if(target.protocol==='http:'&&ALLOWED_HOSTS.has(target.hostname))target.protocol='https:';
   if(target.protocol!=='https:'||!ALLOWED_HOSTS.has(target.hostname)||!ALLOWED_WIDTHS.has(width)){
     return new Response('Forbidden',{status:403});
   }
