@@ -35,12 +35,11 @@ export default function HeroCarousel({
     {
       eyebrow:'Bienvenue chez BeautyByPND',
       title:'L’élégance au féminin',
-      subtitle:'Maquillage, parfums et soins achetés en Europe et sélectionnés pour toi. À Fès, reçois ta commande en 24 h. Dans les autres villes, compte 24 à 48 h. Et tu paies uniquement à la réception de ton colis.',
+      subtitle:'Maquillage, parfums et soins achetés en Europe, soigneusement sélectionnés pour toi.',
       button:'Voir les meilleures ventes',
       href:'/categorie/meilleures-ventes',
       second:'Découvrir les nouveautés',
       secondHref:'/categorie/nouveautes',
-      trust:'Paiement à la livraison · Livraison gratuite dès 600 DH · Aide sur WhatsApp de 9 h à 22 h',
       image:src
     },
     {
@@ -51,7 +50,6 @@ export default function HeroCarousel({
       href:'/categorie/nouveautes',
       second:'Nos coups de cœur',
       secondHref:'/categorie/coups-de-coeur',
-      trust:'Paiement à la livraison · Fès en 24 h · Autres villes en 24 à 48 h',
       image:newSrc
     },
     {
@@ -62,7 +60,6 @@ export default function HeroCarousel({
       href:'/offres',
       second:'Voir les promotions',
       secondHref:'/categorie/promotions',
-      trust:'Livraison gratuite dès 600 DH · Paiement à la réception',
       image:pleasureSrc
     }
   ];
@@ -155,9 +152,6 @@ export default function HeroCarousel({
               </Link>
             </div>
 
-            <p className="mt-4 max-w-md text-[11px] font-medium leading-relaxed text-white/75">
-              {slide.trust}
-            </p>
           </div>
         </div>
 
