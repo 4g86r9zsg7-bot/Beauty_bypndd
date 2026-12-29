@@ -588,7 +588,7 @@ export default function Panier(){
 
               {hasPre&&(
                 <li>
-                  Vos articles en précommande demandent <b>{PREORDER}</b> d’attente. Le délai exact vous sera confirmé par WhatsApp.
+                  Vos articles en précommande demandent <b>{PREORDER}</b> d’attente. Finalisez la réservation sur WhatsApp avec une avance d’au moins 50 % du prix, après confirmation du prix et du délai.
                 </li>
               )}
 
@@ -878,7 +878,7 @@ export default function Panier(){
                         <p><b>Articles disponibles :</b> {DELIVERY} après confirmation de la commande.</p>
                       )}
                       {hasPreorder&&(
-                        <p><b>Articles en précommande :</b> {PREORDER}. Le délai exact sera confirmé par WhatsApp.</p>
+                        <p><b>Articles en précommande :</b> {PREORDER}. Avance d’au moins 50 % du prix à régler sur WhatsApp après confirmation du prix et du délai.</p>
                       )}
                     </div>
                     <p className="mt-2 text-[11px] leading-relaxed text-ink/50">
@@ -919,8 +919,8 @@ export default function Panier(){
 
                   <p className="mt-3 text-xs leading-relaxed text-plum">
                     {freeDeliveryReached
-                      ?'Vous avez atteint le seuil : la livraison est offerte !'
-                      :<>Plus que <b>{eur(left,cur)}</b> d’achats pour profiter de la livraison gratuite.</>}
+                      ?'Bravo, ta livraison est gratuite.'
+                      :<>Plus que <b>{eur(left,cur)}</b> pour profiter de la livraison gratuite dès 600 DH.</>}
                   </p>
                 </div>
               )}
@@ -1010,8 +1010,8 @@ export default function Panier(){
                 </p>
               </div>
 
-              <div className="mt-5 rounded-2xl border border-rose/20 bg-blush/25 p-4">
-                <div className="mb-3 flex items-center gap-2">
+              <details open={Boolean(pr?.ok||f.promo)} className="group mt-5 rounded-2xl border border-rose/20 bg-blush/25 p-4">
+                <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-rose">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M20.5 13.5 13 21l-10-10V3h8z"/>
@@ -1019,12 +1019,13 @@ export default function Panier(){
                     </svg>
                   </span>
                   <div>
-                    <p className="text-sm font-semibold text-plum">Vous avez un code promo ?</p>
-                    <p className="text-[11px] text-ink/55">Ajoutez-le ici pour profiter de votre réduction.</p>
+                    <p className="text-sm font-semibold text-plum">J’ai un code promo</p>
+                    <p className="text-[11px] text-ink/55">Ouvrir pour saisir ton code.</p>
                   </div>
-                </div>
+                  <span aria-hidden="true" className="ml-auto text-lg leading-none text-rose transition group-open:rotate-45">+</span>
+                </summary>
 
-                <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input
                     aria-label="Code promotionnel"
                     placeholder="Saisir votre code"
@@ -1084,7 +1085,7 @@ export default function Panier(){
                     )}
                   </div>
                 )}
-              </div>
+              </details>
 
               {lines.some((l:any)=>l.pre)&&(
                 <label className="mt-5 flex cursor-pointer gap-3 rounded-xl border border-plum/20 bg-blush/30 p-3 text-xs leading-relaxed">
@@ -1098,8 +1099,7 @@ export default function Panier(){
 
                   <span>
                     Ma commande contient des articles en <b>précommande</b> :
-                    je comprends qu’ils ne sont pas en stock et que je dois patienter
-                    {' '}<b>{PREORDER}</b> avant la livraison. Le délai m’est confirmé par WhatsApp.
+                    je comprends qu’ils ne sont pas en stock, que le délai estimé est de <b>{PREORDER}</b> et que je devrai régler une avance d’au moins 50 % du prix sur WhatsApp, après confirmation du prix et du délai.
                   </span>
                 </label>
               )}
@@ -1134,7 +1134,11 @@ export default function Panier(){
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-rose">●</span>
-                  Produits authentiques
+                  Produits achetés en Europe, contrôlés avant expédition
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-rose">●</span>
+                  Livraison gratuite dès 600 DH · WhatsApp de 9 h à 22 h
                 </li>
               </ul>
             </div>

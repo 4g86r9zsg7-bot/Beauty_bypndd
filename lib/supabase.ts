@@ -14,6 +14,6 @@ const SUPABASE_PUBLIC_KEY=
   'sb_publishable_jtUEf0ze_Lid_oFDV6-0Qg_UcTkMtAu';
 
 export const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
-export const WA=process.env.NEXT_PUBLIC_WHATSAPP||'';
+export const WA=process.env.NEXT_PUBLIC_WHATSAPP||'34631276315';
 export const eur=(n:number,c?:string)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(Number(n))} DH`;
 export const AVAIL:Record<string,string>={available:'Disponible immédiatement',arrival:'Arrivage prochainement',preorder:'Précommande',last:'Dernières pièces',soldout:'Stock épuisé'};

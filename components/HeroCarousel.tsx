@@ -35,10 +35,10 @@ export default function HeroCarousel({
     {
       eyebrow:'Bienvenue chez BeautyByPND',
       title:'L’élégance au féminin',
-      subtitle:'Beauté, parfums et mode : découvrez vos marques préférées, soigneusement sélectionnées.',
-      button:'Découvrir la boutique',
-      href:'/categorie/tous',
-      second:'Voir les nouveautés',
+      subtitle:'Maquillage, parfums et soins achetés en Europe, soigneusement sélectionnés pour toi.',
+      button:'Voir les meilleures ventes',
+      href:'/categorie/meilleures-ventes',
+      second:'Découvrir les nouveautés',
       secondHref:'/categorie/nouveautes',
       image:src
     },
@@ -151,6 +151,7 @@ export default function HeroCarousel({
                 {slide.second}
               </Link>
             </div>
+
           </div>
         </div>
 

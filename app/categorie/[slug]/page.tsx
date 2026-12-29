@@ -2,7 +2,7 @@
 import { cache } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { supabase, WA } from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import Suggestions from '@/components/Suggestions';
 
@@ -245,20 +245,30 @@ export default async function Cat({ params, searchParams }: PageProps) {
     q = ids.length ? q.in('brand_id', ids) : q.eq('id', '00000000-0000-0000-0000-000000000000');
   }
 
-  const t = (sp.q || '').replace(/[%,()*]/g, ' ').trim();
+  const searchTerms = (sp.q || '')
+    .replace(/[%,()*]/g, ' ')
+    .split(/\s+/)
+    .map((term) => term.trim())
+    .filter((term) => term.length >= 2)
+    .slice(0, 5);
 
-  if (t) {
+  // Recherche par mots : « parfum Laverne » doit trouver un produit dont
+  // le nom contient « parfum » et dont la marque/source contient « Laverne »,
+  // au lieu d'exiger la phrase complète dans un seul champ.
+  for (const term of searchTerms) {
     const [bm, cm] = await Promise.all([
-      supabase.from('brands').select('id').ilike('name', `%${t}%`),
-      supabase.from('categories').select('id').ilike('name', `%${t}%`)
+      supabase.from('brands').select('id').ilike('name', `%${term}%`),
+      supabase.from('categories').select('id').ilike('name', `%${term}%`)
     ]);
 
     const bi = (bm.data || []).map((x: any) => x.id);
     const ci = (cm.data || []).map((x: any) => x.id);
 
     const parts = [
-      `name.ilike.%${t}%`,
-      `description.ilike.%${t}%`
+      `name.ilike.%${term}%`,
+      `description.ilike.%${term}%`,
+      `source_name.ilike.%${term}%`,
+      `slug.ilike.%${term}%`
     ];
 
     if (bi.length) parts.push(`brand_id.in.(${bi.join(',')})`);
@@ -478,6 +488,29 @@ export default async function Cat({ params, searchParams }: PageProps) {
           {list.length} produit{list.length > 1 ? 's' : ''}
         </p>
       </div>
+
+      {cat && !sp.q && (() => {
+        const key = `${cat.slug || ''} ${cat.name || ''}`.toLowerCase();
+        const intro = key.includes('maquillage')
+          ? 'Teint, lèvres, yeux et ongles : choisis ta teinte, compare les prix en dirhams et commande en quelques clics. Une hésitation ? Écris-nous sur WhatsApp, nous t’aiderons à choisir.'
+          : key.includes('parfum') || key.includes('brume')
+            ? 'Parfums, eaux de toilette et brumes parfumées sélectionnés pour tous les budgets. Chaque fiche indique la contenance, le prix en dirhams et la disponibilité.'
+            : key.includes('visage') || key.includes('soin') || key.includes('korean') || key.includes('coreen') || key.includes('coréen')
+              ? 'Nettoyants, sérums, crèmes et protections solaires pour construire une routine simple selon ton type de peau : nettoyer, traiter, hydrater et protéger.'
+              : key.includes('corps') || key.includes('bain')
+                ? 'Soins du corps, crèmes, gommages et rituels parfumés pour prendre soin de ta peau au quotidien, avec des produits achetés en Europe.'
+                : key.includes('cheveux') || key.includes('capillaire')
+                  ? 'Shampoings, masques, huiles et soins coiffants sélectionnés pour tous les types de cheveux, livrés partout au Maroc.'
+                  : null;
+        return intro ? (
+          <section className="mt-4 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] px-5 py-4 sm:px-6">
+            <p className="max-w-3xl text-sm leading-relaxed text-ink/70">{intro}</p>
+            <p className="mt-2 text-xs font-medium text-plum">
+              Produits achetés en Europe · Paiement à la livraison · Fès en 24 h, autres villes en 24 à 48 h · Livraison gratuite dès 600 DH
+            </p>
+          </section>
+        ) : null;
+      })()}
 
       {s === 'promotions' && (
         <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-5 py-5 sm:px-7 sm:py-6">
@@ -704,18 +737,31 @@ export default async function Cat({ params, searchParams }: PageProps) {
           <div className="mx-auto max-w-md py-10 text-center">
             <p className="font-serif text-2xl text-plum">
               {sp.q
-                ? `Aucun produit ne correspond à « ${sp.q} »`
+                ? `Nous n’avons pas trouvé « ${sp.q} »`
                 : 'Aucun produit pour le moment'}
             </p>
-            <p className="mt-2 text-sm text-ink/60">
-              Essayez une marque, une catégorie ou un autre mot.
+            <p className="mt-2 text-sm leading-relaxed text-ink/60">
+              Le produit est peut-être épuisé, en précommande ou écrit différemment.
+              Essaie le nom de la marque seule, ou découvre nos meilleures ventes.
             </p>
-            <Link
-              href="/categorie/tous"
-              className="mt-5 inline-block rounded-full border border-plum px-6 py-3 text-xs uppercase tracking-[0.18em] text-plum"
-            >
-              Voir tous les produits
-            </Link>
+            <p className="mt-3 text-sm leading-relaxed text-ink/60">
+              Tu cherches un produit précis ? Envoie-nous son nom ou une photo sur WhatsApp.
+              Nous te dirons s’il est disponible ou s’il peut être précommandé.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <a
+                href={`https://wa.me/${WA}?text=${encodeURIComponent(`Bonjour BeautyByPND, je cherche ce produit : ${sp.q || ''}`)}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-plum px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:brightness-110"
+              >
+                Demander sur WhatsApp
+              </a>
+              <Link
+                href="/categorie/meilleures-ventes"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-plum px-6 py-3 text-xs uppercase tracking-[0.18em] text-plum transition hover:bg-plum hover:text-white"
+              >
+                Voir les meilleures ventes
+              </Link>
+            </div>
           </div>
         )}
       </div>

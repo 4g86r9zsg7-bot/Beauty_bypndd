@@ -141,13 +141,37 @@ export default function SideMenu(){
     {
       href:'/livraison',
       title:'Livraison',
-      subtitle:'Informations de livraison',
+      subtitle:'Fès en 24 h · autres villes en 24 à 48 h',
       icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+    },
+    {
+      href:'/retours',
+      title:'Retours & remboursements',
+      subtitle:'Produit non ouvert et non testé',
+      icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    },
+    {
+      href:'/authenticite',
+      title:'Authenticité',
+      subtitle:'Produits achetés en Europe',
+      icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    },
+    {
+      href:'/faq',
+      title:'FAQ',
+      subtitle:'Questions fréquentes',
+      icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.8.3-.9.8-.9 1.7"/><path d="M12 17h.01"/></svg>
+    },
+    {
+      href:'/precommande',
+      title:'Précommande',
+      subtitle:'Avance d’au moins 50 % sur WhatsApp',
+      icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
     },
     {
       href:'/contact',
       title:'Contact',
-      subtitle:'Nous sommes à votre écoute',
+      subtitle:'WhatsApp de 9 h à 22 h',
       icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/><path d="M19 20c0 1.5-2 2-5 2"/></svg>
     }
   ];

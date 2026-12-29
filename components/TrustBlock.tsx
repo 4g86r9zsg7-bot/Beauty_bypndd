@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {DELIVERY,PREORDER} from '@/lib/shop';
+import {DELIVERY,PREORDER,PREORDER_ADVANCE} from '@/lib/shop';
 import {eur} from '@/lib/supabase';
 
 export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
@@ -7,7 +7,7 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
 
   let availabilityText=`En stock : livraison à domicile en ${DELIVERY}.`;
   if(availability==='preorder'){
-    availabilityText=`Précommande : délai estimé de ${PREORDER}, confirmé par WhatsApp.`;
+    availabilityText=`Précommande : délai estimé de ${PREORDER}. Finalise ta réservation sur WhatsApp avec ${PREORDER_ADVANCE}, après confirmation du prix et du délai.`;
   }else if(availability==='arrival'){
     availabilityText='Prochain arrivage : contactez-nous pour réserver et connaître la disponibilité.';
   }else if(availability==='soldout'||Number(p.stock||0)<=0){
@@ -38,7 +38,7 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
   const sections=[
     {
       title:'Authenticité',
-      content:'Des produits exclusivement authentiques, avec une attention particulière portée à leur provenance et à leur qualité.'
+      content:<>Produit acheté en Europe, contrôlé avant expédition. Emballage et scellé vérifiés lorsqu’ils sont prévus par la marque. <Link href="/authenticite" className="font-medium text-plum underline underline-offset-4">Notre authenticité</Link>.</>
     },
     {
       title:'Disponibilité',
@@ -46,7 +46,7 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
     },
     {
       title:'Livraison et paiement',
-      content:<>{shippingText&&<span className="mb-1 block">{shippingText}.</span>}Paiement à la livraison. <Link href="/livraison" className="font-medium text-plum underline underline-offset-4">Voir les frais et conditions</Link>.</>
+      content:<>{shippingText&&<span className="mb-1 block">{shippingText}.</span>}Paiement à la livraison. Livraison gratuite dès 600 DH. <Link href="/livraison" className="font-medium text-plum underline underline-offset-4">Voir les frais et conditions</Link>.</>
     }
   ];
 

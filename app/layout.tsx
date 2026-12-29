@@ -129,16 +129,20 @@ export default function L({children}:{children:React.ReactNode}){
       <ClientProvider>
         <CartProvider>
           <div className="flex flex-col items-center justify-center gap-1 bg-[#0c0208] px-4 py-2.5 text-center text-white">
-            <div className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em]">
+            <div className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em]">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EE6FB0" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/>
                 <circle cx="7" cy="17.5" r="1.8"/>
                 <circle cx="17" cy="17.5" r="1.8"/>
               </svg>
-              <span>Livraison partout au Maroc</span>
+              <span className="whitespace-nowrap">Livraison partout au Maroc</span>
             </div>
-            <p className="text-[10px] tracking-[0.08em] text-white/85">
-              Paiement à la livraison <span className="px-1 text-[#EE6FB0]">·</span> Commandez en toute sérénité
+            <p className="text-[10px] tracking-[0.04em] text-white/85 sm:tracking-[0.08em]">
+              <span className="whitespace-nowrap">Fès en 24h</span>
+              <span className="px-1 text-[#EE6FB0]">·</span>
+              <span className="whitespace-nowrap">Autres villes en 24 à 48h</span>
+              <span className="px-1 text-[#EE6FB0]">·</span>
+              <span className="whitespace-nowrap">Paiement à la livraison</span>
             </p>
           </div>
 
@@ -172,16 +176,27 @@ export default function L({children}:{children:React.ReactNode}){
             {children}
           </main>
 
-          <footer className="bg-deep text-white px-4 py-10 text-xs tracking-[0.15em] uppercase text-center">
+          <footer className="bg-deep px-4 py-10 text-center text-xs uppercase tracking-[0.15em] text-white">
             <p>BeautyByPND · L’élégance au féminin</p>
-            <nav className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <p className="mx-auto mt-3 max-w-xl normal-case leading-relaxed tracking-normal text-white/70">
+              Maquillage, parfums et soins achetés en Europe, livrés partout au Maroc avec paiement à la livraison.
+              Fès en 24 h, autres villes en 24 à 48 h, livraison gratuite dès 600 DH.
+            </p>
+            <nav aria-label="Informations BeautyByPND" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
               <Link href="/livraison" className="flex min-h-11 items-center underline-offset-4 hover:underline">Livraison</Link>
+              <Link href="/retours" className="flex min-h-11 items-center underline-offset-4 hover:underline">Retours</Link>
+              <Link href="/authenticite" className="flex min-h-11 items-center underline-offset-4 hover:underline">Authenticité</Link>
+              <Link href="/faq" className="flex min-h-11 items-center underline-offset-4 hover:underline">FAQ</Link>
+              <Link href="/precommande" className="flex min-h-11 items-center underline-offset-4 hover:underline">Précommande</Link>
               <Link href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">Contact</Link>
               <span className="flex items-center gap-3">
                 <a href={IG} aria-label="Instagram"><InstagramIcon size={36}/></a>
                 <a href={`https://wa.me/${WA}`} aria-label="WhatsApp"><WhatsAppIcon size={36}/></a>
               </span>
             </nav>
+            <p className="mt-4 normal-case tracking-normal text-white/65">
+              WhatsApp : +34 631 27 63 15 · de 9 h à 22 h
+            </p>
           </footer>
 
           <BackToTop/>
