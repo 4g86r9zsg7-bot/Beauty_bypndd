@@ -191,7 +191,7 @@ export default async function Home(){
     return available&&Boolean(p.brand_id)?0:1;
   };
 
-  const groups=defs.map((d,i)=>({
+  const groups=defs.filter(d=>['ventes','nouveautes','promo','coeur'].includes(d.tone)).map((d)=>{const i=defs.indexOf(d);return {
     tone:d.tone,
     title:d.title,
     href:d.href,
@@ -202,7 +202,7 @@ export default async function Home(){
         ||brandStockPriority(a)-brandStockPriority(b)
         ||new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime()
       )
-  }));
+  };});
 
   // Réserve de produits plus anciens pour compléter la découverte sans doublons.
   const {data:olderData}=await supabase.from('products')
@@ -335,7 +335,7 @@ export default async function Home(){
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Nos partenaires</p>
+                <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Marques sélectionnées en Europe</p>
                 <h2 className="mt-1 font-serif text-xl text-plum sm:text-2xl">Marques populaires</h2>
               </div>
               <Link href="/marques" className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-plum underline underline-offset-4">
@@ -360,10 +360,6 @@ export default async function Home(){
         </section>
       )}
 
-      {/* SUGGESTIONS */}
-      <div className="mx-auto mt-10 max-w-[1500px] px-4 pb-10 sm:px-6 lg:px-10">
-        <Suggestions title="Vous aimerez aussi" exclude={[]} limit={4}/>
-      </div>
 
       <section className="mx-auto mb-10 max-w-6xl px-4"><div className="rounded-3xl bg-[#FBF2F6] px-5 py-7 text-center sm:px-8"><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Nouveautés et retours en stock</p><h2 className="mt-2 font-serif text-3xl text-plum">Club BeautyByPND</h2><p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Choisis tes marques préférées et reçois seulement les nouveautés qui t’intéressent sur WhatsApp. Sans spam, arrêt à tout moment avec STOP.</p><Link href="/club-beauty" className="mt-5 inline-block rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white">Je choisis mes alertes</Link></div></section>
       <HomeTrust/>
