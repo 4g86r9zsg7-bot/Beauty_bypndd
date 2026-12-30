@@ -10,6 +10,7 @@ import CartOfferUpsell from '@/components/CartOfferUpsell';
 import {DELIVERY,PREORDER} from '@/lib/shop';
 import {useClient} from '@/components/ClientProvider';
 import {trackTikTokEvent} from '@/lib/tiktok';
+import {getAttribution} from '@/lib/attribution';
 import {gaItem,hashedTransactionId,trackGaEvent} from '@/lib/analytics';
 import {trackMetaEvent} from '@/lib/meta';
 import {canTrack} from '@/lib/consent';
@@ -354,7 +355,7 @@ export default function Panier(){
         value:Number(data?.total??finalTotal)||0,
         shipping:Number(data?.delivery_fee??fee)||0,
         payment_type:'cash_on_delivery',
-        order_status:'pending_delivery',
+        order_status:'pending_delivery', ...getAttribution(),
         ...(f.promo?.trim()?{coupon:f.promo.trim().toUpperCase()}:{}),
         items:lines.map((l:any)=>gaItem({id:l.offer||l.id,name:l.name,price:l.price,quantity:l.qty,variant:l.variant}))
       });

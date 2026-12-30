@@ -91,3 +91,10 @@ test('catalog ranking puts buyable before reservable and soldout',()=>{
   assert.equal(catalog.isBuyable(soldout),false);
   assert.deepEqual(catalog.rankSuggestions([soldout,preorder,buyable]),[buyable,preorder,soldout]);
 });
+
+test('attribution captures sanitized UTM only',()=>{
+  const store=new Map();globalThis.sessionStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};
+  const attribution=loadTs('lib/attribution.ts');
+  assert.deepEqual(attribution.captureAttribution('?utm_source=Instagram&utm_campaign=Retour Stock&phone=0600000000'),{utm_source:'instagram',utm_campaign:'retour-stock'});
+  assert.deepEqual(attribution.getAttribution(),{utm_source:'instagram',utm_campaign:'retour-stock'});
+});
