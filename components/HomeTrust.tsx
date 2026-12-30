@@ -3,7 +3,7 @@ import Link from 'next/link';
 const items=[
   {
     icon:'✧',
-    title:'Achetés en Europe',
+    title:'Importés',
     text:'Produits contrôlés avant expédition',
     href:'/authenticite'
   },
