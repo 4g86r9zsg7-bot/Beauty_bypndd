@@ -29,6 +29,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     '/categorie/precommandes',
     '/avis',
     '/club-beauty',
+    '/diagnostic-beaute',
     '/marques',
     '/guides',
     ...GUIDES.map(guide=>`/guides/${guide.slug}`),
