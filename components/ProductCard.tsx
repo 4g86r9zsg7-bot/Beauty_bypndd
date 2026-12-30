@@ -4,6 +4,19 @@ import {eur} from '@/lib/supabase';
 import CardBuy from '@/components/CardBuy';
 import HeartButton from '@/components/HeartButton';
 
+function cleanName(name:string){
+  return String(name||'')
+    .replace(/200mm/gi,'200 ml')
+    .replace(/\s+-\s+/g,' – ')
+    .replace(/\s{2,}/g,' ')
+    .trim()
+    .replace(/^([A-ZÀ-Ý][A-ZÀ-Ý0-9 '&.-]{8,})$/,m=>m.toLowerCase().replace(/(^|\s)([a-zà-ÿ])/g,(_a,b,c)=>b+c.toUpperCase()));
+}
+function cleanBrand(name:string){
+  const n=String(name||'').trim();
+  const map:Record<string,string>={'nyx':'NYX','the ordinary':'The Ordinary','real techniques':'Real Techniques','carmex':'Carmex','kiko milano':'KIKO MILANO'};
+  return map[n.toLowerCase()]||n;
+}
 export default function ProductCard({
   p,
   imageFit='cover',
@@ -35,13 +48,13 @@ export default function ProductCard({
   if(sold)badges.push({t:'Épuisé',c:'bg-white/95 text-ink'});
   if(arr)badges.push({t:'Arrivage',c:'bg-plum text-white'});
   if(pre)badges.push({t:'Précommande',c:'bg-plum text-white'});
-  if(!sold&&promo)badges.push({t:`PROMO -${off}%`,c:'bg-plum text-white'});
+  if(!sold&&promo&&off>=15)badges.push({t:`-${off}%`,c:'bg-plum text-white'});
   if(!sold&&p.is_bestseller)badges.push({t:'Best-seller',c:'bg-white/95 text-plum'});
   if(!sold&&p.is_new)badges.push({t:'Nouveau',c:'bg-white/95 text-plum'});
 
   const imageClass=imageFit==='contain'?'object-contain p-3':'object-cover md:object-contain md:p-2';
   const brandLine=[
-    p.brands?.name||p.source_name,
+    cleanBrand(p.brands?.name||p.source_name),
     p.commercial_range==='petit_prix'?'Petit prix':p.commercial_range==='marques'?'Marques':p.commercial_range==='premium'?'Premium':null
   ].filter(Boolean).join(' · ');
 
@@ -73,7 +86,7 @@ export default function ProductCard({
           </p>
 
           <p className="mt-1 min-h-[2.5em] font-serif text-sm leading-snug text-ink line-clamp-2 sm:text-base">
-            {p.name}
+            {cleanName(p.name)}
           </p>
 
           <div className="mt-2 flex min-h-[25px] flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -92,8 +105,8 @@ export default function ProductCard({
 
           <p className="mt-1 min-h-[16px] text-[10px]">
             {inStock&&(
-              p.availability==='last'
-                ?<span className="font-medium text-rose">Stock limité</span>
+              Number(p.stock||0)===1
+                ?<span className="font-medium text-rose">Plus qu’1 en stock</span>
                 :<span className="font-medium text-green-700">● En stock</span>
             )}
             {pre&&<span className="font-medium text-plum">Précommande</span>}
