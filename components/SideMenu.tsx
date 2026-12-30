@@ -154,7 +154,7 @@ export default function SideMenu(){
     {
       href:'/authenticite',
       title:'Authenticité',
-      subtitle:'Produits achetés en Europe',
+      subtitle:'Produits importés',
       icon:<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 19 6v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
     },
     {

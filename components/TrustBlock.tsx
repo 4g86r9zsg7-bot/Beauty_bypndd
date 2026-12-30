@@ -38,7 +38,7 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
   const sections=[
     {
       title:'Authenticité',
-      content:<>Produit acheté en Europe, contrôlé avant expédition. Emballage et scellé vérifiés lorsqu’ils sont prévus par la marque. <Link href="/authenticite" className="font-medium text-plum underline underline-offset-4">Notre authenticité</Link>.</>
+      content:<>Produit importé, contrôlé avant expédition. Emballage et scellé vérifiés lorsqu’ils sont prévus par la marque. <Link href="/authenticite" className="font-medium text-plum underline underline-offset-4">Notre authenticité</Link>.</>
     },
     {
       title:'Disponibilité',

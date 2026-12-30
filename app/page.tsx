@@ -335,7 +335,7 @@ export default async function Home(){
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Marques sélectionnées en Europe</p>
+                <p className="text-[9px] uppercase tracking-[0.25em] text-rose">Nos marques</p>
                 <h2 className="mt-1 font-serif text-xl text-plum sm:text-2xl">Marques populaires</h2>
               </div>
               <Link href="/marques" className="shrink-0 text-[9px] uppercase tracking-[0.12em] text-plum underline underline-offset-4">

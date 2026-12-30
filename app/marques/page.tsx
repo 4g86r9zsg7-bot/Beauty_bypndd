@@ -28,7 +28,7 @@ export default async function BrandsPage(){
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
     <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">BeautyByPND</p>
     <h1 className="mt-2 font-serif text-4xl text-plum sm:text-5xl">Nos marques au Maroc</h1>
-    <p className="mt-4 max-w-3xl leading-relaxed text-ink/75">Retrouve tes marques préférées achetées en Europe, avec les produits disponibles immédiatement affichés en premier sur chaque page marque. Livraison à Fès en 24h, dans les autres villes en 24 à 48h, paiement à la livraison.</p>
+    <p className="mt-4 max-w-3xl leading-relaxed text-ink/75">Retrouve tes marques préférées, avec les produits disponibles immédiatement affichés en premier sur chaque page marque. Livraison à Fès en 24h, dans les autres villes en 24 à 48h, paiement à la livraison.</p>
     <section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {rows.map((b:any)=><Link key={b.id} href={`/marque/${b.slug}`} className="rounded-2xl border border-[#eadde2] bg-white p-5 transition hover:border-[#C6A15B]/70 hover:shadow-sm">
         <span className="font-serif text-lg text-plum">{b.name.trim()}</span>

@@ -3,19 +3,19 @@ import {WHATSAPP_DISPLAY} from '@/lib/shop';
 
 export const metadata={
   title:'Authenticité',
-  description:'Les produits BeautyByPND sont achetés en Europe et contrôlés avant expédition : référence, teinte, contenance, emballage et scellé.'
+  description:'Les produits BeautyByPND sont importés et contrôlés avant expédition : référence, teinte, contenance, emballage et scellé.'
 };
 
 export default function Authenticite(){
   return (
     <InfoPage
       eyebrow="Confiance"
-      title="Authenticité : des produits achetés en Europe"
+      title="Authenticité : des produits importés"
       intro="Chez BeautyByPND, nous savons qu’acheter un produit de beauté en ligne demande de la confiance. C’est pour cela que nous expliquons d’où viennent nos produits, que nous les contrôlons avant chaque envoi et que nous répondons directement à tes questions sur WhatsApp."
     >
       <InfoSection title="D’où viennent nos produits ?">
         <p>
-          Nos produits sont <strong>achetés en Europe</strong>, puis acheminés jusqu’au Maroc.
+          Nos produits sont <strong>importés</strong>, puis acheminés jusqu’au Maroc.
           Selon la marque et le pays d’achat, l’emballage peut comporter des mentions en espagnol,
           en anglais ou dans une autre langue européenne. Cela ne change ni le produit ni son contenu :
           il s’agit du même produit, dans son emballage d’origine.

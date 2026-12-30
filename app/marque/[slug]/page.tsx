@@ -15,7 +15,7 @@ export async function generateMetadata({params}:Props){
   const {slug}=await params; const brand=await getBrand(slug);
   if(!brand)return {title:'Marque introuvable',robots:{index:false,follow:true}};
   const name=brand.name.trim();
-  const description=BRAND_INTROS[slug]||`Découvre ${name} chez BeautyByPND : produits achetés en Europe, livraison partout au Maroc et paiement à la livraison.`;
+  const description=BRAND_INTROS[slug]||`Découvre ${name} chez BeautyByPND : produits importés, livraison partout au Maroc et paiement à la livraison.`;
   return {
     title:`${name} au Maroc`,
     description,
@@ -35,7 +35,7 @@ export default async function BrandPage({params}:Props){
   const products=[...(data||[])].sort((a:any,b:any)=>rank(a)-rank(b)||(b.sold||0)-(a.sold||0)||(b.price||0)-(a.price||0));
   const buyable=products.filter((p:any)=>rank(p)===0).length;
   const name=brand.name.trim();
-  const intro=BRAND_INTROS[slug]||`Découvre notre sélection ${name} chez BeautyByPND, achetée en Europe et livrée partout au Maroc avec paiement à la livraison.`;
+  const intro=BRAND_INTROS[slug]||`Découvre notre sélection ${name} chez BeautyByPND, importée et livrée partout au Maroc avec paiement à la livraison.`;
   const schema={
     '@context':'https://schema.org','@type':'CollectionPage',name:`${name} au Maroc`,description:intro,
     url:`https://beautybypnd.com/marque/${slug}`,
