@@ -1,4 +1,5 @@
 import Stars from '@/components/Stars';
+import Link from 'next/link';
 
 function formatDate(value:any){
   const date=new Date(value);
@@ -40,7 +41,7 @@ export default function HomeReviews({list}:{list:any[]}) {
     <section aria-label="Avis clientes" className="mt-0 w-full min-w-0 px-0">
       <div className="flex min-h-[48px] w-full min-w-0 flex-col gap-3 py-1 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex shrink-0 items-center gap-2 px-1">
-          <span className="text-xs font-semibold text-plum">Avis clientes</span>
+          <Link href="/avis" className="text-xs font-semibold text-plum underline-offset-4 hover:underline">Avis clientes</Link>
           <span className="text-sm font-semibold tabular-nums text-plum">
             {average.toFixed(1).replace('.',',')}/5
           </span>
