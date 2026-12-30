@@ -157,9 +157,9 @@ export default function L({children}:{children:React.ReactNode}){
             {children}
           </main>
 
-          <footer className="bg-deep px-4 py-12 text-white">
-            <div className="mx-auto grid max-w-6xl gap-10 text-left sm:grid-cols-2 lg:grid-cols-4">
-              <div>
+          <footer className="bg-deep px-4 py-10 text-white sm:py-12">
+            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 text-left lg:grid-cols-4">
+              <div className="col-span-2 lg:col-span-1">
                 <p className="font-serif text-2xl">BeautyByPND</p>
                 <p className="mt-2 text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">L’élégance au féminin</p>
                 <p className="mt-4 text-sm leading-relaxed text-white/70">Maquillage, parfums et soins sélectionnés pour toi, livrés partout au Maroc.</p>
