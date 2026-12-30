@@ -39,8 +39,8 @@ export default function HeroCarousel({
       subtitle:'Maquillage, parfums et soins achetés en Europe, soigneusement sélectionnés pour toi.',
       button:'Voir les meilleures ventes',
       href:'/categorie/meilleures-ventes',
-      second:'Découvrir les nouveautés',
-      secondHref:'/categorie/nouveautes',
+      second:'Diagnostic beauté',
+      secondHref:'/diagnostic-beaute',
       image:src
     },
     {
@@ -92,7 +92,7 @@ export default function HeroCarousel({
             style={{
               background:active===2
                 ?'radial-gradient(60% 70% at 78% 35%,rgba(198,161,91,.22),transparent 62%),linear-gradient(118deg,#14040c 0%,#3B0F27 45%,#2a0a1b 100%)'
-                :'radial-gradient(60% 70% at 78% 35%,rgba(238,111,176,.24),transparent 62%),linear-gradient(118deg,#14040c 0%,#3B0F27 45%,#2a0a1b 100%)'
+                :'radial-gradient(60% 70% at 78% 35%,rgba(198,161,91,.24),transparent 62%),linear-gradient(118deg,#14040c 0%,#3B0F27 45%,#2a0a1b 100%)'
             }}
           />
           {slide.image?(
@@ -112,19 +112,19 @@ export default function HeroCarousel({
             </div>
           ):(
             <div className="absolute bottom-0 right-0 hidden h-full w-[59%] items-center justify-center md:flex">
-              <span className="font-serif text-7xl italic text-[#EE6FB0]/50">
+              <span className="font-serif text-7xl italic text-[#C6A15B]/50">
                 {active===1?'Nouveautés':'Offres exclusives'}
               </span>
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-r from-[#14040c]/95 via-[#240817]/70 to-[#240817]/15 md:to-transparent"/>
           <div className="absolute inset-x-0 bottom-0 h-[235px] bg-gradient-to-t from-[#14040c]/55 via-[#14040c]/15 to-transparent md:hidden"/>
-          <div className="absolute inset-y-0 left-0 hidden w-1 bg-gradient-to-b from-[#EE6FB0]/0 via-[#EE6FB0]/70 to-[#C6A15B]/0 md:block"/>
+          <div className="absolute inset-y-0 left-0 hidden w-1 bg-gradient-to-b from-[#C6A15B]/0 via-[#C6A15B]/70 to-[#C6A15B]/0 md:block"/>
         </div>
 
         <div className="relative mx-auto flex min-h-[420px] max-w-[1500px] items-start px-5 pb-24 pt-8 sm:min-h-[440px] sm:px-6 sm:pt-10 md:min-h-[490px] md:items-center md:pb-20 md:pt-12 lg:px-10">
           <div className="w-full md:max-w-[54%]">
-            <span className="inline-flex max-w-full items-center rounded-full border border-[#EE6FB0]/45 bg-white/[0.08] px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-sm sm:text-[10px] sm:tracking-[0.26em]">
+            <span className="inline-flex max-w-full items-center rounded-full border border-[#C6A15B]/45 bg-white/[0.08] px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-white/90 backdrop-blur-sm sm:text-[10px] sm:tracking-[0.26em]">
               {slide.eyebrow}
             </span>
 
@@ -136,7 +136,7 @@ export default function HeroCarousel({
               {slide.title}
             </h1>
 
-            <div className="mt-4 h-px w-24 bg-gradient-to-r from-[#C6A15B] via-[#EE6FB0] to-transparent sm:w-36"/>
+            <div className="mt-4 h-px w-24 bg-gradient-to-r from-[#C6A15B] via-[#C6A15B] to-transparent sm:w-36"/>
 
             <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:mt-5 sm:text-base">
               {slide.subtitle}
@@ -145,14 +145,14 @@ export default function HeroCarousel({
             <div className="mt-6 flex flex-wrap gap-3 sm:mt-7">
               <Link
                 href={slide.href}
-                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#EE6FB0] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#2a0a1b] shadow-[0_0_26px_rgba(238,111,176,.25)] transition hover:brightness-110 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#C6A15B] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#2a0a1b] shadow-[0_0_26px_rgba(198,161,91,.25)] transition hover:brightness-110 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
               >
                 {slide.button} →
               </Link>
 
               <Link
                 href={slide.secondHref}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/45 bg-[#14040c]/30 px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-sm transition hover:border-[#EE6FB0] hover:bg-white/10 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/45 bg-[#14040c]/30 px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.1em] text-white backdrop-blur-sm transition hover:border-[#C6A15B] hover:bg-white/10 active:scale-95 sm:px-7 sm:text-[10px] sm:tracking-[0.14em]"
               >
                 {slide.second}
               </Link>
@@ -166,7 +166,7 @@ export default function HeroCarousel({
             type="button"
             aria-label="Bannière précédente"
             onClick={()=>setActive(current=>(current+2)%3)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE6FB0]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A15B]"
           >‹</button>
 
           <div className="flex items-center gap-2" aria-label={`Bannière ${active+1} sur 3`}>
@@ -177,8 +177,8 @@ export default function HeroCarousel({
                 aria-label={`Afficher la bannière ${index+1}`}
                 aria-current={active===index?'true':undefined}
                 onClick={()=>setActive(index)}
-                className={`h-2 rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EE6FB0] ${
-                  active===index?'w-8 bg-[#EE6FB0]':'w-2 bg-white/55 hover:bg-white'
+                className={`h-2 rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C6A15B] ${
+                  active===index?'w-8 bg-[#C6A15B]':'w-2 bg-white/55 hover:bg-white'
                 }`}
               />
             ))}
@@ -188,7 +188,7 @@ export default function HeroCarousel({
             type="button"
             aria-label="Bannière suivante"
             onClick={()=>setActive(current=>(current+1)%3)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EE6FB0]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 bg-black/20 text-lg text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A15B]"
           >›</button>
         </div>
       </div>
