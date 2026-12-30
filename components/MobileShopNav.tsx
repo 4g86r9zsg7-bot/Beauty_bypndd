@@ -6,15 +6,18 @@ const links=[
   {label:'Visage',href:'/categorie/soins-visage'},
   {label:'Corps & bain',href:'/categorie/soins-corps'},
   {label:'Cheveux',href:'/categorie/cheveux'},
+  {label:'Mode',href:'/categorie/mode'},
+  {label:'Korean Beauty',href:'/categorie/korean-beauty'},
+  {label:'Compléments',href:'/categorie/compl-ments'},
   {label:'Coffrets',href:'/categorie/coffrets-et-packs'},
   {label:'Marques',href:'/#marques'}
 ];
 
 export default function MobileShopNav(){
-  return <nav aria-label="Catégories de la boutique" className="lg:hidden -mx-4 bg-[#2A0E1E]">
+  return <nav aria-label="Catégories de la boutique" className="lg:hidden -mx-4 bg-[#C6A15B]">
     <div className="flex items-center gap-6 overflow-x-auto px-4 py-3.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {links.map(item=><Link key={item.label} href={item.href}
-        className="shrink-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F3EBDD] transition-colors hover:text-[#C6A15B]">
+        className="shrink-0 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2A0A1B] transition-colors hover:text-white">
         {item.label}
       </Link>)}
     </div>
