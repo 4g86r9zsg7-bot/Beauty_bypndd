@@ -5,6 +5,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {supabase} from '@/lib/supabase';
 import {useCart} from '@/lib/cart';
 import ProductCard from '@/components/ProductCard';
+import {isBuyable,isReservable,rankSuggestions} from '@/lib/catalog';
 
 export default function Suggestions({
   title='Vous aimerez aussi',
@@ -66,7 +67,7 @@ export default function Suggestions({
       }
 
       let data=categoryData;
-      const inStock=(p:any)=>(p.availability==null||['available','last'].includes(p.availability))&&Number(p.stock||0)>0;
+      const inStock=isBuyable;
 
       // Si la catégorie ne fournit pas assez de suggestions, compléter
       // avec le catalogue global sans répéter les produits déjà récupérés.
@@ -88,28 +89,9 @@ export default function Suggestions({
         }
       }
 
-      const available=(p:any)=>p.availability==='preorder'||p.availability==='arrival'||inStock(p);
-
-      const ranked=data
-        .filter((p:any)=>!excludedIds.has(p.id)&&(!inStockOnly||inStock(p)))
-        .map((p:any)=>{
-          let score=0;
-          const priority=inStock(p)&&p.brand_id?0:inStock(p)?1:p.availability==='preorder'||p.availability==='arrival'?2:3;
-
-          if(categoryId&&p.category_id===categoryId)score+=40;
-          if(brandId&&p.brand_id===brandId)score+=50;
-          if(p.is_bestseller)score+=25;
-          if(p.is_new)score+=15;
-          if(available(p))score+=30;
-          if(p.old_price&&Number(p.old_price)>Number(p.price))score+=10;
-
-          score+=Math.min(Number(p.sold)||0,20);
-
-          return {product:p,score,priority};
-        })
-        .sort((a:any,b:any)=>a.priority-b.priority||b.score-a.score);
-
-      setProducts(ranked.slice(0,limit).map((x:any)=>x.product));
+      const eligible=data.filter((p:any)=>!excludedIds.has(p.id)&&(inStockOnly?inStock(p):inStock(p)||isReservable(p)));
+      const ranked=rankSuggestions(eligible,categoryId,brandId);
+      setProducts(ranked.slice(0,limit));
       setLoading(false);
     };
 

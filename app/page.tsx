@@ -196,7 +196,7 @@ export default async function Home(){
     title:d.title,
     href:d.href,
     items:(((fetched[i] as any).data)||[])
-      .filter((p:any)=>p.availability!=='soldout')
+      .filter((p:any)=>stockPriority(p)<2)
       .sort((a:any,b:any)=>
         stockPriority(a)-stockPriority(b)
         ||brandStockPriority(a)-brandStockPriority(b)
@@ -211,7 +211,7 @@ export default async function Home(){
     .order('created_at',{ascending:true})
     .limit(40);
   const olderItems=(olderData||[])
-    .filter((p:any)=>p.availability!=='soldout');
+    .filter((p:any)=>stockPriority(p)<2);
 
   // Sélection automatique fondée sur les signaux fiables du catalogue.
   // Le champ products.sold n'étant pas alimenté de manière fiable par les commandes,

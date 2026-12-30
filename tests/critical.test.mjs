@@ -81,3 +81,13 @@ test('env example contains names only, no assigned values',()=>{
     assert.match(line,/^[A-Z0-9_]+=$/);
   }
 });
+
+test('catalog ranking puts buyable before reservable and soldout',()=>{
+  const catalog=loadTs('lib/catalog.ts');
+  const soldout={availability:'soldout',stock:0,is_bestseller:true,sold:99};
+  const preorder={availability:'preorder',stock:0};
+  const buyable={availability:'last',stock:1};
+  assert.equal(catalog.isBuyable(buyable),true);
+  assert.equal(catalog.isBuyable(soldout),false);
+  assert.deepEqual(catalog.rankSuggestions([soldout,preorder,buyable]),[buyable,preorder,soldout]);
+});

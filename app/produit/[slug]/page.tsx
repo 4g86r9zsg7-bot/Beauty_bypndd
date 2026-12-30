@@ -336,10 +336,11 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
       <Reviews list={rl} avg={avg}/>
 
       <Suggestions
-        title="Produits similaires"
+        title={(p.availability==='soldout'||(!['preorder','arrival'].includes(p.availability)&&Number(p.stock||0)<=0))?"Alternatives disponibles":"Produits similaires"}
         categoryId={p.category_id}
         brandId={p.brand_id}
         exclude={[p.id]}
+        inStockOnly
         limit={4}
       />
 
