@@ -201,7 +201,7 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
         <button
           type="submit"
           aria-label="Rechercher"
-          className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#EE6FB0] text-[#2a0a1b]"
+          className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#C6A15B] text-[#2a0a1b]"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12h14M13 6l6 6-6 6"/>
@@ -209,6 +209,12 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
         </button>
       </form>
 
+      {open&&!t&&(
+        <div className={`${compact?'absolute left-0 right-0 top-full z-[200] mt-2':'relative mt-2'} rounded-2xl border border-sand bg-white p-4 text-ink shadow-2xl`}>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-plum/60">Recherches populaires</p>
+          <div className="mt-3 flex flex-wrap gap-2">{['KIKO','NYX','Rituals','Mercadona','Parfum','Blush'].map(x=><Link key={x} href={`/categorie/tous?q=${encodeURIComponent(x)}`} onClick={()=>setOpen(false)} className="rounded-full border border-[#E8DFD2] px-3 py-1.5 text-xs text-plum hover:border-[#C6A15B]">{x}</Link>)}</div>
+        </div>
+      )}
       {open&&t&&(
         <div className={`${compact?'absolute left-0 right-0 top-full z-[200] mt-2':'relative mt-2'} max-h-[min(55vh,440px)] overflow-y-auto overscroll-contain rounded-2xl border border-sand bg-white text-ink shadow-2xl`}>
           {items.map(p=>{
