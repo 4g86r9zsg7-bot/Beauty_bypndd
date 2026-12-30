@@ -520,7 +520,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#E8DFD2]/45 blur-2xl" />
           <p className="relative text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Bons plans beauté</p>
           <p className="relative mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
-            Vos essentiels beauté à prix réduits
+            Tes essentiels beauté à prix réduits
           </p>
           <p className="relative mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
             Retrouvez ici les offres en cours sur le maquillage, les soins et les parfums. Chaque réduction est calculée à partir du prix actuel et de l’ancien prix affiché.
@@ -548,10 +548,10 @@ export default async function Cat({ params, searchParams }: PageProps) {
             Réservez vos prochains coups de cœur beauté
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
-            Un produit vous intéresse ? Ouvrez sa fiche pour l’ajouter à votre panier et finaliser votre réservation directement sur le site.
+            Un produit t’intéresse ? Ouvre sa fiche pour l’ajouter à ton panier et finaliser votre réservation directement sur le site.
           </p>
           <p className="mt-3 max-w-2xl text-xs leading-relaxed text-plum/75">
-            Nous vous préviendrons par WhatsApp dès la réception de votre article. Pour toute question, notre équipe reste à votre écoute.
+            On te préviendra sur WhatsApp dès la réception de ton article. Pour toute question, notre équipe reste à ton écoute.
           </p>
         </section>
       )}
@@ -563,7 +563,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
         >
           {([
             ['petit_prix', 'Petit prix', 'Des essentiels à prix doux'],
-            ['marques', 'Marques', 'Vos marques préférées'],
+            ['marques', 'Marques', 'Tes marques préférées'],
             ['premium', 'Premium', 'Une sélection premium']
           ] as [string, string, string][])
             .filter(([value]) => allProducts.some((p: any) => p.commercial_range === value))
@@ -794,7 +794,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       )}
 
       <Suggestions
-        title="Vous aimerez aussi"
+        title="Tu vas aussi aimer"
         exclude={list.map((p: any) => p.id)}
         inStockOnly
         limit={4}

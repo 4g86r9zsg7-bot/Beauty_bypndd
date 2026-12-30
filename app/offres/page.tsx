@@ -289,7 +289,7 @@ export default async function Offres(){
                       {saving>0&&(
                         <p className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold text-[#80611f]">
                           <span aria-hidden="true">✦</span>
-                          Vous économisez {eur(saving)}
+                          Tu économises {eur(saving)}
                         </p>
                       )}
                     </div>
@@ -340,7 +340,7 @@ export default async function Offres(){
         <section id="variantes-reduites" className="mx-auto max-w-7xl scroll-mt-24 px-3 py-5 sm:px-6 lg:px-8">
           <div className="mb-5 border-b border-[#f0dce4] pb-3">
             <p className="text-[9px] font-semibold uppercase tracking-[0.25em] text-[#a17b39]">Avantage supplémentaire</p>
-            <h2 className="mt-1 font-serif text-2xl text-plum sm:text-3xl">Vos variantes à prix réduit</h2>
+            <h2 className="mt-1 font-serif text-2xl text-plum sm:text-3xl">Tes variantes à prix réduit</h2>
             <p className="mt-1 text-xs text-ink/60">La première unité reste au tarif normal, les suivantes profitent de la réduction.</p>
           </div>
           <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">

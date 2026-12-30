@@ -605,7 +605,7 @@ export default function ProductBuy({p}:{p:any}) {
         ):(
           <a href="#avis" className="mt-4 inline-flex items-center gap-2 rounded-full border border-plum/15 bg-white px-3.5 py-2 text-xs text-plum transition hover:border-rose hover:bg-blush/20">
             <span aria-hidden="true" className="text-gold">✦</span>
-            <span>Soyez la première personne à donner votre avis</span>
+            <span>Sois la première à donner ton avis</span>
             <span aria-hidden="true" className="ml-1 text-[#98783b]">↓</span>
           </a>
         )}
@@ -624,7 +624,7 @@ export default function ProductBuy({p}:{p:any}) {
           </div>
           {promo&&(
             <p className="mt-2 text-xs font-medium text-plum">
-              Vous économisez {Math.round(Number(p.old_price)-price)} DH sur ce produit.
+              Tu économises {Math.round(Number(p.old_price)-price)} DH sur ce produit.
             </p>
           )}
           {hasPriceRange&&(
@@ -689,14 +689,14 @@ export default function ProductBuy({p}:{p:any}) {
         {!needV&&mode==='reserve'&&(
           <div className={note}>
             <b className="text-plum">Prochain arrivage.</b>
-            {' '}Ajoutez-le à votre panier pour finaliser votre réservation sur le site. Nous vous prévenons par WhatsApp dès sa réception.
+            {' '}Ajoute-le à ton panier pour finaliser votre réservation sur le site. On te prévient sur WhatsApp dès sa réception.
           </div>
         )}
 
         {!needV&&mode==='notify'&&(
           <div className={note}>
             <b className="text-plum">Épuisé.</b>
-            {' '}Inscrivez-vous gratuitement pour recevoir une notification dès que cet article sera de nouveau disponible.
+            {' '}Inscris-toi gratuitement pour recevoir une notification dès que cet article sera de nouveau disponible.
           </div>
         )}
 
@@ -1014,7 +1014,7 @@ export default function ProductBuy({p}:{p:any}) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-plum">Une question sur ce produit ?</span>
-            <span className="mt-0.5 block text-xs text-ink/60">Notre équipe vous répond sur WhatsApp {WHATSAPP_HOURS}</span>
+            <span className="mt-0.5 block text-xs text-ink/60">Notre équipe te répond sur WhatsApp {WHATSAPP_HOURS}</span>
           </span>
           <svg className="shrink-0 text-plum/45 transition group-hover:translate-x-0.5 group-hover:text-plum" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
