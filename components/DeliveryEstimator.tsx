@@ -16,7 +16,7 @@ export default function DeliveryEstimator({compact=false}:{compact?:boolean}){
       </div>
       <p className="mt-2 text-xs leading-relaxed text-ink/65">
         {zone==='fes'?'Livraison en 24 h à Fès : 20 DH.':'Livraison en 24 à 48 h dans les autres villes : 35 DH.'}
-        {' '}Livraison gratuite dès {FREE_SHIPPING_THRESHOLD} DH d’achat. Paiement à la livraison.
+        {' '}Livraison gratuite dès {FREE_SHIPPING_THRESHOLD} DH d’achat.
       </p>
     </div>
   );

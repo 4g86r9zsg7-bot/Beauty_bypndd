@@ -134,6 +134,10 @@ function isVariantSoldOut(variant:any){
 
 const INITIAL_VARIANTS=12;
 
+function cleanProductName(name:string){
+  return String(name||'').replace(/200mm/gi,'200 ml').replace(/\s{2,}/g,' ').trim()
+    .replace(/^([A-ZÀ-Ý][A-ZÀ-Ý0-9 '&.-]{8,})$/,m=>m.toLowerCase().replace(/(^|\s)([a-zà-ÿ])/g,(_a,b,c)=>b+c.toUpperCase()));
+}
 export default function ProductBuy({p}:{p:any}) {
   const {add,lines}=useCart();
   const {subscribeRestock,restockStatus,restockErrors}=useClient();
@@ -576,7 +580,7 @@ export default function ProductBuy({p}:{p:any}) {
           </Link>
         )}
 
-        <h1 className="mt-2 font-serif text-3xl leading-[1.12] tracking-tight text-ink md:text-4xl">{p.name}</h1>
+        <h1 className="mt-2 font-serif text-3xl leading-[1.12] tracking-tight text-ink md:text-4xl">{cleanProductName(p.name)}</h1>
 
         <button type="button"
           onClick={shareProduct}
@@ -612,7 +616,7 @@ export default function ProductBuy({p}:{p:any}) {
             {promo&&(
               <s className="pb-0.5 text-sm text-ink/40">{eur(p.old_price)}</s>
             )}
-            {promo&&(
+            {promo&&Math.round(100-price/p.old_price*100)>=15&&(
               <span className="mb-0.5 rounded-full bg-plum px-3 py-1 text-[11px] font-semibold tracking-wide text-white">
                 -{Math.round(100-price/p.old_price*100)}%
               </span>
@@ -673,7 +677,7 @@ export default function ProductBuy({p}:{p:any}) {
         {!needV&&mode!=='notify'&&(
           <div className="mt-3"><DeliveryEstimator compact/></div>
         )}
-        <p className="mt-3 text-xs leading-relaxed text-ink/65">Paiement à la livraison · <a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
+        <p className="mt-3 text-xs leading-relaxed text-ink/65"><a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
 
         {!needV&&(mode==='pre'||(pre&&mode==='cart'))&&(
           <div className={note}>
@@ -1015,6 +1019,15 @@ export default function ProductBuy({p}:{p:any}) {
           <svg className="shrink-0 text-plum/45 transition group-hover:translate-x-0.5 group-hover:text-plum" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
 
+        <section className="mt-5 rounded-2xl bg-[#14040c] p-5 text-white sm:p-6">
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">L’expérience BeautyByPND</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            {[['Contrôlé avant envoi','Chaque commande est vérifiée avant expédition.'],['Sélection soignée','Des marques choisies pour ton rituel beauté.'],['Conseil WhatsApp','Une question ? On te répond de 9 h à 22 h.']].map(([t,b])=>(
+              <div key={t}><h3 className="font-serif text-base text-[#E9D8B4]">{t}</h3><p className="mt-1 text-xs leading-relaxed text-white/70">{b}</p></div>
+            ))}
+          </div>
+        </section>
+
         {productBenefits&&(
           <section className="mt-5 md:mt-6 rounded-2xl border border-rose/20 bg-blush/20 p-5 sm:p-6">
             <h2 className="font-serif text-xl text-plum">
@@ -1073,7 +1086,7 @@ export default function ProductBuy({p}:{p:any}) {
         <section className="mt-6 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-5 sm:p-6">
           <h2 className="font-serif text-xl text-plum">Conseils BeautyByPND</h2>
           <div className="mt-3 divide-y divide-[#E8DFD2]">
-            {[['Comment l’utiliser','Suis les indications de l’emballage et commence par une petite quantité pour vérifier que le produit te convient.'],['Composition et précautions','La composition la plus récente figure sur l’emballage, parfois en langue européenne selon le pays d’achat. En cas de doute, demande-nous sur WhatsApp avant de commander.'],['Livraison et retours','Fès en 24 h pour 20 DH, autres villes en 24 à 48 h pour 35 DH, gratuite dès 600 DH. Retours sous conditions, produit non ouvert et non testé.']].map(([t,b])=><details key={t} className="group py-3"><summary className="cursor-pointer list-none text-sm font-semibold text-plum">{t} <span className="float-right text-gold">+</span></summary><p className="mt-2 text-sm leading-7 text-ink/75">{b}</p></details>)}
+            {[['Comment l’utiliser','Suis les indications de l’emballage et commence par une petite quantité pour vérifier que le produit te convient.'],['Composition et précautions','La composition la plus récente figure sur l’emballage, parfois en langue européenne selon le pays d’origine. En cas de doute, demande-nous sur WhatsApp avant de commander.'],['Livraison et retours','Fès en 24 h pour 20 DH, autres villes en 24 à 48 h pour 35 DH, gratuite dès 600 DH. Retours sous conditions, produit non ouvert et non testé.']].map(([t,b])=><details key={t} className="group py-3"><summary className="cursor-pointer list-none text-sm font-semibold text-plum">{t} <span className="float-right text-gold">+</span></summary><p className="mt-2 text-sm leading-7 text-ink/75">{b}</p></details>)}
           </div>
         </section>
       </div>
