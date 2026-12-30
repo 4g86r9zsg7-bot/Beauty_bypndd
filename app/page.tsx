@@ -79,6 +79,9 @@ export default async function Home(){
 
   const cats=uniq(c);
   const brands=uniq(b);
+  const homeBrandOrder=['rituals','kiko-milano','nyx','bath-et-body-works','beauty-of-joseon','the-ordinary','e-l-f','zara','mercadona','action','shein','innovit'];
+  const homeBrands=homeBrandOrder.map(slug=>brands.find((x:any)=>brandSlug(x.name||'')===slug)).filter(Boolean);
+  const displayBrands=homeBrands.length?homeBrands:brands.slice(0,12);
   const top=cats.filter((x:any)=>!x.parent_id&&x.slug!=='sacs-accessoires'&&x.slug!=='mercadona');
 
   const now=new Date();
@@ -340,7 +343,7 @@ export default async function Home(){
       </main>
 
       {/* MARQUES : bandeau compact, défilement horizontal */}
-      {brands.length>0&&(
+      {displayBrands.length>0&&(
         <section id="marques" className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#E8DFD2] bg-gradient-to-r from-white via-[#FBF8F2] to-white py-4 sm:py-5">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-center justify-between gap-3">
@@ -354,10 +357,10 @@ export default async function Home(){
             </div>
             <div className="-mx-4 mt-3 overflow-hidden" aria-label="Défilement des marques">
               <div className="brands-ticker-track flex w-max items-center gap-2 px-4">
-                {[...brands,...brands].map((x:any,i:number)=>(
+                {[...displayBrands,...displayBrands].map((x:any,i:number)=>(
                   <Link key={x.id+'-'+i} href={`/marque/${brandSlug(x.name||'')}`} aria-label={x.name}
-                    tabIndex={i>=brands.length?-1:0}
-                    aria-hidden={i>=brands.length}
+                    tabIndex={i>=displayBrands.length?-1:0}
+                    aria-hidden={i>=displayBrands.length}
                     className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#E8DFD2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
                     <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
                       {x.name}
