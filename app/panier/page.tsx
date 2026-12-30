@@ -1143,7 +1143,7 @@ export default function Panier(){
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-rose">●</span>
-                  Produits achetés en Europe, contrôlés avant expédition
+                  Produits contrôlés avant expédition
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-rose">●</span>

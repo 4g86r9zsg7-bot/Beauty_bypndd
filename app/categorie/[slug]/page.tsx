@@ -501,7 +501,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
             : key.includes('visage') || key.includes('soin') || key.includes('korean') || key.includes('coreen') || key.includes('coréen')
               ? 'Nettoyants, sérums, crèmes et protections solaires pour construire une routine simple selon ton type de peau : nettoyer, traiter, hydrater et protéger.'
               : key.includes('corps') || key.includes('bain')
-                ? 'Soins du corps, crèmes, gommages et rituels parfumés pour prendre soin de ta peau au quotidien, avec des produits achetés en Europe.'
+                ? 'Soins du corps, crèmes, gommages et rituels parfumés pour prendre soin de ta peau au quotidien.'
                 : key.includes('cheveux') || key.includes('capillaire')
                   ? 'Shampoings, masques, huiles et soins coiffants sélectionnés pour tous les types de cheveux, livrés partout au Maroc.'
                   : null;
@@ -509,7 +509,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
           <section className="mt-4 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] px-5 py-4 sm:px-6">
             <p className="max-w-3xl text-sm leading-relaxed text-ink/70">{intro}</p>
             <p className="mt-2 text-xs font-medium text-plum">
-              Produits achetés en Europe · Paiement à la livraison · Fès en 24 h, autres villes en 24 à 48 h · Livraison gratuite dès 600 DH
+              Paiement à la livraison · Fès en 24 h, autres villes en 24 à 48 h · Livraison gratuite dès 600 DH
             </p>
           </section>
         ) : null;

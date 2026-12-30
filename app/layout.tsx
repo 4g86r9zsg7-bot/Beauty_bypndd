@@ -160,7 +160,7 @@ export default function L({children}:{children:React.ReactNode}){
           <footer className="bg-deep px-4 py-10 text-center text-xs uppercase tracking-[0.15em] text-white">
             <p>BeautyByPND · L’élégance au féminin</p>
             <p className="mx-auto mt-3 max-w-xl normal-case leading-relaxed tracking-normal text-white/70">
-              Maquillage, parfums et soins achetés en Europe, livrés partout au Maroc avec paiement à la livraison.
+              Maquillage, parfums et soins sélectionnés pour toi, livrés partout au Maroc avec paiement à la livraison.
               Fès en 24 h, autres villes en 24 à 48 h, livraison gratuite dès 600 DH.
             </p>
             <nav aria-label="Informations BeautyByPND" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -169,7 +169,7 @@ export default function L({children}:{children:React.ReactNode}){
               <Link href="/authenticite" className="flex min-h-11 items-center underline-offset-4 hover:underline">Authenticité</Link>
               <Link href="/avis" className="flex min-h-11 items-center underline-offset-4 hover:underline">Avis clientes</Link>
               <Link href="/club-beauty" className="flex min-h-11 items-center underline-offset-4 hover:underline">Club BeautyByPND</Link>
-              <Link href="/diagnostic-beaute" className="flex min-h-11 items-center underline-offset-4 hover:underline">Diagnostic beauté</Link>
+              <Link href="/diagnostic-beaute" className="flex min-h-11 items-center underline-offset-4 hover:underline">Ton rituel beauté</Link>
               <Link href="/guides" className="flex min-h-11 items-center underline-offset-4 hover:underline">Guides beauté</Link>
               <Link href="/faq" className="flex min-h-11 items-center underline-offset-4 hover:underline">FAQ</Link>
               <Link href="/precommande" className="flex min-h-11 items-center underline-offset-4 hover:underline">Précommande</Link>

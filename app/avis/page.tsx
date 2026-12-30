@@ -59,7 +59,7 @@ export default async function AvisPage(){
 
     <section className="mt-12 rounded-3xl border border-[#eadde2] bg-white p-6">
       <h2 className="font-serif text-2xl text-plum">Avant de commander</h2>
-      <p className="mt-2 leading-relaxed text-ink/70">Consulte notre méthode d’achat en Europe, les délais et frais de livraison, ainsi que les conditions de retour. Si tu hésites sur une teinte ou un produit, demande une photo réelle du stock sur WhatsApp.</p>
+      <p className="mt-2 leading-relaxed text-ink/70">Consulte les délais et frais de livraison, ainsi que les conditions de retour. Si tu hésites sur une teinte ou un produit, demande une photo réelle du stock sur WhatsApp.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         {[['Authenticité','/authenticite'],['Livraison','/livraison'],['Retours','/retours'],['FAQ','/faq']].map(([label,href])=><Link key={href} href={href} className="rounded-full border border-[#eadde2] px-4 py-2 text-sm font-medium text-plum">{label}</Link>)}
         <a href={`${WA}?text=${encodeURIComponent('Bonjour BeautyByPND, je voudrais un conseil avant de commander.')}`} className="rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white">Demander conseil sur WhatsApp</a>

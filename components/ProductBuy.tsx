@@ -675,7 +675,7 @@ export default function ProductBuy({p}:{p:any}) {
         {!needV&&mode!=='notify'&&(
           <div className="mt-3"><DeliveryEstimator compact/></div>
         )}
-        <p className="mt-3 text-xs leading-relaxed text-ink/65">Paiement à la livraison · Produits achetés en Europe · <a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
+        <p className="mt-3 text-xs leading-relaxed text-ink/65">Paiement à la livraison · <a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
 
         {!needV&&(mode==='pre'||(pre&&mode==='cart'))&&(
           <div className={note}>
@@ -1072,6 +1072,12 @@ export default function ProductBuy({p}:{p:any}) {
           </section>
         )}
 
+        <section className="mt-6 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-5 sm:p-6">
+          <h2 className="font-serif text-xl text-plum">Conseils BeautyByPND</h2>
+          <div className="mt-3 divide-y divide-[#E8DFD2]">
+            {[['Comment l’utiliser','Suis les indications de l’emballage et commence par une petite quantité pour vérifier que le produit te convient.'],['Composition et précautions','La composition la plus récente figure sur l’emballage, parfois en langue européenne selon le pays d’achat. En cas de doute, demande-nous sur WhatsApp avant de commander.'],['Livraison et retours','Fès en 24 h pour 20 DH, autres villes en 24 à 48 h pour 35 DH, gratuite dès 600 DH. Retours sous conditions, produit non ouvert et non testé.']].map(([t,b])=><details key={t} className="group py-3"><summary className="cursor-pointer list-none text-sm font-semibold text-plum">{t} <span className="float-right text-gold">+</span></summary><p className="mt-2 text-sm leading-7 text-ink/75">{b}</p></details>)}
+          </div>
+        </section>
       </div>
     </div>
   );

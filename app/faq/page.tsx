@@ -12,8 +12,8 @@ const faqs:{q:string;a:React.ReactNode}[]=[
     q:'Les produits sont-ils authentiques ?',
     a:(
       <>
-        Nos produits sont achetés en Europe, puis contrôlés avant expédition : référence, teinte ou contenance,
-        état de l’emballage et scellé lorsqu’il est prévu par la marque. Selon le pays d’achat, l’emballage
+        Nos produits sont importés, puis contrôlés avant expédition : référence, teinte ou contenance,
+        état de l’emballage et scellé lorsqu’il est prévu par la marque. Selon le pays d’origine, l’emballage
         peut comporter des mentions dans une autre langue européenne. Si tu veux voir le produit exact avant
         de commander, demande-nous une photo réelle du stock sur WhatsApp. Consulte aussi notre page{' '}
         <Link href="/authenticite" className="font-medium text-plum underline underline-offset-4">Authenticité</Link>.
@@ -92,7 +92,7 @@ const faqSchema={
   '@context':'https://schema.org',
   '@type':'FAQPage',
   mainEntity:[
-    ['Les produits sont-ils authentiques ?','Nos produits sont achetés en Europe, puis contrôlés avant expédition. Selon le pays d’achat, l’emballage peut comporter des mentions dans une autre langue européenne.'],
+    ['Les produits sont-ils authentiques ?','Nos produits sont importés, puis contrôlés avant expédition. Selon le pays d’origine, l’emballage peut comporter des mentions dans une autre langue européenne.'],
     ['Puis-je payer à la livraison ?','Oui. Pour les produits en stock, tu paies uniquement à la réception. Pour une précommande, une avance d’au moins 50 % est demandée via WhatsApp.'],
     ['Quels sont les délais de livraison ?','À Fès, livraison en 24 h. Dans les autres villes du Maroc, délai estimé de 24 à 48 h après confirmation.'],
     ['Combien coûte la livraison ?','Fès : 20 DH. Autres villes : 35 DH. Livraison gratuite dès 600 DH d’achat.'],
