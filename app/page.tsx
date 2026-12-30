@@ -264,6 +264,16 @@ export default async function Home(){
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
       <HomeShelves groups={groups} olderItems={olderItems} picks={homePicks}/>
+      <section className="mx-auto mt-8 w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
+        <div className="overflow-hidden rounded-[2rem] bg-[#14040c] px-6 py-10 text-white sm:px-10">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-[#C6A15B]">Ton rituel beauté</p>
+          <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">Ton rituel, ton moment</h2>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">Teint naturel, parfum, corps ou idée cadeau : choisis ton envie, on te guide vers la sélection qui te ressemble.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-cadeaux']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
+          </div>
+        </div>
+      </section>
       <HomeReviews list={homeReviews}/>
 
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
