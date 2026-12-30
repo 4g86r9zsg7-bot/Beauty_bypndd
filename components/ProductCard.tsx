@@ -105,9 +105,7 @@ export default function ProductCard({
 
           <p className="mt-1 min-h-[16px] text-[10px]">
             {inStock&&(
-              Number(p.stock||0)===1
-                ?<span className="font-medium text-rose">Plus qu’1 en stock</span>
-                :<span className="font-medium text-green-700">● En stock</span>
+              <span className="font-medium text-green-700">● En stock</span>
             )}
             {pre&&<span className="font-medium text-plum">Précommande</span>}
             {arr&&<span className="font-medium text-plum">Bientôt disponible</span>}
