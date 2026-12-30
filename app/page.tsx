@@ -365,6 +365,7 @@ export default async function Home(){
         <Suggestions title="Vous aimerez aussi" exclude={[]} limit={4}/>
       </div>
 
+      <section className="mx-auto mb-10 max-w-6xl px-4"><div className="rounded-3xl bg-[#FBF2F6] px-5 py-7 text-center sm:px-8"><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Nouveautés et retours en stock</p><h2 className="mt-2 font-serif text-3xl text-plum">Club BeautyByPND</h2><p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Choisis tes marques préférées et reçois seulement les nouveautés qui t’intéressent sur WhatsApp. Sans spam, arrêt à tout moment avec STOP.</p><Link href="/club-beauty" className="mt-5 inline-block rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white">Je choisis mes alertes</Link></div></section>
       <HomeTrust/>
       </div>
 
