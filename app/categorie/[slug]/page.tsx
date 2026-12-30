@@ -1,5 +1,6 @@
 
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase, WA } from '@/lib/supabase';
@@ -99,7 +100,7 @@ const AVAILABILITY: [string, string][] = [
 ];
 
 // ---------- Catégories ----------
-const getCats = cache(async () => {
+const getCats = unstable_cache(async () => {
   const { data } = await supabase
     .from('categories')
     .select('id,slug,name,parent_id,image_url,position')
@@ -107,7 +108,7 @@ const getCats = cache(async () => {
     .order('name');
 
   return (data || []) as any[];
-});
+}, ['beautybypnd-categories'], { revalidate: 60 });
 
 const kidsOf = (all: any[], id: any) =>
   all.filter((x) => x.parent_id === id && x.slug !== 'sacs-accessoires');
