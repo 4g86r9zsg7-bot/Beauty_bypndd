@@ -1147,7 +1147,7 @@ export default function Panier(){
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="text-rose">●</span>
-                  Livraison gratuite dès 600 DH · WhatsApp de 9 h à 22 h
+                  Livraison gratuite dès 600 DH · Retours sous conditions · WhatsApp de 9 h à 22 h
                 </li>
               </ul>
             </div>

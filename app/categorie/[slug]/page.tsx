@@ -302,9 +302,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
   }
 
   const o = sp.sort;
-  const availableSorts = s === 'promotions'
-    ? [...SORTS, ['promo', 'Meilleures réductions'] as [string, string]]
-    : SORTS;
+  const availableSorts = [...SORTS, ['promo', 'Meilleures réductions'] as [string, string]];
 
   q = o === 'asc'
     ? q.order('price')
