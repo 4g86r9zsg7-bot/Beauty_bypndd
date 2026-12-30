@@ -157,33 +157,51 @@ export default function L({children}:{children:React.ReactNode}){
             {children}
           </main>
 
-          <footer className="bg-deep px-4 py-10 text-center text-xs uppercase tracking-[0.15em] text-white">
-            <p>BeautyByPND · L’élégance au féminin</p>
-            <p className="mx-auto mt-3 max-w-xl normal-case leading-relaxed tracking-normal text-white/70">
-              Maquillage, parfums et soins sélectionnés pour toi, livrés partout au Maroc avec paiement à la livraison.
-              Fès en 24 h, autres villes en 24 à 48 h, livraison gratuite dès 600 DH.
-            </p>
-            <nav aria-label="Informations BeautyByPND" className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-              <Link href="/livraison" className="flex min-h-11 items-center underline-offset-4 hover:underline">Livraison</Link>
-              <Link href="/retours" className="flex min-h-11 items-center underline-offset-4 hover:underline">Retours</Link>
-              <Link href="/authenticite" className="flex min-h-11 items-center underline-offset-4 hover:underline">Authenticité</Link>
-              <Link href="/avis" className="flex min-h-11 items-center underline-offset-4 hover:underline">Avis clientes</Link>
-              <Link href="/club-beauty" className="flex min-h-11 items-center underline-offset-4 hover:underline">Club BeautyByPND</Link>
-              <Link href="/diagnostic-beaute" className="flex min-h-11 items-center underline-offset-4 hover:underline">Ton rituel beauté</Link>
-              <Link href="/guides" className="flex min-h-11 items-center underline-offset-4 hover:underline">Guides beauté</Link>
-              <Link href="/faq" className="flex min-h-11 items-center underline-offset-4 hover:underline">FAQ</Link>
-              <Link href="/precommande" className="flex min-h-11 items-center underline-offset-4 hover:underline">Précommande</Link>
-              <Link href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">Contact</Link>
-              <Link href="/confidentialite" className="flex min-h-11 items-center underline-offset-4 hover:underline">Confidentialité</Link>
-              <CookieSettingsButton/>
-              <span className="flex items-center gap-3">
-                <a href={IG} aria-label="Instagram"><InstagramIcon size={36}/></a>
-                <a href={`https://wa.me/${WA}`} aria-label="WhatsApp"><WhatsAppIcon size={36}/></a>
-              </span>
-            </nav>
-            <p className="mt-4 normal-case tracking-normal text-white/65">
-              WhatsApp : +34 631 27 63 15 · de 9 h à 22 h
-            </p>
+          <footer className="bg-deep px-4 py-12 text-white">
+            <div className="mx-auto grid max-w-6xl gap-10 text-left sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <p className="font-serif text-2xl">BeautyByPND</p>
+                <p className="mt-2 text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">L’élégance au féminin</p>
+                <p className="mt-4 text-sm leading-relaxed text-white/70">Maquillage, parfums et soins sélectionnés pour toi, livrés partout au Maroc.</p>
+                <p className="mt-3 text-sm text-white/70">Fès en 24 h · Autres villes en 24 à 48 h<br/>Livraison gratuite dès 600 DH</p>
+              </div>
+              <nav aria-label="Boutique">
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">Boutique</p>
+                <div className="mt-4 flex flex-col gap-2 text-sm text-white/80">
+                  <Link href="/categorie/meilleures-ventes" className="hover:text-white">Meilleures ventes</Link>
+                  <Link href="/categorie/nouveautes" className="hover:text-white">Nouveautés</Link>
+                  <Link href="/marques" className="hover:text-white">Nos marques</Link>
+                  <Link href="/offres" className="hover:text-white">Offres</Link>
+                  <Link href="/diagnostic-beaute" className="hover:text-white">Ton rituel beauté</Link>
+                </div>
+              </nav>
+              <nav aria-label="Aide">
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">Aide</p>
+                <div className="mt-4 flex flex-col gap-2 text-sm text-white/80">
+                  <Link href="/livraison" className="hover:text-white">Livraison</Link>
+                  <Link href="/retours" className="hover:text-white">Retours</Link>
+                  <Link href="/authenticite" className="hover:text-white">Authenticité</Link>
+                  <Link href="/precommande" className="hover:text-white">Précommande</Link>
+                  <Link href="/faq" className="hover:text-white">FAQ</Link>
+                  <Link href="/contact" className="hover:text-white">Contact</Link>
+                </div>
+              </nav>
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">BeautyByPND</p>
+                <div className="mt-4 flex flex-col gap-2 text-sm text-white/80">
+                  <Link href="/avis" className="hover:text-white">Avis clientes</Link>
+                  <Link href="/club-beauty" className="hover:text-white">Club BeautyByPND</Link>
+                  <Link href="/guides" className="hover:text-white">Guides beauté</Link>
+                  <Link href="/confidentialite" className="hover:text-white">Confidentialité</Link>
+                  <CookieSettingsButton/>
+                </div>
+                <div className="mt-5 flex items-center gap-3">
+                  <a href={IG} aria-label="Instagram"><InstagramIcon size={34}/></a>
+                  <a href={`https://wa.me/${WA}`} aria-label="WhatsApp"><WhatsAppIcon size={34}/></a>
+                </div>
+                <p className="mt-3 text-sm text-white/70">WhatsApp : +34 631 27 63 15<br/>de 9 h à 22 h</p>
+              </div>
+            </div>
           </footer>
 
           <CartDrawer/>
