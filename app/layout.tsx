@@ -166,6 +166,7 @@ export default function L({children}:{children:React.ReactNode}){
               <Link href="/livraison" className="flex min-h-11 items-center underline-offset-4 hover:underline">Livraison</Link>
               <Link href="/retours" className="flex min-h-11 items-center underline-offset-4 hover:underline">Retours</Link>
               <Link href="/authenticite" className="flex min-h-11 items-center underline-offset-4 hover:underline">Authenticité</Link>
+              <Link href="/guides" className="flex min-h-11 items-center underline-offset-4 hover:underline">Guides beauté</Link>
               <Link href="/faq" className="flex min-h-11 items-center underline-offset-4 hover:underline">FAQ</Link>
               <Link href="/precommande" className="flex min-h-11 items-center underline-offset-4 hover:underline">Précommande</Link>
               <Link href="/contact" className="flex min-h-11 items-center underline-offset-4 hover:underline">Contact</Link>
