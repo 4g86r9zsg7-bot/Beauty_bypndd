@@ -80,7 +80,8 @@ const FIXED: Record<string, { title: string; desc: string; filter?: (q: any) => 
 };
 
 const SORTS: [string, string][] = [
-  ['', 'Plus récents'],
+  ['', 'Recommandés'],
+  ['recent', 'Plus récents'],
   ['old', 'Les plus anciens'],
   ['pop', 'Plus vendus'],
   ['asc', 'Prix croissant'],
@@ -397,9 +398,14 @@ export default async function Cat({ params, searchParams }: PageProps) {
       if (o === 'old') {
         return new Date(x.created_at).getTime() - new Date(y.created_at).getTime();
       }
-      if (s === 'nouveautes') {
+      if (s === 'nouveautes' || o === 'recent') {
         return new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
       }
+      // Tri recommandé : en stock d'abord, puis ce qui se vend déjà,
+      // best-sellers, et récents à égalité.
+      const soldOrder = Number(y.sold || 0) - Number(x.sold || 0);
+      if (soldOrder !== 0) return soldOrder;
+      if (Boolean(y.is_bestseller) !== Boolean(x.is_bestseller)) return y.is_bestseller ? 1 : -1;
       return new Date(y.created_at).getTime() - new Date(x.created_at).getTime();
     });
 
