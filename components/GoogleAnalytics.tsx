@@ -7,6 +7,7 @@ import {trackGaEvent} from '@/lib/analytics';
 import {trackTikTokEvent} from '@/lib/tiktok';
 import {trackMetaEvent} from '@/lib/meta';
 import {CONSENT_EVENT,getConsent,isProductionHost} from '@/lib/consent';
+import {captureAttribution,getAttribution} from '@/lib/attribution';
 
 declare global {
   interface Window {
@@ -23,7 +24,7 @@ export default function GoogleAnalytics() {
   const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
-    const sync = () => setAllowed(isProductionHost() && getConsent() === 'accepted');
+    const sync = () => {const ok=isProductionHost() && getConsent() === 'accepted';setAllowed(ok);if(ok)captureAttribution(window.location.search);};
     sync();
     window.addEventListener(CONSENT_EVENT, sync);
     return () => window.removeEventListener(CONSENT_EVENT, sync);
@@ -51,7 +52,7 @@ export default function GoogleAnalytics() {
       const params = {
         page_path: window.location.pathname,
         link_text: (link.textContent || link.getAttribute('aria-label') || 'WhatsApp').trim().slice(0, 80),
-        contact_method: 'whatsapp',
+        contact_method: 'whatsapp', ...getAttribution(),
       };
       trackGaEvent('whatsapp_click', params);
       trackGaEvent('generate_lead', { ...params, currency: 'MAD', value: 0 });
