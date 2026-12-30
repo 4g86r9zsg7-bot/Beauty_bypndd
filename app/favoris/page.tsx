@@ -50,7 +50,7 @@ export default function Favoris(){
         Votre liste est encore vide
       </p>
       <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-ink/60">
-        Découvrez vos produits préférés et touchez le cœur pour les retrouver facilement ici.
+        Retrouve tes produits préférés ici, en un coup d’œil.
       </p>
       <Link
         href="/"
@@ -92,7 +92,7 @@ export default function Favoris(){
           <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-ink/60">
             Votre liste est liée à cet appareil et accessible uniquement depuis cette session de navigation.
           </p>
-          <p className="mt-5 text-xs text-ink/50">Chargement de votre espace sécurisé…</p>
+          <p className="mt-5 text-xs text-ink/50">Chargement de tes favoris…</p>
         </div>
       ):items===null?(
         <div className="grid grid-cols-2 gap-3 py-8 md:grid-cols-4 md:gap-5">
