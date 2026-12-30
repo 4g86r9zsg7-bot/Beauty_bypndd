@@ -433,7 +433,11 @@ export default async function Cat({ params, searchParams }: PageProps) {
   const pageCount = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const parsedPage = Number.parseInt(sp.page || '1', 10);
   const currentPage = Math.min(pageCount, Math.max(1, Number.isFinite(parsedPage) ? parsedPage : 1));
-  const pageProducts = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageProducts = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((p: any) => ({
+    ...p,
+    images: Array.isArray(p.images) ? p.images.slice(0, 3) : p.images,
+    variants: Array.isArray(p.variants) ? p.variants.map((v: any) => ({ price: v?.price, stock: v?.stock, status: v?.status, name: v?.name, label: v?.label })) : p.variants,
+  }));
 
   // ---------- URL ----------
   const url = (over: Partial<SP>) => {
