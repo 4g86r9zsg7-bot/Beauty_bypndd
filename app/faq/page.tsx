@@ -88,6 +88,19 @@ const faqs:{q:string;a:React.ReactNode}[]=[
   }
 ];
 
+const faqSchema={
+  '@context':'https://schema.org',
+  '@type':'FAQPage',
+  mainEntity:[
+    ['Les produits sont-ils authentiques ?','Nos produits sont achetés en Europe, puis contrôlés avant expédition. Selon le pays d’achat, l’emballage peut comporter des mentions dans une autre langue européenne.'],
+    ['Puis-je payer à la livraison ?','Oui. Pour les produits en stock, tu paies uniquement à la réception. Pour une précommande, une avance d’au moins 50 % est demandée via WhatsApp.'],
+    ['Quels sont les délais de livraison ?','À Fès, livraison en 24 h. Dans les autres villes du Maroc, délai estimé de 24 à 48 h après confirmation.'],
+    ['Combien coûte la livraison ?','Fès : 20 DH. Autres villes : 35 DH. Livraison gratuite dès 600 DH d’achat.'],
+    ['Puis-je retourner un produit ?','Oui, sous 7 jours après réception, uniquement si le produit est non ouvert, non testé et non utilisé. Les frais de retour sont à ta charge et le remboursement suit le contrôle du produit.'],
+    ['Comment vous contacter ?','Sur WhatsApp, de 9h à 22h. WhatsApp est le canal de service client de BeautyByPND.']
+  ].map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))
+};
+
 export default function Faq(){
   return (
     <InfoPage
@@ -95,6 +108,7 @@ export default function Faq(){
       title="FAQ"
       intro="Tout ce qu’il faut savoir avant de commander : authenticité, livraison, paiement, retours et précommandes."
     >
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqSchema)}}/>
       <div className="divide-y divide-[#E8DFD2] overflow-hidden rounded-2xl border border-[#E8DFD2] bg-white">
         {faqs.map(item=>(
           <details key={item.q} className="group px-5 py-4 sm:px-6">

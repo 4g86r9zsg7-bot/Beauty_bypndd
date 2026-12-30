@@ -291,8 +291,19 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
     }));
   }
 
+  const breadcrumbLd={
+    '@context':'https://schema.org',
+    '@type':'BreadcrumbList',
+    itemListElement:[
+      {'@type':'ListItem',position:1,name:'Accueil',item:'https://beautybypnd.com'},
+      ...categoryTrail.map((category:any,index:number)=>({'@type':'ListItem',position:index+2,name:category.name,item:`https://beautybypnd.com/categorie/${category.slug}`})),
+      {'@type':'ListItem',position:categoryTrail.length+2,name:p.name,item:productUrl}
+    ]
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbLd).replace(/</g,'\\u003c')}}/>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

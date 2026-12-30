@@ -1,6 +1,7 @@
 import type {MetadataRoute} from 'next';
 import {supabase} from '@/lib/supabase';
 import {PRIORITY_BRAND_SLUGS} from '@/lib/brands';
+import {GUIDES} from '@/lib/guides';
 
 export const revalidate=3600;
 
@@ -27,6 +28,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     '/categorie/meilleures-ventes',
     '/categorie/precommandes',
     '/marques',
+    '/guides',
+    ...GUIDES.map(guide=>`/guides/${guide.slug}`),
     ...PRIORITY_BRAND_SLUGS.map(slug=>`/marque/${slug}`),
     '/offres',
     '/precommande-shein'
