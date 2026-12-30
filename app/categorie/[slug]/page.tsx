@@ -794,6 +794,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       <Suggestions
         title="Vous aimerez aussi"
         exclude={list.map((p: any) => p.id)}
+        inStockOnly
         limit={4}
       />
     </>
