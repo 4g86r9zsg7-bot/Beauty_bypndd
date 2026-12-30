@@ -35,7 +35,7 @@ export default function ProductCard({
   if(sold)badges.push({t:'Épuisé',c:'bg-white/95 text-ink'});
   if(arr)badges.push({t:'Arrivage',c:'bg-plum text-white'});
   if(pre)badges.push({t:'Précommande',c:'bg-plum text-white'});
-  if(!sold&&promo)badges.push({t:`PROMO -${off}%`,c:'bg-rose text-white'});
+  if(!sold&&promo)badges.push({t:`PROMO -${off}%`,c:'bg-plum text-white'});
   if(!sold&&p.is_bestseller)badges.push({t:'Best-seller',c:'bg-white/95 text-plum'});
   if(!sold&&p.is_new)badges.push({t:'Nouveau',c:'bg-white/95 text-plum'});
 
@@ -77,7 +77,7 @@ export default function ProductCard({
           </p>
 
           <div className="mt-2 flex min-h-[25px] flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className={`text-[15px] font-bold tracking-tight ${promo&&!sold?'text-rose':'text-plum'}`}>
+            <span className={`text-[15px] font-bold tracking-tight ${promo&&!sold?'text-plum':'text-plum'}`}>
               {differentPrices?'À partir de ':''}{eur(displayPrice)}
             </span>
             {promo&&(
@@ -103,7 +103,7 @@ export default function ProductCard({
         </Link>
       </div>
 
-      <div className="relative z-10 mt-auto min-h-[88px] pt-2 md:min-h-[88px]">
+      <div className="relative z-10 mt-auto min-h-[72px] pt-2 md:min-h-[72px]">
         <CardBuy p={p}/>
       </div>
       <HeartButton id={p.id}/>

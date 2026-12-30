@@ -110,7 +110,7 @@ export default function L({children}:{children:React.ReactNode}){
         <CartProvider>
           <div className="flex flex-col items-center justify-center gap-1 bg-[#0c0208] px-4 py-2.5 text-center text-white">
             <div className="flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] sm:tracking-[0.18em]">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EE6FB0" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6A15B" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/>
                 <circle cx="7" cy="17.5" r="1.8"/>
                 <circle cx="17" cy="17.5" r="1.8"/>
@@ -119,19 +119,19 @@ export default function L({children}:{children:React.ReactNode}){
             </div>
             <p className="text-[10px] tracking-[0.04em] text-white/85 sm:tracking-[0.08em]">
               <span className="whitespace-nowrap">Fès en 24h</span>
-              <span className="px-1 text-[#EE6FB0]">·</span>
+              <span className="px-1 text-[#C6A15B]">·</span>
               <span className="whitespace-nowrap">Autres villes en 24 à 48h</span>
-              <span className="px-1 text-[#EE6FB0]">·</span>
+              <span className="px-1 text-[#C6A15B]">·</span>
               <span className="whitespace-nowrap">Paiement à la livraison</span>
             </p>
           </div>
 
           <header className="relative z-[500] border-b border-white/10 bg-[#14040c]/95 text-white backdrop-blur">
-            <div className="mx-auto flex max-w-[1500px] items-center gap-2 px-4 py-3 lg:gap-6 lg:px-8">
+            <div className="mx-auto flex max-w-[1360px] items-center gap-2 px-4 py-3 lg:gap-6 lg:px-8">
               <SideMenu/>
               <Link href="/" className="mx-auto text-center leading-none lg:mx-0 lg:text-left">
                 <span className="block font-serif text-3xl italic text-white lg:text-4xl">beautybypnd</span>
-                <span className="mt-1 block whitespace-nowrap text-[8px] uppercase tracking-[0.3em] text-[#EE6FB0] lg:text-[10px]">L’élégance au féminin</span>
+                <span className="mt-1 block whitespace-nowrap text-[8px] uppercase tracking-[0.3em] text-[#C6A15B] lg:text-[10px]">L’élégance au féminin</span>
               </Link>
               <div className="hidden min-w-0 max-w-xl flex-1 lg:block">
                 <SearchBox compact headerStyle/>
@@ -146,13 +146,14 @@ export default function L({children}:{children:React.ReactNode}){
                   </svg>
                   <span className="hidden text-[10px] font-medium xl:inline">Se connecter</span>
                 </Link>
+                <Link href="/favoris" aria-label="Mes favoris" title="Mes favoris" className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10 hover:text-[#E5C27C]"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2.2 0 3.7 1.2 4.6 2.6h2.4C14.1 6.2 15.6 5 17.8 5c3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21Z" transform="scale(.92) translate(1 0)"/></svg></Link>
                 <CartLink/>
               </div>
             </div>
             <DesktopShopNav/>
           </header>
 
-          <main className="max-w-6xl mx-auto px-4 py-6">
+          <main className="mx-auto w-full max-w-[1360px] px-4 py-6 lg:px-8">
             {children}
           </main>
 
