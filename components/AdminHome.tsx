@@ -174,6 +174,11 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
     .sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime())
     .slice(0,5);
 
+  const todayStart=new Date();todayStart.setHours(0,0,0,0);
+  const todayOrders=orders.filter(o=>new Date(o.created_at)>=todayStart);
+  const cancelled=orders.filter(o=>o.status==='cancelled');
+  const urgentStock=[...out,...low.filter(p=>!out.some(x=>x.id===p.id))].sort((a,b)=>Number(b.sold||0)-Number(a.sold||0));
+
   const statusLabels:Record<string,string>={
     pending:'En attente',confirmed:'Confirmée',preparing:'En préparation',
     shipped:'Expédiée',delivered:'Livrée',cancelled:'Annulée'
@@ -265,6 +270,18 @@ export default function AdminHome({stats:s,go,editProduct,openOrder}:{
           Vue d’ensemble de votre boutique
         </p>
       </div>
+
+      <section className="rounded-2xl border border-[#EAD9C2] bg-[#FBF7F1] p-4 sm:p-5">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#A77B3C]">Lancement</p>
+        <h2 className="mt-1 font-serif text-xl text-plum">Aujourd’hui en un coup d’œil</h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div><p className="font-serif text-2xl text-plum">{todayOrders.length}</p><p className="text-[11px] text-ink/60">Commandes du jour</p></div>
+          <div><p className="font-serif text-2xl text-plum">{delivered.length}</p><p className="text-[11px] text-ink/60">Livrées au total</p></div>
+          <div><p className="font-serif text-2xl text-plum">{cancelled.length}</p><p className="text-[11px] text-ink/60">Annulées / refusées à distinguer</p></div>
+          <div><p className="font-serif text-2xl text-plum">{money(average)}</p><p className="text-[11px] text-ink/60">Panier moyen livré</p></div>
+        </div>
+        {urgentStock.length>0&&<p className="mt-4 text-xs text-ink/70">Stock urgent trié par ventes : <b className="text-plum">{urgentStock.slice(0,3).map(p=>p.name).join(' · ')}</b>{urgentStock.length>3?` · +${urgentStock.length-3}`:''}</p>}
+      </section>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <div className="rounded-2xl border border-sand bg-white p-4">

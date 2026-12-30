@@ -1678,6 +1678,13 @@ export default function Admin(){
               className="border p-2 uppercase"
             />
 
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={()=>setPf({code:'BIENVENUE10',kind:'percent',value:10,active:true,target_type:'all',excluded_product_ids:[],min_subtotal:'',first_order_only:true,max:''})} className="rounded-full border border-plum px-3 py-2 text-xs font-semibold text-plum">Modèle Bienvenue -10 %</button>
+              <button type="button" onClick={()=>setPf({code:'RETOUR10',kind:'percent',value:10,active:true,target_type:'all',excluded_product_ids:[],min_subtotal:'300',first_order_only:false,max:''})} className="rounded-full border border-plum px-3 py-2 text-xs font-semibold text-plum">Modèle Retour -10 % dès 300 DH</button>
+              <button type="button" onClick={()=>setPf({code:'CLUB15',kind:'percent',value:15,active:true,target_type:'all',excluded_product_ids:[],min_subtotal:'600',first_order_only:false,max:''})} className="rounded-full border border-plum px-3 py-2 text-xs font-semibold text-plum">Modèle Club -15 % dès 600 DH</button>
+            </div>
+            <p className="text-[11px] text-ink/55">Modèles préremplis seulement : vérifie dates, limites et marge avant d’enregistrer. Aucun code n’est créé automatiquement.</p>
+
             <div className="flex gap-2">
               <select
                 value={pf.kind}
