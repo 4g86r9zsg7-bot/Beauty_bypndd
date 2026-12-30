@@ -249,7 +249,8 @@ export default function ProductBuy({p}:{p:any}) {
   const [done,setDone]=useState(false);
   const [ack,setAck]=useState(false);
   const [descriptionExpanded,setDescriptionExpanded]=useState(false);
-  const productDescription=String(PRODUCT_CONTENT_OVERRIDES[p.slug]||p.description||'').trim();
+  const rawDescription=String(PRODUCT_CONTENT_OVERRIDES[p.slug]||p.description||'').trim();
+  const productDescription=rawDescription.length>=120?rawDescription:[rawDescription,'Produit sélectionné par BeautyByPND et contrôlé avant envoi. Pour la composition exacte, les précautions et le mode d’emploi, réfère-toi à l’emballage du produit. Une question avant de commander ? Écris-nous sur WhatsApp, on te conseille de 9 h à 22 h.'].filter(Boolean).join(' ');
   const productIngredients=String(p.ingredients??'').trim();
   const productBenefits=String(p.benefits??'').trim();
   const [expandedOptionGroups,setExpandedOptionGroups]=useState<Record<string,boolean>>({});

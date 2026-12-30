@@ -42,8 +42,9 @@ export default function ProductCardGallery({
           <ProductImage src={photos[active]} alt={active===0?name:''} className={`absolute inset-0 h-full w-full ${imageClass} ${sold?'opacity-60':''}`}/>
         </div>
       ):(
-        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#FCF4F6] to-white">
-          <span className="font-serif text-4xl text-plum/35">{String(name||'B').charAt(0)}</span>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#FBF7F1] via-[#F4EBDD] to-white px-4 text-center">
+          <span className="font-serif text-5xl text-[#C6A15B]">B</span>
+          <span className="text-[10px] uppercase tracking-[0.25em] text-plum/60">BeautyByPND</span>
         </div>
       )}
       {photos.length>1&&(
