@@ -106,18 +106,10 @@ export default function HomeShelves({groups,olderItems,picks}:{groups:Group[];ol
             href={group.href}
             items={group.items}
           />
-          {index===anchorIndex&&<HomePicks items={picks}/>}
+          
         </div>
       ))}
-      {selection.groups.length===0&&<HomePicks items={picks}/>}
-      {selection.older.length>0&&(
-        <Shelf
-          tone="anciens"
-          title="À redécouvrir"
-          href="/categorie/tous?sort=old"
-          items={selection.older}
-        />
-      )}
+      
     </div>
   );
 }

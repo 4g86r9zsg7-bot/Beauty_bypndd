@@ -191,7 +191,7 @@ export default async function Home(){
     return available&&Boolean(p.brand_id)?0:1;
   };
 
-  const groups=defs.filter(d=>['ventes','nouveautes','promo','coeur'].includes(d.tone)).map((d)=>{const i=defs.indexOf(d);return {
+  const groups=defs.filter(d=>['ventes','nouveautes','coeur'].includes(d.tone)).map((d)=>{const i=defs.indexOf(d);return {
     tone:d.tone,
     title:d.title,
     href:d.href,
@@ -311,7 +311,7 @@ export default async function Home(){
                 Précommande SHEIN
               </span>
               <span className="mt-2 block text-xs leading-relaxed text-white/75">
-                Collez votre panier, obtenez votre prix final en dirhams
+                Colle ton panier, obtiens ton prix final en dirhams
               </span>
               <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
                 Commander maintenant
