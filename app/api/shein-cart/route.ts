@@ -1,6 +1,8 @@
 
 import {NextResponse} from 'next/server';
 
+const UPSTREAM_TIMEOUT_MS=10000;
+
 export async function GET(req: Request) {
   try {
     const {searchParams} = new URL(req.url);
@@ -34,14 +36,24 @@ export async function GET(req: Request) {
 
     const response = await fetch(api.toString(), {
       cache: 'no-store',
-      headers: {Accept: 'application/json'}
+      headers: {Accept: 'application/json'},
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)
     });
 
-    const data = await response.json();
-
     if (!response.ok) {
+      // Ne jamais renvoyer le corps d'erreur du service tiers au client :
+      // il peut contenir des détails internes de ce service.
       return NextResponse.json(
-        {error: 'Le lecteur SHEIN a rencontré une erreur', details: data},
+        {error: 'Le lecteur SHEIN a rencontré une erreur, réessaie dans quelques minutes.'},
+        {status: 502}
+      );
+    }
+
+    const data = await response.json().catch(()=>null);
+
+    if (data===null) {
+      return NextResponse.json(
+        {error: 'Le lecteur SHEIN a renvoyé une réponse illisible, réessaie dans quelques minutes.'},
         {status: 502}
       );
     }
@@ -49,9 +61,12 @@ export async function GET(req: Request) {
     return NextResponse.json(data);
 
   } catch (error) {
+    const timedOut=error instanceof Error&&(error.name==='TimeoutError'||error.name==='AbortError');
     return NextResponse.json(
-      {error: 'Impossible de lire le panier SHEIN pour le moment.'},
-      {status: 500}
+      {error: timedOut
+        ? 'Le lecteur SHEIN met trop de temps à répondre, réessaie dans quelques minutes.'
+        : 'Impossible de lire le panier SHEIN pour le moment.'},
+      {status: timedOut?504:500}
     );
   }
 }
