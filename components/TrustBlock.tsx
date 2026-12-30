@@ -46,7 +46,7 @@ export default function TrustBlock({p,deliveryInfo}:{p:any;deliveryInfo?:any}){
     },
     {
       title:'Livraison et paiement',
-      content:<>{shippingText&&<span className="mb-1 block">{shippingText}.</span>}Paiement à la livraison. Livraison gratuite dès 600 DH. <Link href="/livraison" className="font-medium text-plum underline underline-offset-4">Voir les frais et conditions</Link>.</>
+      content:<>{shippingText&&<span className="mb-1 block">{shippingText}.</span>}Livraison gratuite dès 600 DH. <Link href="/livraison" className="font-medium text-plum underline underline-offset-4">Voir les frais et conditions</Link>.</>
     }
   ];
 

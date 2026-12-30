@@ -1022,7 +1022,7 @@ export default function ProductBuy({p}:{p:any}) {
         <section className="mt-5 rounded-2xl bg-[#14040c] p-5 text-white sm:p-6">
           <p className="text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">L’expérience BeautyByPND</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {[['Contrôlé avant envoi','Chaque commande est vérifiée avant expédition.'],['Paiement à la livraison','Tu paies à la réception, partout au Maroc.'],['Conseil WhatsApp','Une question ? On te répond de 9 h à 22 h.']].map(([t,b])=>(
+            {[['Contrôlé avant envoi','Chaque commande est vérifiée avant expédition.'],['Sélection soignée','Des marques choisies pour ton rituel beauté.'],['Conseil WhatsApp','Une question ? On te répond de 9 h à 22 h.']].map(([t,b])=>(
               <div key={t}><h3 className="font-serif text-base text-[#E9D8B4]">{t}</h3><p className="mt-1 text-xs leading-relaxed text-white/70">{b}</p></div>
             ))}
           </div>
