@@ -594,6 +594,10 @@ export default async function Cat({ params, searchParams }: PageProps) {
         </section>
       )}
 
+      <nav aria-label="Chercher par besoin" className="mt-5 flex gap-2 overflow-x-auto pb-1">
+        {[['Teint','/categorie/maquillage-teint'],['Lèvres','/categorie/tous?q=lip'],['Parfum','/categorie/parfums-brumes'],['K-Beauty','/categorie/korean-beauty'],['Corps','/categorie/soins-corps'],['Cadeau','/categorie/coffrets-cadeaux'],['Diagnostic','/diagnostic-beaute']].map(([label,href])=><Link key={label} href={href} className="shrink-0 rounded-full border border-[#E8DFD2] bg-white px-4 py-2 text-xs font-medium text-plum transition hover:border-[#C6A15B] hover:bg-[#FBF8F2]">{label}</Link>)}
+      </nav>
+
       {/* Barre filtres + tri */}
       <div className="relative z-20 mt-6 flex items-center justify-between gap-3 border-y border-sand py-3">
         <details className="group">
