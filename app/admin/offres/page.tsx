@@ -21,7 +21,7 @@ export default function Offres(){
   const load=async()=>{
     const [o,p]=await Promise.all([
       supabase.from('offers').select('*, offer_items(id,product_id,variant,qty)').order('created_at',{ascending:false}),
-      supabase.from('products').select('id,name,price,variants,active').eq('active',true).order('name'),
+      supabase.from('products').select('id,name,price,variants,active,stock,availability,sold').eq('active',true).order('name'),
     ]);
     if(o.error||p.error){
       const errors=[o.error&&'offres : '+o.error.message,p.error&&'produits : '+p.error.message].filter(Boolean);
@@ -106,6 +106,7 @@ export default function Offres(){
   async function del(o:any){if(!confirm(`Supprimer l’offre « ${o.title} » ?`))return;const {error}=await supabase.from('offers').delete().eq('id',o.id);setMsg(error?'Suppression impossible : '+error.message:'Offre supprimée.');if(!error)await load()}
   async function toggle(o:any){const {error}=await supabase.from('offers').update({active:!o.active}).eq('id',o.id);setMsg(error?'Modification impossible : '+error.message:(o.active?'Offre désactivée.':'Offre activée.'));if(!error)await load()}
 
+  const stockWarning=(it:any)=>{const p=pm.get(it.product_id);if(!p)return 'Produit introuvable';const v=vlist(p).find((x:any)=>x.name===it.variant);const stock=v?Number(v.stock||0):Number(p.stock||0);const status=v?.status||p.availability;if(status==='soldout'||stock<=0)return 'Épuisé : ne pas mettre en offre';if(stock===1)return '1 seule unité : offre risquée';return ''};
   const inp="w-full rounded-xl border border-sand bg-white px-3 py-2.5 text-sm";
   const hits=q.trim().length>=2?prods.filter((p:any)=>p.name.toLowerCase().includes(q.trim().toLowerCase())&&(vnames(p).length?vnames(p).some(v=>!items.some(i=>i.product_id===p.id&&i.variant===v)):!items.some(i=>i.product_id===p.id))).slice(0,8):[];
 
@@ -141,7 +142,7 @@ export default function Offres(){
         <input value={q} onChange={e=>setQ(e.target.value)} placeholder="Rechercher un produit à ajouter" className={`${inp} mt-1`}/>
         {hits.length>0&&<ul className="mt-1 divide-y divide-sand rounded-xl border border-sand">{hits.map((p:any)=><li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"><span className="min-w-0 flex-1 truncate text-sm">{p.name}</span><div className="flex shrink-0 flex-wrap gap-2"><button type="button" onClick={()=>addItem(p)} className="text-xs text-plum underline">{vnames(p).length?'Ajouter une couleur':'Ajouter'}</button>{isPack&&vnames(p).length>1&&<button type="button" onClick={()=>addAllVariants(p)} className="rounded-full bg-blush px-3 py-1.5 text-xs font-medium text-plum">Ajouter les {vnames(p).length} variantes</button>}</div></li>)}</ul>}
         <div className="mt-2 space-y-2">{items.map((it,i)=>{const p:any=pm.get(it.product_id);const vs=vnames(p);return <div key={`${it.product_id}-${it.variant||'default'}`} className="rounded-xl border border-sand p-3 text-sm">
-          <div className="flex items-start justify-between gap-2"><span className="font-medium">{p?.name||'Produit introuvable'}</span><button type="button" onClick={()=>setItems(items.filter((_,j)=>j!==i))} className="shrink-0 text-xs text-red-700 underline">Retirer</button></div>
+          <div className="flex items-start justify-between gap-2"><span className="font-medium">{p?.name||'Produit introuvable'}{stockWarning(it)&&<span className="mt-1 block rounded-lg bg-red-50 px-2 py-1 text-xs font-semibold text-red-700">{stockWarning(it)}</span>}</span><button type="button" onClick={()=>setItems(items.filter((_,j)=>j!==i))} className="shrink-0 text-xs text-red-700 underline">Retirer</button></div>
           {(isPack||isVariantDiscount)&&<div className="mt-2 flex flex-wrap items-center gap-2">
             {vs.length>0&&<select value={it.variant||''} onChange={e=>upItem(i,{variant:e.target.value||null})} className="rounded-lg border border-sand px-2 py-1.5">{vs.map(v=><option key={v} value={v}>{v}</option>)}</select>}
             {isPack&&<label className="flex items-center gap-1">Quantité<input type="number" min={1} value={it.qty} onChange={e=>upItem(i,{qty:Math.max(1,Number(e.target.value)||1)})} className="w-16 rounded-lg border border-sand px-2 py-1.5"/></label>}
