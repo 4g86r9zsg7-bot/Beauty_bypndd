@@ -165,10 +165,8 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
       .order('created_at', { ascending: false });
   }
 
-  const { data: pr } = await pq.limit(1);
-
   const img: string | undefined =
-    c?.image_url || pr?.[0]?.images?.[0];
+    c?.image_url || (await pq.limit(1)).data?.[0]?.images?.[0];
 
   const pageTitle = `${title} | BeautyByPND`;
   const hasFilters = Object.values(sp).some((value) => Boolean(value));
@@ -256,12 +254,15 @@ export default async function Cat({ params, searchParams }: PageProps) {
   // Recherche par mots : « parfum Laverne » doit trouver un produit dont
   // le nom contient « parfum » et dont la marque/source contient « Laverne »,
   // au lieu d'exiger la phrase complète dans un seul champ.
-  for (const term of searchTerms) {
+  const searchMatches = await Promise.all(searchTerms.map(async (term) => {
     const [bm, cm] = await Promise.all([
       supabase.from('brands').select('id').ilike('name', `%${term}%`),
       supabase.from('categories').select('id').ilike('name', `%${term}%`)
     ]);
+    return { term, bm, cm };
+  }));
 
+  for (const { term, bm, cm } of searchMatches) {
     const bi = (bm.data || []).map((x: any) => x.id);
     const ci = (cm.data || []).map((x: any) => x.id);
 
@@ -325,10 +326,12 @@ export default async function Cat({ params, searchParams }: PageProps) {
     brandProductsQuery = ids.length ? brandProductsQuery.in('brand_id', ids) : brandProductsQuery.eq('brand_id', '00000000-0000-0000-0000-000000000000');
   }
 
-  const [{ data }, { data: brandProducts }] = await Promise.all([
+  const needsBrandQuery = Boolean(sp.q || sp.brand || sp.availability || sp.stock || sp.min || sp.max || sp.range);
+  const [{ data }, brandResult] = await Promise.all([
     q,
-    brandProductsQuery
+    needsBrandQuery ? brandProductsQuery : Promise.resolve({ data: null })
   ]);
+  const brandProducts = brandResult.data || data;
 
   const rank = (p: any) => {
     const pre = p.availability === 'preorder';
