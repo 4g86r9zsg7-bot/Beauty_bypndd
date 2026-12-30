@@ -14,12 +14,12 @@ const links=[
 ];
 
 export default function DesktopShopNav(){
-  return <nav aria-label="Navigation principale" className="hidden bg-[#C6A15B] lg:block">
+  return <nav aria-label="Navigation principale" className="hidden border-y border-[#E8DCCB] bg-[#FBF7F1] lg:block">
     <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden 2xl:px-8">
       {links.map(item=><Link key={item.label} href={item.href}
-        className="group relative shrink-0 whitespace-nowrap py-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2A0A1B] transition-colors duration-200 hover:text-white 2xl:text-[11px]">
+        className="group relative shrink-0 whitespace-nowrap py-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#51283A] transition-colors duration-200 hover:text-[#A77B3C] 2xl:text-[11px]">
         {item.label}
-        <span className="absolute inset-x-0 bottom-2.5 h-px origin-left scale-x-0 bg-[#2A0A1B] transition-transform duration-200 group-hover:scale-x-100"/>
+        <span className="absolute inset-x-0 bottom-2.5 h-px origin-left scale-x-0 bg-[#C6A15B] transition-transform duration-200 group-hover:scale-x-100"/>
       </Link>)}
     </div>
   </nav>;
