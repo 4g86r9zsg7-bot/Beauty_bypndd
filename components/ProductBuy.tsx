@@ -677,7 +677,7 @@ export default function ProductBuy({p}:{p:any}) {
         {!needV&&mode!=='notify'&&(
           <div className="mt-3"><DeliveryEstimator compact/></div>
         )}
-        <p className="mt-3 text-xs leading-relaxed text-ink/65">Paiement à la livraison · <a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
+        <p className="mt-3 text-xs leading-relaxed text-ink/65"><a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
 
         {!needV&&(mode==='pre'||(pre&&mode==='cart'))&&(
           <div className={note}>
