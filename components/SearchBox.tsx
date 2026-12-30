@@ -13,7 +13,7 @@ const lab=(p:any)=>
   p.availability==='soldout'||(p.availability!=='preorder'&&p.availability!=='arrival'&&p.stock<=0)
     ?'Indisponible'
     :p.availability==='preorder'?'Précommande'
-    :p.availability==='arrival'?'Arrivage':'';
+    :p.availability==='arrival'?'Arrivage':'En stock';
 
 const norm=(s:any)=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 
@@ -226,8 +226,8 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
                 onClick={()=>setOpen(false)}
                 className="flex items-center gap-3 border-b border-sand px-3 py-3 active:bg-cream"
               >
-                <span className="h-16 w-12 shrink-0 overflow-hidden bg-sand">
-                  {p.images?.[0]&&<img src={p.images[0]} alt="" loading="lazy" className="h-full w-full bg-white object-contain"/>}
+                <span className="h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FBF7F1]">
+                  {p.images?.[0]&&<img src={`/api/image?url=${encodeURIComponent(p.images[0])}&w=128&q=70`} alt="" loading="lazy" className="h-full w-full object-contain"/>}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[10px] uppercase tracking-[0.18em] text-plum/70">{p.brands?.name}</span>
@@ -246,7 +246,7 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
           {!items.length&&!loading&&(
             <div className="px-4 py-6 text-center">
               <p className="font-serif text-lg text-plum">Aucun produit ne correspond à « {t} »</p>
-              <p className="mt-1 text-sm text-ink/60">Essayez une marque, une catégorie ou un autre mot.</p>
+              <p className="mt-1 text-sm text-ink/60">Essaie une marque, une catégorie ou un autre mot.</p>
             </div>
           )}
 
@@ -254,7 +254,7 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
             <Link
               href={`/categorie/tous?q=${encodeURIComponent(fuzzy?(items[0]?.name||t):t)}`}
               onClick={()=>setOpen(false)}
-              className="block px-4 py-3.5 text-center text-[11px] uppercase tracking-[0.18em] text-rose"
+              className="block px-4 py-3.5 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-plum underline decoration-[#C6A15B] underline-offset-4"
             >
               {fuzzy?'Voir les résultats proches':'Voir tous les résultats'}{total>items.length?` (${total})`:''}
             </Link>
