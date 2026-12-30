@@ -1,5 +1,5 @@
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import Link from 'next/link';
 import {CartProvider} from '@/lib/cart';
@@ -17,6 +17,8 @@ import {IG} from '@/lib/shop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import ConsentManager from '@/components/ConsentManager';
 import CookieSettingsButton from '@/components/CookieSettingsButton';
+
+export const viewport:Viewport={themeColor:'#2A0A1B'};
 
 export const metadata:Metadata={
   metadataBase:new URL('https://beautybypnd.com'),
