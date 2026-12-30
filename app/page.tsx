@@ -117,7 +117,7 @@ export default async function Home(){
     .or(`ends_at.is.null,ends_at.gt.${nowIso}`);
 
   const coffretsId=
-    cats.find((x:any)=>x.slug==='coffrets-cadeaux')?.id
+    cats.find((x:any)=>x.slug==='coffrets-et-packs')?.id
     ??'00000000-0000-0000-0000-000000000000';
 
   // Vitrines classées par priorité : nouveautés, bonnes affaires et disponibilité immédiate d'abord.
@@ -167,7 +167,7 @@ export default async function Home(){
     {
       tone:'cadeaux',
       title:'Coffrets cadeaux',
-      href:'/categorie/coffrets-cadeaux',
+      href:'/categorie/coffrets-et-packs',
       f:q=>q.eq('category_id',coffretsId).or('availability.is.null,availability.not.in.(arrival,preorder)')
     }
   ];
@@ -273,7 +273,7 @@ export default async function Home(){
           <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">Ton rituel, ton moment</h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">Teint naturel, parfum, corps ou idée cadeau : choisis ton envie, on te guide vers la sélection qui te ressemble.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-cadeaux']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
+            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-et-packs']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
           </div>
         </div>
       </section>
@@ -314,20 +314,20 @@ export default async function Home(){
 
           <Link
             href="/precommande-shein"
-            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#14040c] via-[#351126] to-[#501b37] p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-6 text-plum shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
           >
             <div className="relative z-10 max-w-[85%]">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-[#C6A15B]">
-                SHEIN
+              <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
+                Précommande
               </span>
-              <span className="mt-2 block font-serif text-2xl italic sm:text-3xl">
-                Précommande SHEIN
+              <span className="mt-2 block font-serif text-2xl sm:text-3xl">
+                Ton panier SHEIN, en dirhams
               </span>
-              <span className="mt-2 block text-xs leading-relaxed text-white/75">
-                Colle ton panier, obtiens ton prix final en dirhams
+              <span className="mt-2 block text-xs leading-relaxed text-ink/70">
+                Colle ton lien, on te confirme le prix final avant de commander.
               </span>
-              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
-                Commander maintenant
+              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">
+                Demander mon prix
               </span>
             </div>
             <span className="absolute -right-5 -bottom-8 font-serif text-8xl text-[#C6A15B]/15 transition duration-500 group-hover:scale-110">
