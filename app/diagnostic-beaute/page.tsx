@@ -6,7 +6,7 @@ const paths=[
  ['Parfum femme','Choisir selon budget, saison et intensité, sans se tromper.','/guides/choisir-parfum-femme-maroc','Choisir mon parfum'],
  ['Corps & bain','Mousse de douche, gommage, lait corporel et brume.','/guides/rituels-soin-corps-maison','Voir le rituel corps'],
  ['Petits prix','Mercadona, Deliplus et Action : les trouvailles utiles.','/guides/produits-mercadona-action-maroc','Voir les trouvailles'],
- ['Idée cadeau','Coffrets et duos prêts à offrir, paiement à la livraison.','/categorie/coffrets-cadeaux','Voir les coffrets'],
+ ['Idée cadeau','Coffrets et duos prêts à offrir, paiement à la livraison.','/categorie/coffrets-et-packs','Voir les coffrets'],
 ];
 export default function Page(){return <main className="mx-auto max-w-6xl px-4 py-10">
 <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-rose">Conseil BeautyByPND</p>

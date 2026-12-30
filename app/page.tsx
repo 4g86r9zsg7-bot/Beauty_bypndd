@@ -117,7 +117,7 @@ export default async function Home(){
     .or(`ends_at.is.null,ends_at.gt.${nowIso}`);
 
   const coffretsId=
-    cats.find((x:any)=>x.slug==='coffrets-cadeaux')?.id
+    cats.find((x:any)=>x.slug==='coffrets-et-packs')?.id
     ??'00000000-0000-0000-0000-000000000000';
 
   // Vitrines classées par priorité : nouveautés, bonnes affaires et disponibilité immédiate d'abord.
@@ -167,7 +167,7 @@ export default async function Home(){
     {
       tone:'cadeaux',
       title:'Coffrets cadeaux',
-      href:'/categorie/coffrets-cadeaux',
+      href:'/categorie/coffrets-et-packs',
       f:q=>q.eq('category_id',coffretsId).or('availability.is.null,availability.not.in.(arrival,preorder)')
     }
   ];
@@ -273,7 +273,7 @@ export default async function Home(){
           <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">Ton rituel, ton moment</h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">Teint naturel, parfum, corps ou idée cadeau : choisis ton envie, on te guide vers la sélection qui te ressemble.</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-cadeaux']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
+            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-et-packs']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
           </div>
         </div>
       </section>
