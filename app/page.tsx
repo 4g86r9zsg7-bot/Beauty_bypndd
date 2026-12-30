@@ -314,20 +314,20 @@ export default async function Home(){
 
           <Link
             href="/precommande-shein"
-            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#14040c] via-[#351126] to-[#501b37] p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-6 text-plum shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
           >
             <div className="relative z-10 max-w-[85%]">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-[#C6A15B]">
-                SHEIN
+              <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
+                Précommande
               </span>
-              <span className="mt-2 block font-serif text-2xl italic sm:text-3xl">
-                Précommande SHEIN
+              <span className="mt-2 block font-serif text-2xl sm:text-3xl">
+                Ton panier SHEIN, en dirhams
               </span>
-              <span className="mt-2 block text-xs leading-relaxed text-white/75">
-                Colle ton panier, obtiens ton prix final en dirhams
+              <span className="mt-2 block text-xs leading-relaxed text-ink/70">
+                Colle ton lien, on te confirme le prix final avant de commander.
               </span>
-              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
-                Commander maintenant
+              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">
+                Demander mon prix
               </span>
             </div>
             <span className="absolute -right-5 -bottom-8 font-serif text-8xl text-[#C6A15B]/15 transition duration-500 group-hover:scale-110">
