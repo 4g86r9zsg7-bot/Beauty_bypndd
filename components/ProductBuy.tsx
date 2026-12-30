@@ -381,8 +381,6 @@ export default function ProductBuy({p}:{p:any}) {
     ?{label:'Précommande',detail:`Délai estimé : ${PREORDER}`,tone:'amber',icon:'clock'}
     :mode==='notify'
     ?{label:'Épuisé',detail:'Actuellement indisponible',tone:'red',icon:'x'}
-    :(vst==='last'||(left!=null&&left>0&&left<=3))
-    ?{label:'Stock limité',detail:left!=null&&left>0?`Plus que ${left} en stock`:'Dernières pièces disponibles',tone:'amber',icon:'alert'}
     :{label:'En stock',detail:`Disponible immédiatement · livraison ${DELIVERY}`,tone:'green',icon:'check'};
 
   const label=(x:any)=>{

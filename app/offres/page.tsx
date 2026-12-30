@@ -305,7 +305,7 @@ export default async function Offres(){
 
                     {!o.ends_at&&rest!=null&&rest>0&&rest<=10&&(
                       <p className="mt-2 text-[9px] text-ink/60">
-                        Plus que {rest} disponible{rest>1?'s':''}
+                        Disponible
                       </p>
                     )}
 
@@ -447,7 +447,7 @@ export default async function Offres(){
 
                   {rest!=null&&rest<=10&&rest>0&&(
                     <p className="px-3 pt-2 text-[9px] text-[#8a6a22] sm:px-5">
-                      Plus que {rest} produit{rest>1?'s':''} offert{rest>1?'s':''} disponible{rest>1?'s':''}
+                      Produit offert disponible
                     </p>
                   )}
 
