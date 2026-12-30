@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {InfoLinks,InfoPage} from '@/components/InfoPage';
 import {WHATSAPP_DISPLAY,WHATSAPP_HOURS} from '@/lib/shop';
+import {jsonLd} from '@/lib/jsonld';
 
 export const metadata={
   title:'FAQ',
@@ -108,7 +109,7 @@ export default function Faq(){
       title="FAQ"
       intro="Tout ce qu’il faut savoir avant de commander : authenticité, livraison, paiement, retours et précommandes."
     >
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(faqSchema)}}/>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(faqSchema)}}/>
       <div className="divide-y divide-[#E8DFD2] overflow-hidden rounded-2xl border border-[#E8DFD2] bg-white">
         {faqs.map(item=>(
           <details key={item.q} className="group px-5 py-4 sm:px-6">
