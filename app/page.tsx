@@ -304,7 +304,7 @@ export default async function Home(){
             className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#14040c] via-[#351126] to-[#501b37] p-6 text-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
           >
             <div className="relative z-10 max-w-[85%]">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-[#EE6FB0]">
+              <span className="text-[10px] uppercase tracking-[0.3em] text-[#C6A15B]">
                 SHEIN
               </span>
               <span className="mt-2 block font-serif text-2xl italic sm:text-3xl">
@@ -313,14 +313,14 @@ export default async function Home(){
               <span className="mt-2 block text-xs leading-relaxed text-white/75">
                 Collez votre panier, obtenez votre prix final en dirhams
               </span>
-              <span className="mt-4 inline-block border-b border-[#EE6FB0] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
+              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-white">
                 Commander maintenant
               </span>
             </div>
-            <span className="absolute -right-5 -bottom-8 font-serif text-8xl text-[#EE6FB0]/15 transition duration-500 group-hover:scale-110">
+            <span className="absolute -right-5 -bottom-8 font-serif text-8xl text-[#C6A15B]/15 transition duration-500 group-hover:scale-110">
               ✧
             </span>
-            <span className="relative z-10 text-3xl text-[#EE6FB0] transition group-hover:translate-x-1">
+            <span className="relative z-10 text-3xl text-[#C6A15B] transition group-hover:translate-x-1">
               →
             </span>
           </Link>

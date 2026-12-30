@@ -295,6 +295,10 @@ export default async function Cat({ params, searchParams }: PageProps) {
     q = q.or('availability.eq.soldout,and(stock.lte.0,availability.is.null),and(stock.lte.0,availability.not.in.(arrival,preorder))');
   } else if (sp.stock) {
     q = q.neq('availability', 'soldout');
+  } else if (!sp.q) {
+    // Grande enseigne : le catalogue par défaut ne doit pas paraître vide.
+    // Les épuisés restent accessibles via le filtre explicite et leurs fiches SEO.
+    q = q.or('availability.in.(available,last,preorder,arrival),and(availability.is.null,stock.gt.0)');
   }
 
   const o = sp.sort;

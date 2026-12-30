@@ -43,7 +43,7 @@ export default function CardBuy({p}:{p:any}){
   const singleVariant=variants.length===1?variants[0]:null;
   const singleVariantSoldOut=singleVariant&&(singleVariant.status==='soldout'||(singleVariant.stock!=null&&Number(singleVariant.stock)<=0));
   if(hasV&&(!singleVariant||singleVariantSoldOut))return (
-    <Link href={href} className={`${base} border-rose bg-white text-plum hover:bg-rose hover:text-white`}>
+    <Link href={href} className={`${base} border-plum/30 bg-white text-plum hover:border-gold hover:bg-champagne/40`}>
       Choisir les options
     </Link>
   );
@@ -84,7 +84,7 @@ export default function CardBuy({p}:{p:any}){
           setOk(true);
           setTimeout(()=>setOk(false),1800);
         }}
-        className={`${base} mt-0 border-rose ${ok?'bg-plum':'bg-rose'} text-white shadow-sm hover:bg-plum disabled:opacity-40`}
+        className={`${base} mt-0 border-plum ${ok?'bg-gold text-deep':'bg-plum text-white'} shadow-sm hover:bg-deep disabled:opacity-40`}
       >
         {full
           ?'Stock maximum atteint'
@@ -97,7 +97,7 @@ export default function CardBuy({p}:{p:any}){
         type="button"
         disabled={full||busy}
         onClick={buyNow}
-        className={`${base} mt-0 border-plum bg-white text-plum hover:bg-plum hover:text-white disabled:opacity-40`}
+        className="block w-full py-1 text-center text-[10px] font-medium text-plum underline decoration-gold underline-offset-4 transition hover:text-deep disabled:opacity-40"
       >
         {busy?'Redirection…':'Acheter maintenant'}
       </button>

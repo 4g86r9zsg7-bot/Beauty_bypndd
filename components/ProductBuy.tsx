@@ -602,7 +602,7 @@ export default function ProductBuy({p}:{p:any}) {
           </a>
         ):(
           <a href="#avis" className="mt-4 inline-flex items-center gap-2 rounded-full border border-plum/15 bg-white px-3.5 py-2 text-xs text-plum transition hover:border-rose hover:bg-blush/20">
-            <Stars v={0} size={17}/>
+            <span aria-hidden="true" className="text-gold">✦</span>
             <span>Soyez la première personne à donner votre avis</span>
             <span aria-hidden="true" className="ml-1 text-[#98783b]">↓</span>
           </a>
@@ -675,6 +675,7 @@ export default function ProductBuy({p}:{p:any}) {
         {!needV&&mode!=='notify'&&(
           <div className="mt-3"><DeliveryEstimator compact/></div>
         )}
+        <p className="mt-3 text-xs leading-relaxed text-ink/65">Paiement à la livraison · Produits achetés en Europe · <a href="/retours" className="font-medium text-plum underline decoration-gold underline-offset-4">Retours sous conditions</a> · <a href="/authenticite" className="font-medium text-plum underline decoration-gold underline-offset-4">Authenticité</a></p>
 
         {!needV&&(mode==='pre'||(pre&&mode==='cart'))&&(
           <div className={note}>
