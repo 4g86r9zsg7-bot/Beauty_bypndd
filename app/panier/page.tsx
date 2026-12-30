@@ -159,7 +159,7 @@ export default function Panier(){
     :Math.min(...fees)===Math.max(...fees)
       ?eur(fees[0],cur)
       :`${eur(Math.min(...fees),cur)} à ${eur(Math.max(...fees),cur)} selon la ville`;
-  const totalLabel=feeKnown?'Total à payer':'Total hors livraison';
+  const totalLabel=feeKnown?'Total à payer':'Total avant livraison';
 
   const left=freeOver>0
     ?Math.max(0,freeOver-deliveryBase)
@@ -975,10 +975,10 @@ export default function Panier(){
 
                     <div>
                       <p className="text-sm font-semibold text-plum">
-                        Vos économies
+                        Tes économies
                       </p>
                       <p className="text-[11px] text-ink/55">
-                        Grâce à vos promotions et offres
+                        Grâce à tes promotions et offres
                       </p>
                     </div>
                   </div>
@@ -1037,7 +1037,7 @@ export default function Panier(){
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                   <input
                     aria-label="Code promotionnel"
-                    placeholder="Saisir votre code"
+                    placeholder="Saisir ton code"
                     value={f.promo}
                     disabled={hasOffer||promoBusy}
                     onChange={set('promo')}
@@ -1163,6 +1163,7 @@ export default function Panier(){
           <div className="min-w-0 flex-1">
             <p className="text-[10px] uppercase tracking-[0.14em] text-ink/50">{totalLabel}</p>
             <p className="truncate font-serif text-xl font-semibold text-plum">{eur(finalTotal,cur)}</p>
+            <p className="truncate text-[11px] text-ink/55">{feeKnown?(fee?`Livraison ${eur(fee,cur)} incluse`:'Livraison offerte'):'Livraison selon ta ville'}</p>
           </div>
           <button
             type="submit"
