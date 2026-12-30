@@ -1,37 +1,83 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import ts from 'typescript';
 
+const require=createRequire(import.meta.url);
 const read=(path)=>readFileSync(path,'utf8');
-const pkg=JSON.parse(read('package.json'));
+function loadTs(path){
+  const source=read(path);
+  const {outputText}=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}});
+  const mod={exports:{}};
+  new Function('module','exports','require','process','window','localStorage','CustomEvent',outputText)(
+    mod,mod.exports,require,process,globalThis.window,globalThis.localStorage,globalThis.CustomEvent);
+  return mod.exports;
+}
 
-test('commercial constants remain the validated values',()=>{
-  const shop=read('lib/shop.ts');
-  assert.match(shop,/FREE_SHIPPING_THRESHOLD=600/);
-  assert.match(shop,/WHATSAPP_NUMBER='34631276315'/);
-  assert.match(shop,/avance d’au moins 50 %/);
+test('commercial constants are the validated values',()=>{
+  const shop=loadTs('lib/shop.ts');
+  assert.equal(shop.FREE_SHIPPING_THRESHOLD,600);
+  assert.equal(shop.WHATSAPP_NUMBER,'34631276315');
+  assert.match(shop.PREORDER_ADVANCE,/50 %/);
+  assert.match(shop.DELIVERY,/Fès en 24 h/);
 });
 test('critical public routes exist',()=>{
   for(const route of ['app/page.tsx','app/panier/page.tsx','app/produit/[slug]/page.tsx','app/avis/page.tsx','app/guides/page.tsx','app/marques/page.tsx','app/confidentialite/page.tsx'])
     assert.equal(existsSync(route),true,route);
 });
-test('tracking remains consent and production gated',()=>{
-  const analytics=read('lib/consent.ts');
-  assert.match(analytics,/beautybypnd\.com/);
-  assert.match(analytics,/consent/i);
+test('tracking requires production host and accepted consent',()=>{
+  const store=new Map();
+  globalThis.localStorage={getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)};
+  globalThis.CustomEvent=class{constructor(type,init){this.type=type;this.detail=init?.detail;}};
+  let dispatched='';
+  globalThis.window={location:{hostname:'preview.vercel.app'},dispatchEvent:e=>{dispatched=e.detail;}};
+  const consent=loadTs('lib/consent.ts');
+  assert.equal(consent.canTrack(),false);
+  globalThis.window.location.hostname='beautybypnd.com';
+  assert.equal(consent.canTrack(),false);
+  consent.setConsent('accepted');
+  assert.equal(dispatched,'accepted');
+  assert.equal(consent.canTrack(),true);
+  consent.setConsent('refused');
+  assert.equal(consent.canTrack(),false);
 });
-test('image proxy keeps an allowlist and cache policy',()=>{
-  const route=read('app/api/image/route.ts');
-  assert.match(route,/ALLOWED|allowlist/i);
-  assert.match(route,/max-age=2592000/);
-  assert.match(route,/image\/webp/);
+test('image loader routes external images and preserves local assets',()=>{
+  const loader=loadTs('lib/imageLoader.ts').default;
+  assert.equal(loader({src:'/logo.png',width:390}),'/logo.png');
+  const url=new URL(loader({src:'https://cdn.shopify.com/a.jpg',width:390,quality:80}),'https://beautybypnd.com');
+  assert.equal(url.pathname,'/api/image');
+  assert.equal(url.searchParams.get('url'),'https://cdn.shopify.com/a.jpg');
+  assert.equal(url.searchParams.get('w'),'390');
+  assert.equal(url.searchParams.get('q'),'80');
 });
-test('unused shein-cart package is not installed',()=>{
+test('image proxy rejects invalid, non-allowlisted and bad-width requests before network',async()=>{
+  const route=loadTs('app/api/image/route.ts');
+  assert.equal((await route.GET(new Request('https://beautybypnd.com/api/image?url=not-a-url&w=390'))).status,400);
+  assert.equal((await route.GET(new Request('https://beautybypnd.com/api/image?url='+encodeURIComponent('https://example.com/a.jpg')+'&w=390'))).status,403);
+  assert.equal((await route.GET(new Request('https://beautybypnd.com/api/image?url='+encodeURIComponent('https://cdn.shopify.com/a.jpg')+'&w=999'))).status,403);
+});
+test('shein-cart package is absent from manifest and lockfile',()=>{
+  const pkg=JSON.parse(read('package.json'));
+  const lock=JSON.parse(read('package-lock.json'));
   assert.equal(pkg.dependencies['shein-cart'],undefined);
+  assert.equal(lock.packages['node_modules/shein-cart'],undefined);
+  assert.doesNotMatch(read('app/api/shein-cart/route.ts'),/from ['"]shein-cart['"]/);
 });
-test('www redirect and security headers stay configured',()=>{
-  const config=read('next.config.js');
-  assert.match(config,/www\.beautybypnd\.com/);
-  assert.match(config,/X-Content-Type-Options/);
-  assert.match(config,/poweredByHeader:\s*false/);
+test('Next config behavior: www redirect, headers, no powered-by',async()=>{
+  const config=require('../next.config.js');
+  assert.equal(config.poweredByHeader,false);
+  const redirects=await config.redirects();
+  assert.deepEqual(redirects[0].has,[{type:'host',value:'www.beautybypnd.com'}]);
+  assert.equal(redirects[0].destination,'https://beautybypnd.com/:path*');
+  assert.equal(redirects[0].permanent,true);
+  const headers=(await config.headers())[0].headers;
+  assert.ok(headers.some(h=>h.key==='X-Content-Type-Options'&&h.value==='nosniff'));
+  assert.ok(headers.some(h=>h.key==='Permissions-Policy'));
+});
+test('env example contains names only, no assigned values',()=>{
+  for(const line of read('.env.example').split('\n')){
+    if(!line||line.startsWith('#'))continue;
+    assert.match(line,/^[A-Z0-9_]+=$/);
+  }
 });
