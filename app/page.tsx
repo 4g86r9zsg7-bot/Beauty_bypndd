@@ -11,6 +11,9 @@ import PersonalizedPromo from '@/components/PersonalizedPromo';
 import HomeTrust from '@/components/HomeTrust';
 import {brandSlug} from '@/lib/brands';
 import HomeReviews from '@/components/HomeReviews';
+import {WHATSAPP_MOROCCO,waLink,IG,TIKTOK,FREE_SHIPPING_THRESHOLD} from '@/lib/shop';
+import DeliveryEstimator from '@/components/DeliveryEstimator';
+import {GiftBudgets,RoutineQuiz,RecentlyViewedHome} from '@/components/HomeExtras';
 
 export const revalidate=30;
 
@@ -132,13 +135,13 @@ export default async function Home(){
       tone:'nouveautes',
       title:'Nouveautés',
       href:'/categorie/nouveautes',
-      f:q=>q.eq('is_new',true).or('availability.is.null,availability.not.in.(arrival,preorder)')
+      f:q=>q.eq('is_new',true).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'promo',
-      title:'Promotions et bonnes affaires',
-      href:'/categorie/promotions',
-      f:q=>q.not('old_price','is',null).or('availability.is.null,availability.not.in.(arrival,preorder)')
+      title:'Offres et packs',
+      href:'/offres',
+      f:q=>q.not('old_price','is',null).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
     {
       tone:'coeur',
@@ -194,7 +197,7 @@ export default async function Home(){
     return available&&Boolean(p.brand_id)?0:1;
   };
 
-  const groups=defs.filter(d=>['ventes','nouveautes','coeur'].includes(d.tone)).map((d)=>{const i=defs.indexOf(d);return {
+  const groups=defs.filter(d=>['ventes','nouveautes','promo'].includes(d.tone)).map((d)=>{const i=defs.indexOf(d);return {
     tone:d.tone,
     title:d.title,
     href:d.href,
@@ -251,6 +254,36 @@ export default async function Home(){
       :'Une belle découverte disponible en stock'
   }));
 
+  const {data:inStockBrandRows}=await supabase.from('products')
+    .select('brand_id')
+    .eq('active',true)
+    .gt('stock',0)
+    .not('brand_id','is',null)
+    .limit(1000);
+  const inStockBrandIds=new Set((inStockBrandRows||[]).map((r:any)=>r.brand_id));
+  const stockedBrands=displayBrands.filter((x:any)=>inStockBrandIds.has(x.id));
+  const homeDisplayBrands=stockedBrands.length?stockedBrands:displayBrands;
+
+  const categoryPills=[['maquillage','Maquillage'],['soins-visage','Soins'],['cheveux','Cheveux'],['parfums-brumes','Parfums'],['soins-corps','Corps'],['mode','Mode']]
+    .map(([slug,label])=>{const cat=cats.find((x:any)=>x.slug===slug);return cat?{slug,label}:null;})
+    .filter(Boolean) as {slug:string;label:string}[];
+  const pills=categoryPills.length?categoryPills:top.slice(0,6).map((x:any)=>({slug:x.slug,label:x.name}));
+
+
+  const {data:poolData}=await supabase.from('products')
+    .select('id,name,slug,price,old_price,images,variants,availability,stock,is_bestseller,is_new,featured,source_name,commercial_range,created_at,category_id,brand_id,brands(name)')
+    .eq('active',true)
+    .gt('stock',0)
+    .or('availability.in.(available,last),availability.is.null')
+    .order('created_at',{ascending:false})
+    .limit(500);
+  const catSlugById=new Map(cats.map((x:any)=>[x.id,x.slug]));
+  const homePool=(poolData||[]).map((p:any)=>({...p,categorySlug:catSlugById.get(p.category_id)||''}));
+  const restockGroup={tone:'immediat',title:'Récemment réassortis ou ajoutés',href:'/categorie/tous',items:homePool.slice(0,24)};
+
+
+  const shelf=(tone:string)=>groups.filter(g=>g.tone===tone);
+
   return (
     <>
       <div className="home-bleed">
@@ -262,88 +295,40 @@ export default async function Home(){
           .map((id:string)=>promoProductRows.find((product:any)=>product.id===id)?.name)
           .filter(Boolean)
       }))}/>
+      {/* 1. Hero actuel, inchangé */}
       <Hero/>
       <MobileShopNav/>
 
-      {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
-      <HomeShelves groups={groups} olderItems={olderItems} picks={homePicks}/>
-      <section className="mx-auto mt-8 w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
-        <div className="overflow-hidden rounded-[2rem] bg-[#14040c] px-6 py-10 text-white sm:px-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-[#C6A15B]">Ton rituel beauté</p>
-          <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">Ton rituel, ton moment</h2>
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">Teint naturel, parfum, corps ou idée cadeau : choisis ton envie, on te guide vers la sélection qui te ressemble.</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-et-packs']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
-          </div>
+      {/* 2. Bandeau confiance */}
+      <section aria-label="Paiement et livraison" className="mx-auto mt-4 w-full max-w-6xl px-4">
+        <div className="rounded-2xl bg-plum px-5 py-4 text-center text-white">
+          <p className="text-sm font-semibold sm:text-base">Paiement à la livraison · Livraison 24–48 h</p>
+          <p className="mt-1 text-xs text-white/80">Livraison offerte dès {FREE_SHIPPING_THRESHOLD} DH · Fès en 24 h</p>
         </div>
       </section>
-      <HomeReviews list={homeReviews}/>
 
-      <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
+      {/* 3. Catégories */}
+      {pills.length>0&&(
+        <nav aria-label="Catégories" className="mx-auto mt-5 w-full max-w-6xl px-4">
+          <ul className="flex flex-wrap justify-center gap-2">
+            {pills.map((c:any)=>(
+              <li key={c.slug}>
+                <Link href={`/categorie/${c.slug}`} className="block rounded-full border border-[#E8DFD2] bg-white px-5 py-2.5 text-sm font-semibold text-plum shadow-sm transition hover:border-rose hover:text-rose">
+                  {c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
-        {/* OFFRES ET PRECOMMANDES */}
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
+      <RecentlyViewedHome/>
 
-          {(offerCount||0)>0&&(
-            <Link
-              href="/offres"
-              className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#FFFEFC] via-white to-[#F3EBDD] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="relative z-10 max-w-[85%]">
-                <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
-                  Offres exclusives
-                </span>
-                <span className="mt-2 block font-serif text-2xl text-plum sm:text-3xl">
-                  Packs &amp; Offres exclusives
-                </span>
-                <span className="mt-2 block text-xs leading-relaxed text-ink/70">
-                  Des sélections à prix avantageux, pour une durée limitée
-                </span>
-                <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">
-                  Découvrir les offres
-                </span>
-              </div>
-              <span className="absolute -right-5 -bottom-8 font-serif text-8xl text-[#C6A15B]/15 transition duration-500 group-hover:scale-110">
-                ✧
-              </span>
-              <span className="relative z-10 text-3xl text-[#C6A15B] transition group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          )}
+      {/* 4. Meilleures ventes, en stock uniquement */}
+      <HomeShelves groups={shelf('ventes')} olderItems={[]} picks={homePicks}/>
 
-          <Link
-            href="/precommande-shein"
-            className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-6 text-plum shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="relative z-10 max-w-[85%]">
-              <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">
-                Précommande
-              </span>
-              <span className="mt-2 block font-serif text-2xl sm:text-3xl">
-                Ton panier SHEIN, en dirhams
-              </span>
-              <span className="mt-2 block text-xs leading-relaxed text-ink/70">
-                Colle ton lien, on te confirme le prix final avant de commander.
-              </span>
-              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">
-                Demander mon prix
-              </span>
-            </div>
-            <span className="absolute -right-5 -bottom-8 font-serif text-8xl text-[#C6A15B]/15 transition duration-500 group-hover:scale-110">
-              ✧
-            </span>
-            <span className="relative z-10 text-3xl text-[#C6A15B] transition group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
-
-        </div>
-
-      </main>
-
-      {/* MARQUES : bandeau compact, défilement horizontal */}
-      {displayBrands.length>0&&(
+      {/* 5. Marques populaires avec produits en stock */}
+      {homeDisplayBrands.length>0&&(
         <section id="marques" className="relative left-1/2 mt-7 w-screen -translate-x-1/2 overflow-hidden border-y border-[#E8DFD2] bg-gradient-to-r from-white via-[#FBF8F2] to-white py-4 sm:py-5">
           <div className="mx-auto max-w-6xl px-4">
             <div className="flex items-center justify-between gap-3">
@@ -357,10 +342,10 @@ export default async function Home(){
             </div>
             <div className="-mx-4 mt-3 overflow-hidden" aria-label="Défilement des marques">
               <div className="brands-ticker-track flex w-max items-center gap-2 px-4">
-                {[...displayBrands,...displayBrands].map((x:any,i:number)=>(
+                {[...homeDisplayBrands,...homeDisplayBrands].map((x:any,i:number)=>(
                   <Link key={x.id+'-'+i} href={`/marque/${brandSlug(x.name||'')}`} aria-label={x.name}
-                    tabIndex={i>=displayBrands.length?-1:0}
-                    aria-hidden={i>=displayBrands.length}
+                    tabIndex={i>=homeDisplayBrands.length?-1:0}
+                    aria-hidden={i>=homeDisplayBrands.length}
                     className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#E8DFD2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
                     <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
                       {x.name}
@@ -373,8 +358,118 @@ export default async function Home(){
         </section>
       )}
 
+      {/* 6. Nouveautés / arrivages, en stock */}
+      <HomeShelves groups={shelf('nouveautes')} olderItems={[]} picks={homePicks}/>
 
-      <section className="mx-auto mb-10 max-w-6xl px-4"><div className="rounded-3xl bg-[#FBF2F6] px-5 py-7 text-center sm:px-8"><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Nouveautés et retours en stock</p><h2 className="mt-2 font-serif text-3xl text-plum">Club BeautyByPND</h2><p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Choisis tes marques préférées et reçois seulement les nouveautés qui t’intéressent sur WhatsApp. Sans spam, arrêt à tout moment avec STOP.</p><Link href="/club-beauty" className="mt-5 inline-block rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white">Je choisis mes alertes</Link></div></section>
+      {/* Retours en stock : réassorts/ajouts récents en stock, étiquetés honnêtement */}
+      <HomeShelves groups={[restockGroup]} olderItems={[]} picks={homePicks}/>
+      <p className="mx-auto -mt-2 w-full max-w-6xl px-4 text-center text-xs text-ink/60">Un produit épuisé te manque ? Ouvre sa fiche et active « Me prévenir du retour en stock », ou écris-nous sur WhatsApp.</p>
+
+      {/* 7. Offres et packs, vers la livraison gratuite dès 600 DH */}
+      <section aria-label="Livraison offerte" className="mx-auto mt-8 w-full max-w-6xl px-4">
+        <div className="rounded-3xl bg-[#FBF2F6] px-5 py-6 text-center sm:px-8">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Offres et packs</p>
+          <h2 className="mt-2 font-serif text-2xl text-plum sm:text-3xl">Livraison offerte dès {FREE_SHIPPING_THRESHOLD} DH</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Compose ton panier avec les offres du moment et les packs : dès {FREE_SHIPPING_THRESHOLD} DH, la livraison est pour nous, partout au Maroc.</p>
+        </div>
+      </section>
+      <HomeShelves groups={shelf('promo')} olderItems={[]} picks={homePicks}/>
+
+      <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
+        <div className="mt-7 grid gap-4 md:grid-cols-2">
+          {(offerCount||0)>0&&(
+            <Link href="/offres" className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#FFFEFC] via-white to-[#F3EBDD] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <div className="relative z-10 max-w-[85%]">
+                <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">Offres exclusives</span>
+                <span className="mt-2 block font-serif text-2xl text-plum sm:text-3xl">Packs &amp; Offres exclusives</span>
+                <span className="mt-2 block text-xs leading-relaxed text-ink/70">Des sélections à prix avantageux, pour une durée limitée</span>
+                <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">Découvrir les offres</span>
+              </div>
+              <span className="relative z-10 text-3xl text-[#C6A15B] transition group-hover:translate-x-1">→</span>
+            </Link>
+          )}
+          <Link href="/precommande-shein" className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-6 text-plum shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <div className="relative z-10 max-w-[85%]">
+              <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">Précommande</span>
+              <span className="mt-2 block font-serif text-2xl sm:text-3xl">Ton panier SHEIN, en dirhams</span>
+              <span className="mt-2 block text-xs leading-relaxed text-ink/70">Colle ton lien, on te confirme le prix final avant de commander.</span>
+              <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">Demander mon prix</span>
+            </div>
+            <span className="relative z-10 text-3xl text-[#C6A15B] transition group-hover:translate-x-1">→</span>
+          </Link>
+        </div>
+      </main>
+
+      <GiftBudgets pool={homePool}/>
+
+      {/* 8. Ton rituel, ton moment (existant) */}
+      <section className="mx-auto mt-8 w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
+        <div className="overflow-hidden rounded-[2rem] bg-[#14040c] px-6 py-10 text-white sm:px-10">
+          <p className="text-[10px] uppercase tracking-[0.3em] text-[#C6A15B]">Ton rituel beauté</p>
+          <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight sm:text-5xl">Ton rituel, ton moment</h2>
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/75">Teint naturel, parfum, corps ou idée cadeau : choisis ton envie, on te guide vers la sélection qui te ressemble.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            {[['Teint naturel','/guides/maquillage-teint-naturel'],['Parfum','/guides/choisir-parfum-femme-maroc'],['Corps & bain','/guides/rituels-soin-corps-maison'],['Idée cadeau','/categorie/coffrets-et-packs']].map(([label,href])=><Link key={label} href={href} className="rounded-full border border-white/25 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition hover:border-[#C6A15B] hover:text-[#C6A15B]">{label}</Link>)}
+          </div>
+        </div>
+      </section>
+
+      <RoutineQuiz pool={homePool}/>
+
+      {/* 9. Avis clientes vérifiés */}
+      <div className="mx-auto mt-8 w-full max-w-6xl px-4">
+        <HomeReviews list={homeReviews}/>
+      </div>
+
+      {/* 10. Comment commander */}
+      <section aria-label="Comment commander" className="mx-auto mt-10 w-full max-w-6xl px-4">
+        <p className="text-center text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Simple et rapide</p>
+        <h2 className="mt-2 text-center font-serif text-3xl text-plum">Comment commander</h2>
+        <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+          {[['1','Choisis tes produits','Sur le site, parmi les produits en stock'],['2','Confirme ta commande','Nom, téléphone et ville, c’est tout'],['3','Paie à la livraison','Fès en 24 h · autres villes en 24 à 48 h']].map(([n,title,text])=>(
+            <li key={n} className="rounded-2xl border border-[#F0E4E8] bg-white p-5 shadow-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose text-sm font-bold text-white">{n}</span>
+              <p className="mt-3 font-semibold text-plum">{title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink/70">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <a href={waLink(WHATSAPP_MOROCCO.number,'Bonjour BeautyByPND, je veux passer une commande.')} target="_blank" rel="noreferrer" className="mt-5 block rounded-full bg-[#1FA855] px-6 py-3.5 text-center text-sm font-semibold text-white transition hover:brightness-110">
+          Commander sur WhatsApp
+        </a>
+        <div className="mt-5"><DeliveryEstimator/></div>
+      </section>
+
+      {/* 11. Instagram / TikTok */}
+      <section aria-label="Nos réseaux" className="mx-auto mt-6 grid w-full max-w-6xl gap-3 px-4 sm:grid-cols-2">
+        <a href={IG} target="_blank" rel="noreferrer" className="rounded-2xl bg-[#14040c] px-5 py-5 text-center text-white transition hover:brightness-150">
+          <span className="block font-serif text-xl">Instagram</span>
+          <span className="mt-1 block text-sm text-white/70">@beauty_bypndd</span>
+        </a>
+        <a href={TIKTOK} target="_blank" rel="noreferrer" className="rounded-2xl bg-[#14040c] px-5 py-5 text-center text-white transition hover:brightness-150">
+          <span className="block font-serif text-xl">TikTok</span>
+          <span className="mt-1 block text-sm text-white/70">@beauty_bypnd</span>
+        </a>
+      </section>
+
+      {/* Guides */}
+      <section aria-label="Guides beauté" className="mx-auto mt-10 w-full max-w-6xl px-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Conseils BeautyByPND</p>
+        <h2 className="mt-2 font-serif text-3xl text-plum">Nos guides</h2>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {[['Choisir sa teinte','Fond de teint, gloss et blush sans se tromper','/guides/choisir-sa-teinte'],['Produits authentiques','D’où vient notre stock et comment on le contrôle','/guides/authenticite-produits'],['Délais par ville','Fès 24 h, autres villes 24 à 48 h, offerte dès 600 DH','/guides/delais-livraison-villes']].map(([title,text,href])=>(
+            <Link key={href} href={href} className="rounded-2xl border border-[#eadde2] bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-[#C6A15B]/70">
+              <p className="font-serif text-xl text-plum">{title}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/65">{text}</p>
+              <span className="mt-3 inline-block text-sm font-semibold text-rose">Lire le guide →</span>
+            </Link>
+          ))}
+        </div>
+        <Link href="/guides" className="mt-4 inline-block text-sm font-semibold text-plum underline underline-offset-4">Tous les guides</Link>
+      </section>
+
+      {/* 12. Club BeautyByPND (existant) */}
+      <section className="mx-auto mb-10 mt-8 max-w-6xl px-4"><div className="rounded-3xl bg-[#FBF2F6] px-5 py-7 text-center sm:px-8"><p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Nouveautés et retours en stock</p><h2 className="mt-2 font-serif text-3xl text-plum">Club BeautyByPND</h2><p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Choisis tes marques préférées et reçois seulement les nouveautés qui t’intéressent sur WhatsApp. Sans spam, arrêt à tout moment avec STOP.</p><Link href="/club-beauty" className="mt-5 inline-block rounded-full bg-plum px-6 py-3 text-sm font-semibold text-white">Je choisis mes alertes</Link></div></section>
       <HomeTrust/>
       </div>
 

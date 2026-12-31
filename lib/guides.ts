@@ -64,6 +64,46 @@ export const GUIDES:Guide[]=[
   {title:'Demander une photo réelle',body:'Si une référence précise t’intéresse, demande une photo du stock sur WhatsApp pour confirmer format et variante avant commande.'}
  ],
  faq:[{q:'Les produits sont-ils achetés en Europe ?',a:'Oui, BeautyByPND achète son stock en Europe puis contrôle les produits avant expédition.'},{q:'La livraison est-elle gratuite ?',a:'Elle est gratuite dès 600 DH d’achat. Sinon, Fès est à 20 DH et les autres villes à 35 DH.'}]
+},
+{
+ slug:'choisir-sa-teinte',title:'Choisir sa teinte : fond de teint, gloss et blush',
+ description:'Sous-ton, lumière du jour et test sur la mâchoire : guide BeautyByPND pour choisir la bonne teinte de fond de teint, gloss ou blush, livré au Maroc.',
+ intro:'La bonne teinte est celle qui se fond dans ta peau sans la griser ni la faire paraître orange. Le secret : tester au bon endroit, à la bonne lumière, et connaître ton sous-ton.',
+ brandSlugs:['kiko-milano','nyx','e-l-f'],keywords:['teint','gloss','blush','foundation','lipgloss','poudre'],categorySlugs:['maquillage','maquillage-teint'],links:[{label:'Maquillage',href:'/categorie/maquillage'},{label:'Maquillage teint',href:'/categorie/maquillage-teint'},{label:'KIKO MILANO au Maroc',href:'/marque/kiko-milano'}],
+ sections:[
+  {title:'Trouver ton sous-ton',body:'Regarde les veines de ton poignet à la lumière du jour : plutôt bleues, ton sous-ton est froid ; plutôt vertes, il est chaud ; entre les deux, il est neutre. Les bijoux dorés flattent souvent les sous-tons chauds, l’argenté les froids.'},
+  {title:'Tester au bon endroit',body:'Pour un fond de teint, teste sur la mâchoire, jamais sur la main. La bonne teinte disparaît dans la peau. Pour un gloss ou un rouge, compare la teinte à la couleur naturelle de tes lèvres : un ton au-dessus donne un résultat naturel.'},
+  {title:'Attention à la lumière',body:'Les néons de magasin faussent tout. Si possible, vérifie la teinte près d’une fenêtre. Et laisse le produit poser quelques minutes : certains fonds de teint foncent légèrement en séchant.'},
+  {title:'Hésitation entre deux teintes ?',body:'Envoie-nous une photo de ton visage à la lumière du jour, sans filtre, sur WhatsApp : on te dira laquelle des deux teintes disponibles ira le mieux à ton teint.'}
+ ],
+ faq:[{q:'Et si la teinte ne me va pas ?',a:'Les retours sont possibles sous conditions pour les produits non ouverts et non utilisés. Écris-nous avant d’ouvrir le produit si tu as un doute.'},{q:'Les teintes en photo sont-elles fidèles ?',a:'Les photos donnent une idée proche, mais l’écran peut légèrement changer la couleur. C’est pour ça qu’on peut te conseiller sur WhatsApp avant commande.'}]
+},
+{
+ slug:'authenticite-produits',title:'Produits authentiques : comment BeautyByPND contrôle son stock',
+ description:'D’où viennent les produits BeautyByPND, comment ils sont contrôlés avant expédition au Maroc, et quoi vérifier à la réception.',
+ intro:'BeautyByPND achète son stock en Europe, le fait acheminer au Maroc et contrôle chaque produit avant expédition. Voici concrètement ce que ça veut dire pour ta commande.',
+ brandSlugs:[],keywords:['authentique','original','importé'],categorySlugs:['maquillage','soins-visage','parfums-brumes'],links:[{label:'Notre page authenticité',href:'/authenticite'},{label:'Avis clientes',href:'/avis'},{label:'Livraison et retours',href:'/livraison'}],
+ sections:[
+  {title:'D’où vient le stock',body:'Les produits sont achetés en Europe, en boutique ou chez des distributeurs, puis transportés au Maroc. L’emballage peut donc comporter des mentions en espagnol, anglais ou autre langue européenne selon le pays d’achat : c’est normal et c’est même un signe d’origine.'},
+  {title:'Contrôle avant expédition',body:'Avant l’envoi, chaque article est vérifié : emballage, scellé quand il existe, teinte et format commandés. Si un produit ne correspond pas à la fiche, on te contacte avant d’expédier plutôt que de te l’envoyer tel quel.'},
+  {title:'À vérifier à la réception',body:'À l’arrivée du colis, vérifie que le produit, la teinte et le format correspondent à ta commande, et que l’emballage est intact. Tu paies à la livraison : en cas de souci visible, signale-le-nous tout de suite sur WhatsApp.'},
+  {title:'Un doute sur un produit ?',body:'Demande-nous une photo réelle du stock avant de commander. On préfère confirmer ensemble plutôt que tu reçoives un produit qui ne te convient pas.'}
+ ],
+ faq:[{q:'Pourquoi l’emballage n’est-il pas en français ?',a:'Parce que le produit a été acheté dans un pays européen : les mentions sont dans la langue de ce marché. Le produit reste le même.'},{q:'Puis-je retourner un produit ?',a:'Oui, sous conditions, pour les produits non ouverts et non utilisés. Les détails sont sur la page retours.'}]
+},
+{
+ slug:'delais-livraison-villes',title:'Délais de livraison par ville au Maroc',
+ description:'Fès en 24 h, autres villes en 24 à 48 h, livraison offerte dès 600 DH et paiement à la livraison : les délais BeautyByPND expliqués simplement.',
+ intro:'BeautyByPND expédie depuis Fès, partout au Maroc, avec paiement à la livraison. Voici les délais et tarifs exacts, sans surprise au moment de payer.',
+ brandSlugs:[],keywords:['livraison','délai','fès','casablanca','rabat'],categorySlugs:['maquillage','soins-visage','parfums-brumes'],links:[{label:'Page livraison',href:'/livraison'},{label:'Questions fréquentes',href:'/faq'},{label:'Nous contacter',href:'/contact'}],
+ sections:[
+  {title:'Fès : 24 h, 20 DH',body:'Les commandes livrées à Fès arrivent en 24 h pour 20 DH de frais de livraison.'},
+  {title:'Autres villes : 24 à 48 h, 35 DH',body:'Casablanca, Rabat, Marrakech, Agadir, Tanger et les autres villes sont livrées en 24 à 48 h pour 35 DH. Le délai exact dépend de la ville et du moment de confirmation de la commande.'},
+  {title:'Livraison offerte dès 600 DH',body:'Dès 600 DH d’achat, la livraison est gratuite partout au Maroc. C’est le bon moment pour regrouper tes produits ou compléter avec un pack.'},
+  {title:'Paiement à la livraison',body:'Tu paies en espèces à la réception de ton colis. Les précommandes, elles, demandent une avance d’au moins 50 % et un délai de 2 à 3 semaines, confirmé sur WhatsApp avant de lancer la commande.'}
+ ],
+ faq:[{q:'Quand ma commande part-elle ?',a:'Après confirmation. On te confirme la commande et le délai avant expédition, sur le site ou sur WhatsApp.'},{q:'La livraison est-elle gratuite à Fès aussi ?',a:'Oui, dès 600 DH d’achat, la livraison est offerte partout au Maroc, Fès compris.'}]
 }
+
 ];
 export const guideBySlug=(slug:string)=>GUIDES.find(g=>g.slug===slug);
