@@ -12,7 +12,7 @@ export default function ProductImage({
 
   if(!src||failed){
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#FCF4F6] to-white">
+      <div className="absolute inset-0 flex items-center justify-center bg-[#FBF2F6]">
         <span className="font-serif text-4xl text-plum/35">{String(alt||'B').charAt(0)}</span>
       </div>
     );
@@ -22,7 +22,7 @@ export default function ProductImage({
     <>
       <div
         aria-hidden="true"
-        className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#FCF4F6] via-[#fffafb] to-[#f7edf1]"
+        className="absolute inset-0 overflow-hidden bg-[#FBF2F6]"
       />
       <Image
         src={src}

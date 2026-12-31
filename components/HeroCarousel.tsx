@@ -51,7 +51,7 @@ export default function HeroCarousel({
       href:'/categorie/nouveautes',
       second:'Nos coups de cœur',
       secondHref:'/categorie/coups-de-coeur',
-      image:newSrc
+      image:newSrc||src
     },
     {
       eyebrow:'Des offres à ne pas manquer',
@@ -61,7 +61,7 @@ export default function HeroCarousel({
       href:'/offres',
       second:'Voir les promotions',
       secondHref:'/categorie/promotions',
-      image:pleasureSrc
+      image:pleasureSrc||src
     }
   ];
 
@@ -96,7 +96,7 @@ export default function HeroCarousel({
             }}
           />
           {slide.image?(
-            <div className="absolute bottom-0 left-0 h-[185px] w-full sm:h-[200px] md:bottom-auto md:left-auto md:right-0 md:top-0 md:h-full md:w-[59%]">
+            <div className="absolute inset-0 md:left-auto md:w-[59%]">
             <Image
               key={slide.image}
               src={slide.image}
@@ -107,7 +107,7 @@ export default function HeroCarousel({
               fetchPriority={active===0?'high':'auto'}
               sizes="(max-width: 768px) 100vw, 59vw"
               quality={80}
-              className="object-cover object-center opacity-75 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none"
+              className="object-cover object-center opacity-45 mix-blend-lighten transition-opacity duration-700 motion-reduce:transition-none md:opacity-75"
             />
             </div>
           ):(
@@ -118,7 +118,7 @@ export default function HeroCarousel({
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-r from-[#14040c]/95 via-[#240817]/70 to-[#240817]/15 md:to-transparent"/>
-          <div className="absolute inset-x-0 bottom-0 h-[235px] bg-gradient-to-t from-[#14040c]/55 via-[#14040c]/15 to-transparent md:hidden"/>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#14040c]/80 via-transparent to-[#14040c]/30 md:hidden"/>
           <div className="absolute inset-y-0 left-0 hidden w-1 bg-gradient-to-b from-[#C6A15B]/0 via-[#C6A15B]/70 to-[#C6A15B]/0 md:block"/>
         </div>
 
@@ -193,7 +193,7 @@ export default function HeroCarousel({
         </div>
       </div>
 
-      <div className="relative mx-auto -mt-1 w-full max-w-2xl px-4 pb-5 sm:px-5 md:pb-6">
+      <div className="relative mx-auto w-full max-w-2xl bg-[#14040c] px-4 pb-5 pt-1 sm:px-5 md:pb-6">
         {search}
       </div>
     </section>

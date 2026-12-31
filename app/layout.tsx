@@ -12,11 +12,12 @@ import SearchBox from '@/components/SearchBox';
 import DesktopShopNav from '@/components/DesktopShopNav';
 import BackToTop from '@/components/BackToTop';
 import {ClientProvider} from '@/components/ClientProvider';
-import {WhatsAppIcon,InstagramIcon} from '@/components/SocialIcons';
-import {IG} from '@/lib/shop';
+import {WhatsAppIcon,InstagramIcon,TikTokIcon} from '@/components/SocialIcons';
+import {IG,TIKTOK,WHATSAPP_HOURS,WHATSAPP_NUMBERS,waLink} from '@/lib/shop';
 import GoogleAnalytics from '@/components/GoogleAnalytics';
 import ConsentManager from '@/components/ConsentManager';
 import CookieSettingsButton from '@/components/CookieSettingsButton';
+import {jsonLd} from '@/lib/jsonld';
 
 export const viewport:Viewport={themeColor:'#2A0A1B'};
 
@@ -78,7 +79,7 @@ export default function L({children}:{children:React.ReactNode}){
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLd({
             '@context': 'https://schema.org',
             '@graph': [
               {
@@ -87,7 +88,7 @@ export default function L({children}:{children:React.ReactNode}){
                 name: 'BeautyByPND',
                 url: 'https://beautybypnd.com/',
                 description: 'Boutique en ligne au Maroc proposant maquillage, soins, parfums et mode de grandes marques.',
-                sameAs: ['https://www.instagram.com/beauty_bypndd/']
+                sameAs: ['https://www.instagram.com/beauty_bypndd/','https://www.tiktok.com/@beauty_bypnd']
               },
               {
                 '@type': 'WebSite',
@@ -195,13 +196,23 @@ export default function L({children}:{children:React.ReactNode}){
                   <Link href="/club-beauty" className="hover:text-white">Club BeautyByPND</Link>
                   <Link href="/guides" className="hover:text-white">Guides beauté</Link>
                   <Link href="/confidentialite" className="hover:text-white">Confidentialité</Link>
+                  <Link href="/cgv" className="hover:text-white">Conditions de vente</Link>
+                  <Link href="/mentions-legales" className="hover:text-white">Mentions légales</Link>
                   <CookieSettingsButton/>
                 </div>
                 <div className="mt-5 flex items-center gap-3">
                   <a href={IG} aria-label="Instagram"><InstagramIcon size={34}/></a>
-                  <a href={`https://wa.me/${WA}`} aria-label="WhatsApp"><WhatsAppIcon size={34}/></a>
+                  <a href={TIKTOK} aria-label="TikTok"><TikTokIcon size={34}/></a>
+                  <a href={waLink(WA)} aria-label="WhatsApp Maroc"><WhatsAppIcon size={34}/></a>
                 </div>
-                <p className="mt-3 text-sm text-white/70">WhatsApp : +34 631 27 63 15<br/>de 9 h à 22 h</p>
+                <p className="mt-3 flex flex-col gap-1 text-sm text-white/70">
+                  {WHATSAPP_NUMBERS.map(w=>(
+                    <a key={w.number} href={waLink(w.number,'Bonjour BeautyByPND, j’ai une question.')} className="hover:text-white">
+                      {w.label} : {w.display}
+                    </a>
+                  ))}
+                  <span>{WHATSAPP_HOURS}</span>
+                </p>
               </div>
             </div>
           </footer>

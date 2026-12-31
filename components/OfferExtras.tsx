@@ -131,9 +131,9 @@ export function OfferDetails({
             <div className="space-y-3">
               {items.map(item=>(
                 <div key={item.id} className="flex items-center gap-3 rounded-2xl border border-[#f0dce4] bg-white p-3">
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#fdf3f7]">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-[#FBF2F6] ring-1 ring-[#f0dce4]">
                     {item.image&&(
-                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-contain p-1"/>
+                      <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply p-1"/>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">

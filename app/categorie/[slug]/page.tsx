@@ -520,8 +520,8 @@ export default async function Cat({ params, searchParams }: PageProps) {
                   ? 'Shampoings, masques, huiles et soins coiffants sélectionnés pour tous les types de cheveux, livrés partout au Maroc.'
                   : null;
         return intro ? (
-          <section className="mt-4 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] px-5 py-4 sm:px-6">
-            <p className="max-w-3xl text-sm leading-relaxed text-ink/70">{intro}</p>
+          <section className="mt-3 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] px-4 py-3 sm:mt-4 sm:px-6 sm:py-4">
+            <p className="max-w-3xl text-xs leading-relaxed text-ink/70 line-clamp-2 sm:text-sm sm:line-clamp-none">{intro}</p>
             <p className="mt-2 text-xs font-medium text-plum">
               Paiement à la livraison · Fès en 24 h, autres villes en 24 à 48 h · Livraison gratuite dès 600 DH
             </p>
@@ -530,7 +530,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       })()}
 
       {s === 'promotions' && (
-        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-5 py-5 sm:px-7 sm:py-6">
+        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-4 py-3 sm:px-7 sm:py-6">
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#E8DFD2]/45 blur-2xl" />
           <p className="relative text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Bons plans beauté</p>
           <p className="relative mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
@@ -543,7 +543,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       )}
 
       {s === 'nouveautes' && (
-        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FCFAF6] via-white to-[#F4EBDD] px-5 py-5 sm:px-7 sm:py-6">
+        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FCFAF6] via-white to-[#F4EBDD] px-4 py-3 sm:px-7 sm:py-6">
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[#E8DFD2]/35 blur-2xl" />
           <p className="relative text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Tout juste arrivés</p>
           <p className="relative mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
@@ -556,7 +556,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       )}
 
       {s === 'arrivages' && (
-        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-5 py-5 sm:px-7 sm:py-6">
+        <section className="relative mt-4 overflow-hidden rounded-2xl border border-[#E8DFD2] bg-gradient-to-br from-[#FBF8F2] via-white to-[#F3EBDD] px-4 py-3 sm:px-7 sm:py-6">
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-rose">Bientôt disponibles</p>
           <h2 className="mt-2 max-w-2xl font-serif text-xl leading-snug text-plum sm:text-2xl">
             Réservez vos prochains coups de cœur beauté
@@ -573,7 +573,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       {cat && (
         <section
           aria-label="Gammes de produits"
-          className={parent ? 'mt-5 grid grid-cols-3 gap-2' : 'mt-6 grid grid-cols-3 gap-2'}
+          className={parent ? 'mt-4 grid grid-cols-3 gap-2 sm:mt-5' : 'mt-4 grid grid-cols-3 gap-2 sm:mt-6'}
         >
           {([
             ['petit_prix', 'Petit prix', 'Des essentiels à prix doux'],
@@ -591,12 +591,12 @@ export default async function Cat({ params, searchParams }: PageProps) {
                 aria-pressed={sp.range === value}
                 className={parent
                   ? `flex w-full items-center justify-center rounded-full border px-2 py-2 text-xs transition duration-200 ${sp.range === value ? 'border-plum bg-[#F4EBDD] font-semibold text-plum' : 'border-[#EAD9E0] bg-white text-ink/75 hover:border-plum/50'}`
-                  : `flex min-h-[116px] flex-col items-center justify-center rounded-2xl border px-2.5 py-3 text-center shadow-sm transition duration-200 ${sp.range === value ? 'border-plum bg-gradient-to-b from-[#FBF8F2] to-[#F3EBDD] shadow-md ring-1 ring-plum/10' : 'border-[#E8DFD2] bg-gradient-to-b from-white to-[#FBF8F2] hover:border-plum/50 hover:shadow-md'}`}
+                  : `flex min-h-[64px] flex-col items-center justify-center rounded-2xl border px-2.5 py-2 text-center shadow-sm transition duration-200 sm:min-h-[116px] sm:py-3 ${sp.range === value ? 'border-plum bg-gradient-to-b from-[#FBF8F2] to-[#F3EBDD] shadow-md ring-1 ring-plum/10' : 'border-[#E8DFD2] bg-gradient-to-b from-white to-[#FBF8F2] hover:border-plum/50 hover:shadow-md'}`}
               >
                 <span className={parent ? 'font-medium' : 'block font-serif text-[14px] leading-tight text-plum sm:text-base'}>{label}</span>
                 {!parent && (
                   <>
-                    <span className="mt-2 block min-h-[2.4em] text-[10px] leading-snug text-ink/65">{desc}</span>
+                    <span className="mt-2 hidden min-h-[2.4em] text-[10px] leading-snug text-ink/65 sm:block">{desc}</span>
                     <span className="mt-1.5 block text-[10px] font-medium text-plum/65">
                       {count} produit{count > 1 ? 's' : ''}
                     </span>
@@ -609,7 +609,7 @@ export default async function Cat({ params, searchParams }: PageProps) {
       )}
 
       {/* Barre filtres + tri */}
-      <div className="relative z-20 mt-6 flex items-center justify-between gap-3 border-y border-sand py-3">
+      <div className="relative z-20 mt-4 flex items-center justify-between gap-3 border-y border-sand py-2.5 sm:mt-6 sm:py-3">
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-plum px-5 py-2 text-sm text-plum [&::-webkit-details-marker]:hidden">
             <svg

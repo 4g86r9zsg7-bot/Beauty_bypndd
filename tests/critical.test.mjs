@@ -18,7 +18,14 @@ function loadTs(path){
 test('commercial constants are the validated values',()=>{
   const shop=loadTs('lib/shop.ts');
   assert.equal(shop.FREE_SHIPPING_THRESHOLD,600);
-  assert.equal(shop.WHATSAPP_NUMBER,'34631276315');
+  // Deux numéros WhatsApp, Maroc principal, Espagne étiqueté.
+  assert.equal(shop.WHATSAPP_NUMBER,'212780334711');
+  assert.equal(shop.WHATSAPP_DISPLAY,'+212 780 334 711');
+  assert.deepEqual(shop.WHATSAPP_NUMBERS.map(w=>[w.label,w.number,w.display]),[
+    ['WhatsApp Maroc','212780334711','+212 780 334 711'],
+    ['WhatsApp Espagne','34631276315','+34 631 27 63 15']
+  ]);
+  assert.equal(shop.waLink(shop.WHATSAPP_SPAIN.number,'Bonjour'),'https://wa.me/34631276315?text=Bonjour');
   assert.match(shop.PREORDER_ADVANCE,/50 %/);
   assert.match(shop.DELIVERY,/Fès en 24 h/);
 });
@@ -97,4 +104,65 @@ test('attribution captures sanitized UTM only',()=>{
   const attribution=loadTs('lib/attribution.ts');
   assert.deepEqual(attribution.captureAttribution('?utm_source=Instagram&utm_campaign=Retour Stock&phone=0600000000'),{utm_source:'instagram',utm_campaign:'retour-stock'});
   assert.deepEqual(attribution.getAttribution(),{utm_source:'instagram',utm_campaign:'retour-stock'});
+});
+
+test('legal pages exist and are linked from footer, sitemap and checkout',()=>{
+  for(const route of ['app/cgv/page.tsx','app/mentions-legales/page.tsx'])
+    assert.equal(existsSync(route),true,route);
+  assert.match(read('app/layout.tsx'),/href="\/cgv"/);
+  assert.match(read('app/layout.tsx'),/href="\/mentions-legales"/);
+  assert.match(read('app/sitemap.ts'),/'\/cgv'/);
+  assert.match(read('app/sitemap.ts'),/'\/mentions-legales'/);
+  assert.match(read('app/panier/page.tsx'),/href="\/cgv"/);
+  // Les informations légales d'Anas restent des placeholders explicites.
+  assert.doesNotMatch(read('app/cgv/page.tsx'),/À COMPLÉTER/);
+  assert.doesNotMatch(read('app/mentions-legales/page.tsx'),/À COMPLÉTER/);
+  assert.match(read('lib/shop.ts'),/tiktok\.com\/@beauty_bypnd/);
+  assert.match(read('app/layout.tsx'),/TikTokIcon/);
+  assert.match(read('app/contact/page.tsx'),/TikTokIcon/);
+});
+
+test('jsonLd escapes angle brackets for script injection',()=>{
+  const {jsonLd}=loadTs('lib/jsonld.ts');
+  const out=jsonLd({name:'x</script><script>alert(1)</script>'});
+  assert.equal(out.includes('</script>'),false);
+  assert.match(out,/\\u003c\/script>/);
+  assert.deepEqual(JSON.parse(out),{name:'x</script><script>alert(1)</script>'});
+});
+
+test('shein-cart times out upstream and never returns raw upstream errors',()=>{
+  const route=read('app/api/shein-cart/route.ts');
+  assert.match(route,/AbortSignal\.timeout/);
+  assert.doesNotMatch(route,/details:\s*data/);
+});
+
+test('product gallery counter never renders for zero or one photo',()=>{
+  const buy=read('components/ProductBuy.tsx');
+  assert.doesNotMatch(buy,/\{thumbs\.length>0&&\(/);
+  assert.match(buy,/cleanThumbs\.length>0\?cleanThumbs:\(base\?\[base\]:\[\]\)/);
+});
+
+
+test('footer and contact show both labelled WhatsApp numbers with matching links',()=>{
+  for(const file of ['app/layout.tsx','app/contact/page.tsx']){
+    const src=read(file);
+    assert.match(src,/WHATSAPP_NUMBERS\.map/,file);
+    assert.match(src,/waLink\(w\.number/,file);
+  }
+  // Le bouton flottant pointe sur le numéro principal (Maroc).
+  assert.match(read('components/BackToTop.tsx'),/aria-label="WhatsApp Maroc"/);
+  assert.match(read('lib/supabase.ts'),/export const WA=WHATSAPP_NUMBER/);
+});
+
+test('product cards: contained photos, untruncated brand, systematic promo badge',()=>{
+  const card=read('components/ProductCard.tsx');
+  assert.match(card,/object-contain p-4/);
+  // Tuile photo rose poudré gardée : mix-blend-multiply fond le fond blanc des photos dans le rose.
+  assert.match(card,/aspect-square overflow-hidden rounded-xl bg-\[#FBF2F6\] ring-1/);
+  assert.match(card,/object-contain p-4 mix-blend-multiply/);
+  assert.doesNotMatch(card,/object-cover/);
+  assert.match(card,/shrink-0 whitespace-nowrap/);
+  assert.match(card,/promo&&off>=1/);
+  const gallery=read('components/ProductCardGallery.tsx');
+  assert.doesNotMatch(gallery,/onTouchStart|setActive/);
 });

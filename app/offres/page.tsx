@@ -107,10 +107,17 @@ export default async function Offres(){
 
   const offers=data||[];
 
-  // Mettre d'abord en avant les offres qui apportent la plus forte économie réelle.
+  // Packs : ceux dont tous les articles sont disponibles d'abord, puis la
+  // plus forte économie réelle. Un pack épuisé ne doit pas ouvrir la page.
+  const packAvailable=(o:any)=>
+    !(o.stock!=null&&o.stock-o.sold<=0)&&
+    (o.offer_items||[]).length>0&&
+    (o.offer_items||[]).every((it:any)=>!it.products||itemOk(it));
   const packs=offers
     .filter((o:any)=>o.kind==='pack')
     .sort((a:any,b:any)=>{
+      const availabilityOrder=Number(packAvailable(b))-Number(packAvailable(a));
+      if(availabilityOrder!==0)return availabilityOrder;
       const sa=packSavings(a);
       const sb=packSavings(b);
       return sb.rate-sa.rate||sb.saving-sa.saving;
@@ -192,15 +199,15 @@ export default async function Offres(){
                   className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#f0dce4] bg-white shadow-[0_4px_16px_rgba(122,31,74,.06)]"
                 >
                   {/* PHOTO ENTIÈRE */}
-                  <div className={`relative ${photoFrameClass} overflow-hidden bg-[#fffafb] p-1.5 sm:p-2`}>
+                  <div className={`relative ${photoFrameClass} overflow-hidden bg-[#FBF2F6] p-1.5 sm:p-2`}>
                     {photoCount>1?(
                       <div className={`grid h-full w-full ${photoGridClass} gap-1.5 sm:gap-2 ${available?'':'opacity-50 grayscale'}`}>
                         {packPhotos.map((item:any,index:number)=>(
                           <div
                             key={item.variant+'-'+index}
-                            className={`flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 sm:p-2 ${photoCount===3&&index===0?'row-span-2':''}`}
+                            className={`flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg bg-[#FBF2F6] p-1 ring-1 ring-[#f0dce4] sm:p-2 ${photoCount===3&&index===0?'row-span-2':''}`}
                           >
-                            <img src={item.url} alt={item.name+(item.variant?' - '+item.variant:'')} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
+                            <img src={item.url} alt={item.name+(item.variant?' - '+item.variant:'')} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply"/>
                           </div>
                         ))}
                       </div>
@@ -210,7 +217,7 @@ export default async function Offres(){
                         alt={o.title}
                         loading="lazy"
                         decoding="async"
-                        className={`h-full w-full object-contain p-2 sm:p-3 ${available?'':'opacity-50 grayscale'}`}
+                        className={`h-full w-full object-contain mix-blend-multiply p-2 sm:p-3 ${available?'':'opacity-50 grayscale'}`}
                       />
                     ):(
                       <div className="flex h-full items-center justify-center font-serif text-5xl text-[#C6A15B]/60">
@@ -357,8 +364,8 @@ export default async function Offres(){
                 const discounted=o.discount_type==='amount'?Math.max(0,price-Number(o.discount_value)):price*(1-Number(o.discount_value)/100);
                 return (
                   <article key={o.id+'-'+it.id} className="overflow-hidden rounded-2xl border border-[#f0dce4] bg-white shadow-[0_4px_16px_rgba(122,31,74,.06)]">
-                    <div className="aspect-square bg-[#fdf3f7]">
-                      {image?<img src={image} alt={p.name+(it.variant?' - '+it.variant:'')} loading="lazy" decoding="async" className="h-full w-full object-contain p-3"/>:<div className="flex h-full items-center justify-center font-serif text-5xl text-[#C6A15B]/60">✧</div>}
+                    <div className="aspect-square bg-[#FBF2F6]">
+                      {image?<img src={image} alt={p.name+(it.variant?' - '+it.variant:'')} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply p-3"/>:<div className="flex h-full items-center justify-center font-serif text-5xl text-[#C6A15B]/60">✧</div>}
                     </div>
                     <div className="p-3 sm:p-4">
                       <p className="text-[9px] font-semibold uppercase tracking-wider text-[#8a6a22]">{o.title}</p>

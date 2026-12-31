@@ -4,6 +4,7 @@ import {supabase} from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import {GUIDES,guideBySlug} from '@/lib/guides';
 import {brandSlug} from '@/lib/brands';
+import {jsonLd} from '@/lib/jsonld';
 type Props={params:Promise<{slug:string}>};
 export function generateStaticParams(){return GUIDES.map(g=>({slug:g.slug}))}
 export async function generateMetadata({params}:Props){const {slug}=await params;const g=guideBySlug(slug);if(!g)return{title:'Guide introuvable',robots:{index:false}};
@@ -26,7 +27,7 @@ const schema=[{'@context':'https://schema.org','@type':'Article',headline:g.titl
 {'@context':'https://schema.org','@type':'FAQPage',mainEntity:g.faq.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))},
 {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Accueil',item:'https://beautybypnd.com'},{'@type':'ListItem',position:2,name:'Guides',item:'https://beautybypnd.com/guides'},{'@type':'ListItem',position:3,name:g.title,item:`https://beautybypnd.com/guides/${slug}`}]}];
 return <main className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
-<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
+<script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(schema)}}/>
 <nav className="text-xs text-ink/60"><Link href="/" className="underline">Accueil</Link> · <Link href="/guides" className="underline">Guides</Link></nav>
 <h1 className="mt-5 font-serif text-4xl leading-tight text-plum sm:text-5xl">{g.title}</h1>
 <p className="mt-5 text-lg leading-relaxed text-ink/75">{g.intro}</p>

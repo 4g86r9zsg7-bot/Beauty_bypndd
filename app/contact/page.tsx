@@ -1,10 +1,10 @@
-import {InstagramIcon,WhatsAppIcon} from '@/components/SocialIcons';
+import {InstagramIcon,TikTokIcon,WhatsAppIcon} from '@/components/SocialIcons';
 import {InfoLinks} from '@/components/InfoPage';
-import {IG,WHATSAPP_DISPLAY,WHATSAPP_HOURS,WHATSAPP_NUMBER} from '@/lib/shop';
+import {IG,TIKTOK,WHATSAPP_HOURS,WHATSAPP_NUMBERS,waLink} from '@/lib/shop';
 
 export const metadata={
   title:'Contact',
-  description:'Contacte BeautyByPND sur WhatsApp au +34 631 27 63 15, de 9 h à 22 h, pour une question, une commande ou une précommande.'
+  description:'Contacte BeautyByPND sur WhatsApp, Maroc +212 780 334 711 ou Espagne +34 631 27 63 15, de 9 h à 22 h, pour une question, une commande ou une précommande.'
 };
 
 export default function Contact(){
@@ -18,17 +18,20 @@ export default function Contact(){
       </p>
 
       <div className="mx-auto mt-8 grid max-w-xl gap-3 text-left sm:grid-cols-2">
-        <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour BeautyByPND, j’ai une question.')}`}
-          className="flex items-center gap-4 rounded-2xl border border-[#E8DFD2] bg-white px-5 py-4 transition hover:border-plum/50 hover:shadow-sm"
-        >
-          <WhatsAppIcon size={52}/>
-          <span>
-            <span className="block font-semibold text-plum">WhatsApp</span>
-            <span className="mt-1 block text-sm text-ink/70">{WHATSAPP_DISPLAY}</span>
-            <span className="block text-xs text-ink/55">{WHATSAPP_HOURS}</span>
-          </span>
-        </a>
+        {WHATSAPP_NUMBERS.map(w=>(
+          <a
+            key={w.number}
+            href={waLink(w.number,'Bonjour BeautyByPND, j’ai une question.')}
+            className="flex items-center gap-4 rounded-2xl border border-[#E8DFD2] bg-white px-5 py-4 transition hover:border-plum/50 hover:shadow-sm"
+          >
+            <WhatsAppIcon size={52}/>
+            <span>
+              <span className="block font-semibold text-plum">{w.label}</span>
+              <span className="mt-1 block text-sm text-ink/70">{w.display}</span>
+              <span className="block text-xs text-ink/55">{WHATSAPP_HOURS}</span>
+            </span>
+          </a>
+        ))}
         <a
           href={IG}
           className="flex items-center gap-4 rounded-2xl border border-[#E8DFD2] bg-white px-5 py-4 transition hover:border-plum/50 hover:shadow-sm"
@@ -38,6 +41,17 @@ export default function Contact(){
             <span className="block font-semibold text-plum">Instagram</span>
             <span className="mt-1 block text-sm text-ink/70">@beauty_bypndd</span>
             <span className="block text-xs text-ink/55">Nouveautés et inspirations</span>
+          </span>
+        </a>
+        <a
+          href={TIKTOK}
+          className="flex items-center gap-4 rounded-2xl border border-[#E8DFD2] bg-white px-5 py-4 transition hover:border-plum/50 hover:shadow-sm"
+        >
+          <TikTokIcon size={52}/>
+          <span>
+            <span className="block font-semibold text-plum">TikTok</span>
+            <span className="mt-1 block text-sm text-ink/70">@beauty_bypnd</span>
+            <span className="block text-xs text-ink/55">Vidéos et nouveautés</span>
           </span>
         </a>
       </div>

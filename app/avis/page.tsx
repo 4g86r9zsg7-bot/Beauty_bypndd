@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {supabase,WA} from '@/lib/supabase';
 import Stars from '@/components/Stars';
+import {jsonLd} from '@/lib/jsonld';
 
 export const revalidate=300;
 export const metadata={
@@ -26,7 +27,7 @@ export default async function AvisPage(){
   const schema={'@context':'https://schema.org','@type':'CollectionPage',name:'Avis clientes BeautyByPND',url:'https://beautybypnd.com/avis',
     breadcrumb:{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Accueil',item:'https://beautybypnd.com'},{'@type':'ListItem',position:2,name:'Avis clientes',item:'https://beautybypnd.com/avis'}]}};
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(schema)}}/>
     <nav className="text-xs text-ink/60"><Link href="/" className="underline">Accueil</Link> · Avis clientes</nav>
     <header className="mt-6 rounded-3xl bg-[#FBF2F6] px-5 py-8 sm:px-8">
       <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Transparence BeautyByPND</p>
@@ -62,7 +63,7 @@ export default async function AvisPage(){
       <p className="mt-2 leading-relaxed text-ink/70">Consulte les délais et frais de livraison, ainsi que les conditions de retour. Si tu hésites sur une teinte ou un produit, demande une photo réelle du stock sur WhatsApp.</p>
       <div className="mt-5 flex flex-wrap gap-2">
         {[['Authenticité','/authenticite'],['Livraison','/livraison'],['Retours','/retours'],['FAQ','/faq']].map(([label,href])=><Link key={href} href={href} className="rounded-full border border-[#eadde2] px-4 py-2 text-sm font-medium text-plum">{label}</Link>)}
-        <a href={`${WA}?text=${encodeURIComponent('Bonjour BeautyByPND, je voudrais un conseil avant de commander.')}`} className="rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white">Demander conseil sur WhatsApp</a>
+        <a href={`https://wa.me/${WA}?text=${encodeURIComponent('Bonjour BeautyByPND, je voudrais un conseil avant de commander.')}`} className="rounded-full bg-plum px-4 py-2 text-sm font-semibold text-white">Demander conseil sur WhatsApp</a>
       </div>
     </section>
   </main>;

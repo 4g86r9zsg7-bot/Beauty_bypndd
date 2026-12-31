@@ -1,4 +1,5 @@
 import {createClient} from '@supabase/supabase-js';
+import {WHATSAPP_NUMBER} from '@/lib/shop';
 
 // Les variables définies dans Vercel restent prioritaires.
 // La clé publishable est publique et peut être utilisée côté navigateur.
@@ -14,6 +15,9 @@ const SUPABASE_PUBLIC_KEY=
   'sb_publishable_jtUEf0ze_Lid_oFDV6-0Qg_UcTkMtAu';
 
 export const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLIC_KEY);
-export const WA=process.env.NEXT_PUBLIC_WHATSAPP||'34631276315';
+// Numéro WhatsApp principal (Maroc), centralisé dans lib/shop.ts.
+// NEXT_PUBLIC_WHATSAPP n'est plus utilisé : les deux numéros sont étiquetés
+// dans le code pour que l'affichage et les liens ne divergent plus.
+export const WA=WHATSAPP_NUMBER;
 export const eur=(n:number,c?:string)=>`${new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2}).format(Number(n))} DH`;
 export const AVAIL:Record<string,string>={available:'Disponible immédiatement',arrival:'Arrivage prochainement',preorder:'Précommande',last:'Dernières pièces',soldout:'Stock épuisé'};

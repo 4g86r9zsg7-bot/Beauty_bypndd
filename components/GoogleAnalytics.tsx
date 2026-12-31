@@ -8,6 +8,7 @@ import {trackTikTokEvent} from '@/lib/tiktok';
 import {trackMetaEvent} from '@/lib/meta';
 import {CONSENT_EVENT,getConsent,isProductionHost} from '@/lib/consent';
 import {captureAttribution,getAttribution} from '@/lib/attribution';
+import {WHATSAPP_NUMBERS} from '@/lib/shop';
 
 declare global {
   interface Window {
@@ -48,7 +49,7 @@ export default function GoogleAnalytics() {
       if (!link) return;
       let destination = '';
       try { destination = new URL(link.href).pathname.replace(/\D/g, ''); } catch {}
-      if (destination !== '34631276315') return;
+      if (!WHATSAPP_NUMBERS.some(w=>w.number===destination)) return;
       const params = {
         page_path: window.location.pathname,
         link_text: (link.textContent || link.getAttribute('aria-label') || 'WhatsApp').trim().slice(0, 80),

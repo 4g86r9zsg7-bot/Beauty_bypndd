@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation';
 import {supabase,WA} from '@/lib/supabase';
 import ProductCard from '@/components/ProductCard';
 import {brandSlug,BRAND_INTROS,PRIORITY_BRAND_SLUGS} from '@/lib/brands';
+import {jsonLd} from '@/lib/jsonld';
 
 export const revalidate=300;
 type Props={params:Promise<{slug:string}>};
@@ -47,7 +48,7 @@ export default async function BrandPage({params}:Props){
     mainEntity:{'@type':'ItemList',numberOfItems:products.length,itemListElement:products.slice(0,24).map((p:any,i:number)=>({'@type':'ListItem',position:i+1,url:`https://beautybypnd.com/produit/${p.slug}`,name:p.name}))}
   };
   return <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema)}}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(schema)}}/>
     <nav className="text-xs text-ink/60"><Link href="/" className="underline">Accueil</Link> · <Link href="/marques" className="underline">Marques</Link> · {name}</nav>
     <header className="mt-6 rounded-3xl bg-[#FBF2F6] px-5 py-8 sm:px-8">
       <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Marque chez BeautyByPND</p>
@@ -61,7 +62,7 @@ export default async function BrandPage({params}:Props){
     <section className="mt-12 rounded-3xl border border-[#eadde2] bg-white p-6">
       <h2 className="font-serif text-2xl text-plum">Tu cherches un produit {name} précis ?</h2>
       <p className="mt-2 text-ink/70">Écris-nous sur WhatsApp avec le nom ou une photo du produit. Nous te dirons s’il est disponible ou possible en précommande.</p>
-      <a href={`${WA}?text=${encodeURIComponent(`Bonjour BeautyByPND, je cherche un produit ${name}.`)}`} className="mt-4 inline-block rounded-full bg-plum px-5 py-3 text-sm font-semibold text-white">Demander sur WhatsApp</a>
+      <a href={`https://wa.me/${WA}?text=${encodeURIComponent(`Bonjour BeautyByPND, je cherche un produit ${name}.`)}`} className="mt-4 inline-block rounded-full bg-plum px-5 py-3 text-sm font-semibold text-white">Demander sur WhatsApp</a>
     </section>
   </main>;
 }
