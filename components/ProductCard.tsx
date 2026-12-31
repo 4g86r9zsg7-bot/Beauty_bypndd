@@ -52,9 +52,11 @@ export default function ProductCard({
   if(!sold&&p.is_bestseller)badges.push({t:'Best-seller',c:'bg-white/95 text-plum ring-1 ring-[#eadde2]'});
   if(!sold&&p.is_new)badges.push({t:'Nouveau',c:'bg-white/95 text-plum ring-1 ring-[#eadde2]'});
 
-  // Tuile photo blanc pur bord à bord : les photos à fond blanc s'y fondent sans rectangle visible.
+  // Tuile photo rose poudré gardée (choix d'Anas) : mix-blend-multiply fond le fond blanc
+  // des photos dans le rose, sans rectangle visible. Limite : un packaging blanc/clair se
+  // teinte légèrement rose et peut perdre ses contours ; les images détourées restent propres.
   // Toujours object-contain + marge de sécurité : aucun produit coupé aux bords, échelles comparables.
-  const imageClass='object-contain p-4 sm:p-5';
+  const imageClass='object-contain p-4 mix-blend-multiply sm:p-5';
   const brandName=cleanBrand(p.brands?.name||p.source_name);
   const rangeLabel=p.commercial_range==='petit_prix'?'Petit prix':p.commercial_range==='marques'?'Marques':p.commercial_range==='premium'?'Premium':null;
 
@@ -64,7 +66,7 @@ export default function ProductCard({
     <div className={`group relative isolate flex h-full min-w-0 flex-col ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
       <div className="block">
         <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="block">
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md">
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-[#FBF2F6] ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md">
           <ProductCardGallery images={imgs} name={p.name} imageClass={imageClass} sold={sold} />
 
           <div className={`absolute left-2 top-2 flex max-w-[92%] items-start ${homePresentation?'flex-row flex-wrap gap-1':'flex-col gap-1.5'}`}>

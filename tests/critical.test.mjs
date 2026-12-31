@@ -154,8 +154,9 @@ test('footer and contact show both labelled WhatsApp numbers with matching links
 test('product cards: contained photos, untruncated brand, systematic promo badge',()=>{
   const card=read('components/ProductCard.tsx');
   assert.match(card,/object-contain p-4/);
-  // Tuile photo blanc pur : les photos à fond blanc s'y fondent sans rectangle.
-  assert.match(card,/aspect-square overflow-hidden rounded-xl bg-white ring-1/);
+  // Tuile photo rose poudré gardée : mix-blend-multiply fond le fond blanc des photos dans le rose.
+  assert.match(card,/aspect-square overflow-hidden rounded-xl bg-\[#FBF2F6\] ring-1/);
+  assert.match(card,/object-contain p-4 mix-blend-multiply/);
   assert.doesNotMatch(card,/object-cover/);
   assert.match(card,/shrink-0 whitespace-nowrap/);
   assert.match(card,/promo&&off>=1/);

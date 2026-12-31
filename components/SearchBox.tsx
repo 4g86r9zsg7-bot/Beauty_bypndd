@@ -226,8 +226,8 @@ export default function SearchBox({compact=false,headerStyle=false}:{compact?:bo
                 onClick={()=>setOpen(false)}
                 className="flex items-center gap-3 border-b border-sand px-3 py-3 active:bg-cream"
               >
-                <span className="h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2]">
-                  {p.images?.[0]&&<img src={`/api/image?url=${encodeURIComponent(p.images[0])}&w=128&q=70`} alt="" loading="lazy" className="h-full w-full object-contain"/>}
+                <span className="h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-[#FBF2F6] ring-1 ring-[#eadde2]">
+                  {p.images?.[0]&&<img src={`/api/image?url=${encodeURIComponent(p.images[0])}&w=128&q=70`} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply"/>}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[10px] uppercase tracking-[0.18em] text-plum/70">{p.brands?.name}</span>
