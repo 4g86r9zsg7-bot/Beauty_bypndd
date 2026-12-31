@@ -7,6 +7,10 @@ import HomeFormulesSlideshow from '@/components/HomeFormulesSlideshow';
 const COMPOSITES:Record<string,string>={
   '7bfba7d2-de4f-46a2-a928-bba1a219c66a':'/formules/pack-curly-definition.svg',
   '3bf8d948-431f-490a-a173-7120c46b6971':'/formules/pack-oriental-glow.svg',
+  '8be5aee5-d98d-4e4d-8c97-376ad898f7f0':'/formules/pack-tropical-glow.svg',
+  '1db3edb8-0fb6-4ca3-9764-21d648af7c68':'/formules/vanilla-mood.svg',
+  'aeb90dac-e3db-494b-a340-0762d11e2800':'/formules/coffret-trio-eclat.svg',
+  '50a34b5c-422b-4d9a-916c-be982bc07b35':'/formules/pack-white-fresh.svg',
 };
 
 const vlist=(p:any):any[] =>
@@ -59,7 +63,7 @@ export default async function HomeFormules(){
     })
     .filter((o:any)=>o.available&&o.price>0&&o.saving>0)
     .sort((a:any,b:any)=>b.rate-a.rate||b.saving-a.saving)
-    .slice(0,2);
+    .slice(0,6);
 
   if(!packs.length)return null;
 
