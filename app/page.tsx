@@ -242,6 +242,22 @@ export default async function Home(){
       ||score(b)-score(a)
       ||new Date(b.created_at||0).getTime()-new Date(a.created_at||0).getTime();
   });
+  // Hero : 3 best-sellers en stock, en privilégiant les photos détourées
+  // (propres sur le rose poudré) puis le classement des sélections.
+  const fashionBrands=['shein','bershka','zara','stradivarius','primark','pull&bear'];
+  const heroPool=rankedPicks.filter((p:any)=>
+    p.images?.[0]
+    &&!fashionBrands.includes(String(p.brands?.name||p.source_name||'').trim().toLowerCase())
+  );
+  const heroItems=[...heroPool]
+    .filter((p:any)=>p.is_bestseller)
+    .sort((a:any,b:any)=>
+      Number(String(b.images[0]).includes('produits-detour'))
+      -Number(String(a.images[0]).includes('produits-detour'))
+    )
+    .slice(0,3);
+  const heroProducts=heroItems.length===3?heroItems:heroPool.slice(0,3);
+
   const homePicks:{product:any;reason:string}[]=rankedPicks.slice(0,4).map((product:any)=>({
     product,
     reason:product.is_bestseller?'Best-seller sélectionné par la boutique'
@@ -262,7 +278,7 @@ export default async function Home(){
           .map((id:string)=>promoProductRows.find((product:any)=>product.id===id)?.name)
           .filter(Boolean)
       }))}/>
-      <Hero/>
+      <Hero items={heroProducts}/>
       <MobileShopNav/>
 
       {/* PRODUITS À DÉCOUVRIR : placés tôt pour faciliter le premier achat */}
