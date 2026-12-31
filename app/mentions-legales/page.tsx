@@ -4,7 +4,7 @@ import {InfoLinks,InfoPage,InfoSection} from '@/components/InfoPage';
 
 export const metadata:Metadata={
   title:'Mentions légales',
-  description:'Mentions légales de BeautyByPND, boutique beauté en ligne au Maroc : éditeur du site, hébergement, propriété intellectuelle et contact.',
+  description:'Mentions légales de BeautyByPND, boutique beauté en ligne au Maroc : activité, contact WhatsApp, Instagram, TikTok et propriété intellectuelle.',
   alternates:{canonical:'/mentions-legales'}
 };
 
@@ -15,29 +15,23 @@ export default function MentionsLegales(){
       title="Mentions légales"
       intro="Informations légales relatives au site beautybypnd.com, boutique beauté en ligne livrant partout au Maroc avec paiement à la livraison."
     >
-      <InfoSection title="Éditeur du site">
+      <InfoSection title="La boutique">
+        <p>
+          BeautyByPND est une boutique beauté en ligne qui propose des produits
+          authentiques importés d’Europe, livrés partout au Maroc avec paiement
+          à la livraison. La commande se fait sur beautybypnd.com ou par
+          WhatsApp.
+        </p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Raison sociale : [À COMPLÉTER : raison sociale]</li>
-          <li>Forme juridique : [À COMPLÉTER : forme juridique]</li>
-          <li>ICE : [À COMPLÉTER : ICE]</li>
-          <li>Registre de commerce : [À COMPLÉTER : numéro RC et ville]</li>
-          <li>Identifiant fiscal : [À COMPLÉTER : identifiant fiscal]</li>
-          <li>Adresse du siège : [À COMPLÉTER : adresse complète]</li>
-          <li>E-mail : [À COMPLÉTER : e-mail]</li>
-          <li>Directeur de la publication : [À COMPLÉTER : nom du directeur de la publication]</li>
+          <li>WhatsApp Maroc : +212 780 334 711</li>
+          <li>WhatsApp Espagne : +34 631 27 63 15</li>
+          <li>Instagram : @beauty_bypndd</li>
+          <li>TikTok : @beauty_bypnd</li>
         </ul>
         <p>
-          Tu peux aussi nous joindre sur WhatsApp aux horaires indiqués sur la
-          page{' '}
+          Pour toute question sur un produit, une commande ou une précommande,
+          écris-nous sur WhatsApp aux horaires indiqués sur la page{' '}
           <Link href="/contact" className="font-medium text-plum underline underline-offset-4">Contact</Link>.
-        </p>
-      </InfoSection>
-
-      <InfoSection title="Hébergement">
-        <p>
-          Le site est hébergé par [À COMPLÉTER : hébergeur, adresse de
-          l’hébergeur]. La base de données et le stockage des images produits
-          sont assurés par Supabase.
         </p>
       </InfoSection>
 

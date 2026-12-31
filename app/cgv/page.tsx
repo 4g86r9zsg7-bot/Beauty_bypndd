@@ -17,12 +17,14 @@ export default function Cgv(){
     >
       <InfoSection title="1. Vendeur">
         <p>
-          Le site beautybypnd.com est exploité par [À COMPLÉTER : raison sociale],
-          [À COMPLÉTER : forme juridique], ICE [À COMPLÉTER : ICE],
-          RC [À COMPLÉTER : numéro RC et ville], dont le siège est situé
-          [À COMPLÉTER : adresse complète]. Contact : [À COMPLÉTER : e-mail]
-          et WhatsApp aux horaires indiqués sur la page{' '}
+          BeautyByPND est une boutique beauté en ligne qui propose des produits
+          authentiques importés d’Europe, livrés partout au Maroc. Tu peux
+          commander sur beautybypnd.com ou par WhatsApp : Maroc
+          +212 780 334 711 et Espagne +34 631 27 63 15, aux horaires indiqués
+          sur la page{' '}
           <Link href="/contact" className="font-medium text-plum underline underline-offset-4">Contact</Link>.
+          Retrouve aussi la boutique sur Instagram @beauty_bypndd et TikTok
+          @beauty_bypnd.
         </p>
       </InfoSection>
 
@@ -134,8 +136,9 @@ export default function Cgv(){
       <InfoSection title="10. Droit applicable et litiges">
         <p>
           Les présentes conditions sont soumises au droit marocain. En cas de
-          difficulté, contacte-nous d’abord par WhatsApp ou à l’adresse
-          [À COMPLÉTER : e-mail] afin de chercher une solution amiable. À défaut,
+          difficulté, contacte-nous d’abord par WhatsApp (Maroc
+          +212 780 334 711 ou Espagne +34 631 27 63 15) afin de chercher une
+          solution amiable. À défaut,
           les tribunaux marocains compétents seront saisis.
         </p>
       </InfoSection>

@@ -115,8 +115,11 @@ test('legal pages exist and are linked from footer, sitemap and checkout',()=>{
   assert.match(read('app/sitemap.ts'),/'\/mentions-legales'/);
   assert.match(read('app/panier/page.tsx'),/href="\/cgv"/);
   // Les informations légales d'Anas restent des placeholders explicites.
-  assert.match(read('app/cgv/page.tsx'),/\[À COMPLÉTER : raison sociale\]/);
-  assert.match(read('app/mentions-legales/page.tsx'),/\[À COMPLÉTER : ICE\]/);
+  assert.doesNotMatch(read('app/cgv/page.tsx'),/À COMPLÉTER/);
+  assert.doesNotMatch(read('app/mentions-legales/page.tsx'),/À COMPLÉTER/);
+  assert.match(read('lib/shop.ts'),/tiktok\.com\/@beauty_bypnd/);
+  assert.match(read('app/layout.tsx'),/TikTokIcon/);
+  assert.match(read('app/contact/page.tsx'),/TikTokIcon/);
 });
 
 test('jsonLd escapes angle brackets for script injection',()=>{

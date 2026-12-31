@@ -1,6 +1,6 @@
-import {InstagramIcon,WhatsAppIcon} from '@/components/SocialIcons';
+import {InstagramIcon,TikTokIcon,WhatsAppIcon} from '@/components/SocialIcons';
 import {InfoLinks} from '@/components/InfoPage';
-import {IG,WHATSAPP_HOURS,WHATSAPP_NUMBERS,waLink} from '@/lib/shop';
+import {IG,TIKTOK,WHATSAPP_HOURS,WHATSAPP_NUMBERS,waLink} from '@/lib/shop';
 
 export const metadata={
   title:'Contact',
@@ -41,6 +41,17 @@ export default function Contact(){
             <span className="block font-semibold text-plum">Instagram</span>
             <span className="mt-1 block text-sm text-ink/70">@beauty_bypndd</span>
             <span className="block text-xs text-ink/55">Nouveautés et inspirations</span>
+          </span>
+        </a>
+        <a
+          href={TIKTOK}
+          className="flex items-center gap-4 rounded-2xl border border-[#E8DFD2] bg-white px-5 py-4 transition hover:border-plum/50 hover:shadow-sm"
+        >
+          <TikTokIcon size={52}/>
+          <span>
+            <span className="block font-semibold text-plum">TikTok</span>
+            <span className="mt-1 block text-sm text-ink/70">@beauty_bypnd</span>
+            <span className="block text-xs text-ink/55">Vidéos et nouveautés</span>
           </span>
         </a>
       </div>

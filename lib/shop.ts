@@ -18,3 +18,4 @@ export function waLink(number:string,text?:string){
 }
 export const WHATSAPP_HOURS='de 9 h à 22 h';
 export const IG=(process.env.NEXT_PUBLIC_INSTAGRAM||'').split('?')[0]||'https://www.instagram.com/beauty_bypndd';
+export const TIKTOK='https://www.tiktok.com/@beauty_bypnd';
