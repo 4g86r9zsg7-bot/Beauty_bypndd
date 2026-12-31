@@ -13,6 +13,7 @@ import HomeReviews from '@/components/HomeReviews';
 import {WHATSAPP_MOROCCO,waLink,IG,TIKTOK,FREE_SHIPPING_THRESHOLD} from '@/lib/shop';
 import DeliveryEstimator from '@/components/DeliveryEstimator';
 import {GiftBudgets,RoutineQuiz,RecentlyViewedHome} from '@/components/HomeExtras';
+import HomeFormules from '@/components/HomeFormules';
 
 export const revalidate=30;
 
@@ -350,6 +351,7 @@ export default async function Home(){
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Compose ton panier avec les offres du moment et les packs : dès {FREE_SHIPPING_THRESHOLD} DH, la livraison est pour nous, partout au Maroc.</p>
         </div>
       </section>
+      <HomeFormules/>
       <HomeShelves groups={shelf('promo')} olderItems={[]} picks={homePicks}/>
 
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
