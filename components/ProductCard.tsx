@@ -45,13 +45,14 @@ export default function ProductCard({
   const inStock=!sold&&!pre&&!arr;
 
   const badges:{t:string;c:string}[]=[];
-  if(sold)badges.push({t:'Épuisé',c:'bg-white/95 text-ink'});
+  if(sold)badges.push({t:'Épuisé',c:'bg-white/95 text-ink ring-1 ring-[#eadde2]'});
   if(arr)badges.push({t:'Arrivage',c:'bg-plum text-white'});
   if(pre)badges.push({t:'Précommande',c:'bg-plum text-white'});
   if(!sold&&promo&&off>=1)badges.push({t:`-${off}%`,c:'bg-plum text-white'});
-  if(!sold&&p.is_bestseller)badges.push({t:'Best-seller',c:'bg-white/95 text-plum'});
-  if(!sold&&p.is_new)badges.push({t:'Nouveau',c:'bg-white/95 text-plum'});
+  if(!sold&&p.is_bestseller)badges.push({t:'Best-seller',c:'bg-white/95 text-plum ring-1 ring-[#eadde2]'});
+  if(!sold&&p.is_new)badges.push({t:'Nouveau',c:'bg-white/95 text-plum ring-1 ring-[#eadde2]'});
 
+  // Tuile photo blanc pur bord à bord : les photos à fond blanc s'y fondent sans rectangle visible.
   // Toujours object-contain + marge de sécurité : aucun produit coupé aux bords, échelles comparables.
   const imageClass='object-contain p-4 sm:p-5';
   const brandName=cleanBrand(p.brands?.name||p.source_name);
@@ -63,7 +64,7 @@ export default function ProductCard({
     <div className={`group relative isolate flex h-full min-w-0 flex-col ${homePresentation?'rounded-2xl border border-[#eadde2] bg-white p-2.5 shadow-[0_2px_12px_rgba(75,28,53,0.05)] transition duration-300 hover:-translate-y-0.5 hover:border-[#C6A15B]/60 hover:shadow-[0_8px_22px_rgba(75,28,53,0.10)] sm:p-3':''}`}>
       <div className="block">
         <Link href={`/produit/${p.slug}`} aria-label={`Voir la fiche produit ${p.name}`} className="block">
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-[#FBF7F1] ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md">
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-white ring-1 ring-[#eadde2] shadow-sm transition duration-300 group-hover:shadow-md">
           <ProductCardGallery images={imgs} name={p.name} imageClass={imageClass} sold={sold} />
 
           <div className={`absolute left-2 top-2 flex max-w-[92%] items-start ${homePresentation?'flex-row flex-wrap gap-1':'flex-col gap-1.5'}`}>

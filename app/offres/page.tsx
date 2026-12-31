@@ -199,13 +199,13 @@ export default async function Offres(){
                   className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#f0dce4] bg-white shadow-[0_4px_16px_rgba(122,31,74,.06)]"
                 >
                   {/* PHOTO ENTIÈRE */}
-                  <div className={`relative ${photoFrameClass} overflow-hidden bg-[#fffafb] p-1.5 sm:p-2`}>
+                  <div className={`relative ${photoFrameClass} overflow-hidden bg-white p-1.5 sm:p-2`}>
                     {photoCount>1?(
                       <div className={`grid h-full w-full ${photoGridClass} gap-1.5 sm:gap-2 ${available?'':'opacity-50 grayscale'}`}>
                         {packPhotos.map((item:any,index:number)=>(
                           <div
                             key={item.variant+'-'+index}
-                            className={`flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 sm:p-2 ${photoCount===3&&index===0?'row-span-2':''}`}
+                            className={`flex min-h-0 min-w-0 items-center justify-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-[#f0dce4] sm:p-2 ${photoCount===3&&index===0?'row-span-2':''}`}
                           >
                             <img src={item.url} alt={item.name+(item.variant?' - '+item.variant:'')} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
                           </div>
@@ -364,7 +364,7 @@ export default async function Offres(){
                 const discounted=o.discount_type==='amount'?Math.max(0,price-Number(o.discount_value)):price*(1-Number(o.discount_value)/100);
                 return (
                   <article key={o.id+'-'+it.id} className="overflow-hidden rounded-2xl border border-[#f0dce4] bg-white shadow-[0_4px_16px_rgba(122,31,74,.06)]">
-                    <div className="aspect-square bg-[#fdf3f7]">
+                    <div className="aspect-square bg-white">
                       {image?<img src={image} alt={p.name+(it.variant?' - '+it.variant:'')} loading="lazy" decoding="async" className="h-full w-full object-contain p-3"/>:<div className="flex h-full items-center justify-center font-serif text-5xl text-[#C6A15B]/60">✧</div>}
                     </div>
                     <div className="p-3 sm:p-4">
