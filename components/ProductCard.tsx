@@ -30,8 +30,10 @@ export default function ProductCard({
 }){
   const imgs:string[]=p.images||[];
   const variants=Array.isArray(p.variants)?p.variants:[];
-  // Afficher le prix minimum de toutes les variantes, même si la moins chère est épuisée.
-  const variantPrices=variants.map((v:any)=>Number(v?.price??p.price)).filter((n:number)=>Number.isFinite(n)&&n>0);
+  // Prix minimum parmi les variantes réellement disponibles (pas de prix d'appel épuisé).
+  const availableVariants=variants.filter((v:any)=>Number(v?.stock??1)>0&&v?.available!==false&&!['soldout','out_of_stock'].includes(String(v?.status||'').toLowerCase()));
+  const priceVariants=availableVariants.length?availableVariants:variants;
+  const variantPrices=priceVariants.map((v:any)=>Number(v?.price??p.price)).filter((n:number)=>Number.isFinite(n)&&n>0);
   const basePrice=Number(p.price)||0;
   const startPrice=variantPrices.length?Math.min(...variantPrices):basePrice;
   const differentPrices=variantPrices.length>1&&Math.max(...variantPrices)!==Math.min(...variantPrices);

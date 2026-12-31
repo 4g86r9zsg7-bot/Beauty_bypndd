@@ -6,6 +6,13 @@ import ProductCard from '@/components/ProductCard';
 const norm=(s:any)=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const inStock=(p:any)=>Number(p?.stock||0)>0&&(p.availability==null||['available','last'].includes(p.availability));
 const score=(p:any)=>(p.is_bestseller?4:0)+(p.featured?3:0)+(p.is_new?2:0)+(Number(p.old_price)>Number(p.price)?1:0);
+// Prix effectif : minimum des variantes disponibles, sinon prix produit.
+const effectivePrice=(p:any)=>{
+  const variants=Array.isArray(p.variants)?p.variants:[];
+  const available=variants.filter((v:any)=>Number(v?.stock??1)>0&&v?.available!==false&&!['soldout','out_of_stock'].includes(String(v?.status||'').toLowerCase()));
+  const prices=(available.length?available:variants).map((v:any)=>Number(v?.price??p.price)).filter((n:number)=>Number.isFinite(n)&&n>0);
+  return prices.length?Math.min(...prices):Number(p.price)||0;
+};
 
 function Grid({items}:{items:any[]}){
   if(!items.length)return <p className="mt-4 text-sm text-ink/60">Aucun produit en stock dans cette sélection pour le moment.</p>;
@@ -25,8 +32,8 @@ export function GiftBudgets({pool}:{pool:any[]}){
   const [band,setBand]=useState(bands[0].id);
   const items=useMemo(()=>{
     const b=bands.find(x=>x.id===band)||bands[0];
-    return pool.filter(p=>inStock(p)&&b.test(Number(p.price)))
-      .sort((a:any,c:any)=>score(c)-score(a)||Number(a.price)-Number(c.price))
+    return pool.filter(p=>inStock(p)&&b.test(effectivePrice(p)))
+      .sort((a:any,c:any)=>score(c)-score(a)||effectivePrice(a)-effectivePrice(c))
       .slice(0,4);
   },[pool,band]);
   return (
@@ -64,10 +71,10 @@ export function RoutineQuiz({pool}:{pool:any[]}){
     const hairWords:Record<string,string[]>={secs:['huile','masque','argan','keratine','repar'],gras:['shampooing','purif','mousse'],normaux:['shampooing','apres','soin']};
     const match=(p:any)=>{
       const text=norm(`${p.name} ${p.brands?.name||''} ${p.categorySlug||''}`);
-      let s=score(p);
-      if(wantSkin&&(String(p.categorySlug||'').startsWith('soins-visage')||skinWords[answers.peau]?.some(w=>text.includes(w))))s+=5;
-      if(wantHair&&(String(p.categorySlug||'').startsWith('cheveux')||hairWords[answers.cheveux]?.some(w=>text.includes(w))))s+=5;
-      return s;
+      let relevance=0;
+      if(wantSkin&&(String(p.categorySlug||'').startsWith('soins-visage')||skinWords[answers.peau]?.some(w=>text.includes(w))))relevance+=5;
+      if(wantHair&&(String(p.categorySlug||'').startsWith('cheveux')||hairWords[answers.cheveux]?.some(w=>text.includes(w))))relevance+=5;
+      return relevance?relevance+score(p):0;
     };
     return pool.filter(inStock).map(p=>({p,s:match(p)})).filter(x=>x.s>0)
       .sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.p);

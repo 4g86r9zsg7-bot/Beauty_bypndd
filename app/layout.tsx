@@ -120,7 +120,7 @@ export default function L({children}:{children:React.ReactNode}){
               </svg>
               <span className="whitespace-nowrap">Livraison partout au Maroc</span>
             </div>
-            <p className="text-[10px] tracking-[0.04em] text-white/85 sm:tracking-[0.08em]">
+            <p className="flex flex-wrap items-center justify-center text-[10px] tracking-[0.04em] text-white/85 sm:tracking-[0.08em]">
               <span className="whitespace-nowrap">Fès en 24h</span>
               <span className="px-1 text-[#C6A15B]">·</span>
               <span className="whitespace-nowrap">Autres villes en 24 à 48h</span>

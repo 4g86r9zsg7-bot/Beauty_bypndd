@@ -6,7 +6,6 @@ import Shortcuts from '@/components/Shortcuts';
 import MobileShopNav from '@/components/MobileShopNav';
 import Hero from '@/components/Hero';
 import HomeShelves from '@/components/HomeShelves';
-import Suggestions from '@/components/Suggestions';
 import PersonalizedPromo from '@/components/PersonalizedPromo';
 import HomeTrust from '@/components/HomeTrust';
 import {brandSlug} from '@/lib/brands';
@@ -85,7 +84,6 @@ export default async function Home(){
   const homeBrandOrder=['rituals','kiko-milano','nyx','bath-et-body-works','beauty-of-joseon','the-ordinary','e-l-f','zara','mercadona','action','shein','innovit'];
   const homeBrands=homeBrandOrder.map(slug=>brands.find((x:any)=>brandSlug(x.name||'')===slug)).filter(Boolean);
   const displayBrands=homeBrands.length?homeBrands:brands.slice(0,12);
-  const top=cats.filter((x:any)=>!x.parent_id&&x.slug!=='sacs-accessoires'&&x.slug!=='mercadona');
 
   const now=new Date();
   const promoProductRows=promoProducts||[];
@@ -110,15 +108,6 @@ export default async function Home(){
       &&value>0;
   });
 
-  const nowIso=now.toISOString();
-
-  const {count:offerCount}=await supabase
-    .from('offers')
-    .select('id',{count:'exact',head:true})
-    .eq('active',true)
-    .or(`starts_at.is.null,starts_at.lte.${nowIso}`)
-    .or(`ends_at.is.null,ends_at.gt.${nowIso}`);
-
   const coffretsId=
     cats.find((x:any)=>x.slug==='coffrets-et-packs')?.id
     ??'00000000-0000-0000-0000-000000000000';
@@ -139,7 +128,7 @@ export default async function Home(){
     },
     {
       tone:'promo',
-      title:'Offres et packs',
+      title:'Sélection en promotion',
       href:'/offres',
       f:q=>q.not('old_price','is',null).or('availability.in.(available,last),and(availability.is.null,stock.gt.0)').gt('stock',0)
     },
@@ -264,10 +253,6 @@ export default async function Home(){
   const stockedBrands=displayBrands.filter((x:any)=>inStockBrandIds.has(x.id));
   const homeDisplayBrands=stockedBrands.length?stockedBrands:displayBrands;
 
-  const categoryPills=[['maquillage','Maquillage'],['soins-visage','Soins'],['cheveux','Cheveux'],['parfums-brumes','Parfums'],['soins-corps','Corps'],['mode','Mode']]
-    .map(([slug,label])=>{const cat=cats.find((x:any)=>x.slug===slug);return cat?{slug,label}:null;})
-    .filter(Boolean) as {slug:string;label:string}[];
-  const pills=categoryPills.length?categoryPills:top.slice(0,6).map((x:any)=>({slug:x.slug,label:x.name}));
 
 
   const {data:poolData}=await supabase.from('products')
@@ -281,8 +266,23 @@ export default async function Home(){
   const homePool=(poolData||[]).map((p:any)=>({...p,categorySlug:catSlugById.get(p.category_id)||''}));
   const restockGroup={tone:'immediat',title:'Récemment réassortis ou ajoutés',href:'/categorie/tous',items:homePool.slice(0,24)};
 
+  // Aucun produit répété d'un rayon à l'autre, priorité à l'ordre d'affichage.
+  const claimedIds=new Set<string>();
+  const claim=(items:any[])=>{
+    const out=(items||[]).filter((p:any)=>p?.id&&!claimedIds.has(p.id));
+    out.forEach((p:any)=>claimedIds.add(p.id));
+    return out;
+  };
+  const dedupedGroups=groups.map(g=>({...g}));
+  for(const tone of ['ventes','nouveautes']){
+    const g=dedupedGroups.find(x=>x.tone===tone);
+    if(g)g.items=claim(g.items);
+  }
+  const restockShelf={...restockGroup,items:claim(restockGroup.items)};
+  const promoGroup=dedupedGroups.find(x=>x.tone==='promo');
+  if(promoGroup)promoGroup.items=claim(promoGroup.items);
 
-  const shelf=(tone:string)=>groups.filter(g=>g.tone===tone);
+  const shelf=(tone:string)=>dedupedGroups.filter(g=>g.tone===tone);
 
   return (
     <>
@@ -299,20 +299,6 @@ export default async function Home(){
       <Hero/>
       <MobileShopNav/>
 
-      {/* Catégories */}
-      {pills.length>0&&(
-        <nav aria-label="Catégories" className="mx-auto mt-5 w-full max-w-6xl px-4">
-          <ul className="flex flex-wrap justify-center gap-2">
-            {pills.map((c:any)=>(
-              <li key={c.slug}>
-                <Link href={`/categorie/${c.slug}`} className="block rounded-full border border-[#E8DFD2] bg-white px-5 py-2.5 text-sm font-semibold text-plum shadow-sm transition hover:border-rose hover:text-rose">
-                  {c.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
 
       <RecentlyViewedHome/>
 
@@ -332,12 +318,10 @@ export default async function Home(){
                 Toutes les marques
               </Link>
             </div>
-            <div className="-mx-4 mt-3 overflow-hidden" aria-label="Défilement des marques">
-              <div className="brands-ticker-track flex w-max items-center gap-2 px-4">
-                {[...homeDisplayBrands,...homeDisplayBrands].map((x:any,i:number)=>(
-                  <Link key={x.id+'-'+i} href={`/marque/${brandSlug(x.name||'')}`} aria-label={x.name}
-                    tabIndex={i>=homeDisplayBrands.length?-1:0}
-                    aria-hidden={i>=homeDisplayBrands.length}
+            <div className="-mx-4 mt-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Marques populaires">
+              <div className="flex w-max items-center gap-2 px-4">
+                {homeDisplayBrands.map((x:any)=>(
+                  <Link key={x.id} href={`/marque/${brandSlug(x.name||'')}`} aria-label={x.name}
                     className="flex h-11 w-28 shrink-0 items-center justify-center rounded-xl border border-[#E8DFD2] bg-white px-3 text-center transition hover:border-[#C6A15B]/70 hover:shadow-sm">
                     <span className="line-clamp-2 font-serif text-[11px] uppercase leading-tight tracking-[0.08em] text-plum">
                       {x.name}
@@ -354,13 +338,14 @@ export default async function Home(){
       <HomeShelves groups={shelf('nouveautes')} olderItems={[]} picks={homePicks}/>
 
       {/* Retours en stock : réassorts/ajouts récents en stock, étiquetés honnêtement */}
-      <HomeShelves groups={[restockGroup]} olderItems={[]} picks={homePicks}/>
-      <p className="mx-auto -mt-2 w-full max-w-6xl px-4 text-center text-xs text-ink/60">Un produit épuisé te manque ? Ouvre sa fiche et active « Me prévenir du retour en stock », ou écris-nous sur WhatsApp.</p>
+      <HomeShelves groups={[restockShelf]} olderItems={[]} picks={homePicks}/>
+      <div className="mx-auto w-full max-w-6xl px-4">
+        <p className="mx-auto mt-3 max-w-xl whitespace-normal break-words text-center text-xs leading-relaxed text-ink/60">Un produit épuisé te manque ? Ouvre sa fiche et active « Me prévenir du retour en stock », ou écris-nous sur WhatsApp.</p>
+      </div>
 
       {/* 7. Offres et packs, vers la livraison gratuite dès 600 DH */}
       <section aria-label="Livraison offerte" className="mx-auto mt-8 w-full max-w-6xl px-4">
         <div className="rounded-3xl bg-[#FBF2F6] px-5 py-6 text-center sm:px-8">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-rose">Offres et packs</p>
           <h2 className="mt-2 font-serif text-2xl text-plum sm:text-3xl">Livraison offerte dès {FREE_SHIPPING_THRESHOLD} DH</h2>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-ink/70">Compose ton panier avec les offres du moment et les packs : dès {FREE_SHIPPING_THRESHOLD} DH, la livraison est pour nous, partout au Maroc.</p>
         </div>
@@ -368,18 +353,7 @@ export default async function Home(){
       <HomeShelves groups={shelf('promo')} olderItems={[]} picks={homePicks}/>
 
       <main className="mx-auto w-full max-w-[1500px] px-4 sm:px-6 lg:px-10">
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
-          {(offerCount||0)>0&&(
-            <Link href="/offres" className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#C6A15B]/50 bg-gradient-to-br from-[#FFFEFC] via-white to-[#F3EBDD] p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-              <div className="relative z-10 max-w-[85%]">
-                <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">Offres exclusives</span>
-                <span className="mt-2 block font-serif text-2xl text-plum sm:text-3xl">Packs &amp; Offres exclusives</span>
-                <span className="mt-2 block text-xs leading-relaxed text-ink/70">Des sélections à prix avantageux, pour une durée limitée</span>
-                <span className="mt-4 inline-block border-b border-[#C6A15B] pb-1 text-[10px] uppercase tracking-[0.18em] text-plum">Découvrir les offres</span>
-              </div>
-              <span className="relative z-10 text-3xl text-[#C6A15B] transition group-hover:translate-x-1">→</span>
-            </Link>
-          )}
+        <div className="mt-7">
           <Link href="/precommande-shein" className="group relative flex min-h-[150px] items-center justify-between overflow-hidden rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] p-6 text-plum shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
             <div className="relative z-10 max-w-[85%]">
               <span className="text-[10px] uppercase tracking-[0.3em] text-[#98783b]">Précommande</span>
