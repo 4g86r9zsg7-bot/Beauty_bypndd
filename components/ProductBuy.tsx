@@ -311,9 +311,14 @@ export default function ProductBuy({p}:{p:any}) {
   const cur=hasOptionGroups?selectedCombo:vs.find(x=>x.name===legacyV);
 
   const vph=vimgs(cur);
-  const thumbs=vph.length>0?vph:gen;
-  const shown=(pic&&thumbs.includes(pic)?pic:null)||vph[0]||base;
-  const shownIndex=Math.max(0,thumbs.indexOf(shown));
+  // Galerie : vignettes dédupliquées et filtrées. Si la variante n'a pas de
+  // vignettes mais qu'une photo principale existe (base), la galerie contient
+  // cette seule photo — jamais un compteur « 1 / 0 ».
+  const rawThumbs=vph.length>0?vph:gen;
+  const cleanThumbs=Array.from(new Set(rawThumbs.filter((u:any)=>typeof u==='string'&&u.trim().length>0)));
+  const thumbs=cleanThumbs.length>0?cleanThumbs:(base?[base]:[]);
+  const shown=(pic&&thumbs.includes(pic)?pic:null)||thumbs[0]||base;
+  const shownIndex=thumbs.length>0?Math.min(Math.max(0,thumbs.indexOf(shown)),thumbs.length-1):0;
   const changePhoto=(direction:number)=>{
     if(thumbs.length<2)return;
     setPic(thumbs[(shownIndex+direction+thumbs.length)%thumbs.length]);
@@ -472,7 +477,7 @@ export default function ProductBuy({p}:{p:any}) {
                   className={`bg-white object-contain transition-opacity duration-300 group-hover:scale-[1.02] ${loadedPhoto===shown?'opacity-100':'opacity-0'}`}/>
               </>
             )}
-            {thumbs.length>0&&(
+            {thumbs.length>1&&(
               <span className="pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-[#14040c]/75 px-3 py-2 text-[10px] font-semibold tracking-wider text-white shadow-sm backdrop-blur-sm">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>
@@ -550,9 +555,11 @@ export default function ProductBuy({p}:{p:any}) {
                 </>
               )}
             </div>
-            <div className="flex items-center justify-center gap-3 pb-2">
-              <span className="rounded-full bg-blush/50 px-4 py-2 text-xs font-medium tracking-wider text-plum">{shownIndex+1} / {thumbs.length}</span>
-            </div>
+            {thumbs.length>1&&(
+              <div className="flex items-center justify-center gap-3 pb-2">
+                <span className="rounded-full bg-blush/50 px-4 py-2 text-xs font-medium tracking-wider text-plum">{shownIndex+1} / {thumbs.length}</span>
+              </div>
+            )}
             {thumbs.length>1&&(
               <div className="flex justify-center gap-2 overflow-x-auto pb-2">
                 {thumbs.map((u,i)=>(

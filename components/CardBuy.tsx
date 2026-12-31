@@ -17,35 +17,44 @@ export default function CardBuy({p}:{p:any}){
   const hasV=(p.variants||[]).length>0;
   const sold=p.availability==='soldout'||(!pre&&!arr&&p.stock<=0);
 
-  const base="mt-2 block w-full rounded-full border py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.13em] transition md:py-2 md:text-[9px] md:tracking-[0.11em]";
+  // Hauteur fixe et zone d'action identique dans tous les états : les cartes d'une rangée s'alignent.
+  const base="flex h-10 w-full items-center justify-center rounded-full border px-2 text-center text-[10px] font-semibold uppercase tracking-[0.1em] transition md:text-[9px]";
+  const secondary="block h-6 w-full py-1 text-center text-[10px] font-medium leading-4";
+  const spacer=<span aria-hidden="true" className={secondary}>{'\u00a0'}</span>;
 
   const href=`/produit/${p.slug}`;
 
   if(sold)return (
-    <Link href={href} className={`${base} border-ink/20 bg-white text-ink/50`}>
-      Indisponible
-    </Link>
+    <div className="mt-2 space-y-1">
+      <Link href={href} className={`${base} border-ink/20 bg-white text-ink/50`}>Indisponible</Link>
+      {spacer}
+    </div>
   );
 
   if(arr)return (
-    <Link href={href} className={`${base} border-plum bg-white text-plum hover:bg-plum hover:text-white`}>
-      Réserver
-    </Link>
+    <div className="mt-2 space-y-1">
+      <Link href={href} className={`${base} border-plum bg-[#F4EBDD] text-plum hover:bg-plum hover:text-white`}>Réserver</Link>
+      {spacer}
+    </div>
   );
 
   if(pre)return (
-    <Link href={href} className={`${base} border-plum bg-white text-plum hover:bg-plum hover:text-white`}>
-      Précommander
-    </Link>
+    <div className="mt-2 space-y-1">
+      <Link href={href} className={`${base} border-plum bg-[#F4EBDD] text-plum hover:bg-plum hover:text-white`}>Précommander</Link>
+      {spacer}
+    </div>
   );
 
   const variants=(p.variants||[]).map((v:any)=>typeof v==='string'?{name:v}:v);
   const singleVariant=variants.length===1?variants[0]:null;
   const singleVariantSoldOut=singleVariant&&(singleVariant.status==='soldout'||(singleVariant.stock!=null&&Number(singleVariant.stock)<=0));
   if(hasV&&(!singleVariant||singleVariantSoldOut))return (
-    <Link href={href} className={`${base} border-plum/30 bg-white text-plum hover:border-gold hover:bg-champagne/40`}>
-      Choisir les options
-    </Link>
+    <div className="mt-2 space-y-1">
+      <Link href={href} className={`${base} border-plum bg-plum text-white shadow-sm hover:bg-deep`}>
+        Choisir les options →
+      </Link>
+      {spacer}
+    </div>
   );
 
   const inCart=(lines||[]).find(
@@ -97,7 +106,7 @@ export default function CardBuy({p}:{p:any}){
         type="button"
         disabled={full||busy}
         onClick={buyNow}
-        className="block w-full py-1 text-center text-[10px] font-medium text-plum underline decoration-gold underline-offset-4 transition hover:text-deep disabled:opacity-40"
+        className={`${secondary} text-plum underline decoration-gold underline-offset-4 transition hover:text-deep disabled:opacity-40`}
       >
         {busy?'Redirection…':'Acheter maintenant'}
       </button>

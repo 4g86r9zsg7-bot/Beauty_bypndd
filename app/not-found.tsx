@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {WHATSAPP_NUMBER,waLink} from '@/lib/shop';
 
 export const metadata={title:'Page introuvable'};
 
@@ -14,7 +15,7 @@ export default function NotFound(){
         <Link href="/categorie/meilleures-ventes" className="rounded-full bg-plum py-4 text-sm font-semibold text-white transition hover:bg-deep">Voir les meilleures ventes</Link>
         <Link href="/" className="rounded-full border border-[#C6A15B] py-4 text-sm font-semibold text-plum transition hover:bg-[#FBF7F1]">Retour à l’accueil</Link>
       </div>
-      <a href="https://wa.me/34631276315" className="mt-5 inline-block text-sm font-semibold text-plum underline decoration-[#C6A15B] underline-offset-4">Demander sur WhatsApp</a>
+      <a href={waLink(WHATSAPP_NUMBER)} className="mt-5 inline-block text-sm font-semibold text-plum underline decoration-[#C6A15B] underline-offset-4">Demander sur WhatsApp</a>
     </div>
   );
 }

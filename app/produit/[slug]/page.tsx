@@ -9,6 +9,7 @@ import TrustBlock from '@/components/TrustBlock';
 import Reviews from '@/components/Reviews';
 import RecentlyViewed from '@/components/RecentlyViewed';
 import {PRODUCT_CONTENT_OVERRIDES} from '@/lib/productContentOverrides';
+import {jsonLd} from '@/lib/jsonld';
 
 export const dynamic='force-dynamic';
 
@@ -303,11 +304,11 @@ export default async function P({params}:{params:Promise<{slug:string}>}){
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(breadcrumbLd).replace(/</g,'\\u003c')}}/>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd(breadcrumbLd)}}/>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html:JSON.stringify(ld).replace(/</g,'\\u003c')
+          __html:jsonLd(ld)
         }}
       />
 

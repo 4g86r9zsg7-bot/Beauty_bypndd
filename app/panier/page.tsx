@@ -1127,7 +1127,11 @@ export default function Panier(){
               </button>
 
               <p className="mt-3 text-center text-[11px] text-ink/45">
-                Vérifiez vos informations avant de confirmer.
+                Vérifiez vos informations avant de confirmer. En validant ta commande,
+                tu acceptes nos{' '}
+                <Link href="/cgv" className="font-medium text-plum underline underline-offset-2">
+                  conditions générales de vente
+                </Link>.
               </p>
             </section>
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type {ReactNode} from 'react';
-import {WHATSAPP_DISPLAY,WHATSAPP_HOURS,WHATSAPP_NUMBER} from '@/lib/shop';
+import {WHATSAPP_HOURS,WHATSAPP_NUMBERS,waLink} from '@/lib/shop';
 
 export function InfoPage({
   eyebrow,
@@ -22,14 +22,19 @@ export function InfoPage({
       <aside className="mt-10 rounded-2xl border border-[#E8DFD2] bg-[#FBF8F2] px-5 py-5 text-center sm:px-7">
         <p className="font-serif text-xl text-plum">Une question ? Écris-nous sur WhatsApp</p>
         <p className="mt-2 text-sm text-ink/65">
-          {WHATSAPP_DISPLAY} · {WHATSAPP_HOURS}
+          {WHATSAPP_NUMBERS.map(w=>`${w.label} : ${w.display}`).join(' · ')} · {WHATSAPP_HOURS}
         </p>
-        <a
-          href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Bonjour BeautyByPND, j’ai une question.')}`}
-          className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-plum px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:brightness-110"
-        >
-          Écrire sur WhatsApp
-        </a>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {WHATSAPP_NUMBERS.map(w=>(
+            <a
+              key={w.number}
+              href={waLink(w.number,'Bonjour BeautyByPND, j’ai une question.')}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-plum px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:brightness-110"
+            >
+              {w.label}
+            </a>
+          ))}
+        </div>
       </aside>
     </article>
   );
@@ -53,7 +58,9 @@ export function InfoLinks(){
     ['/authenticite','Authenticité'],
     ['/faq','FAQ'],
     ['/precommande','Précommande'],
-    ['/contact','Contact']
+    ['/contact','Contact'],
+    ['/cgv','Conditions de vente'],
+    ['/mentions-legales','Mentions légales']
   ];
   return (
     <nav aria-label="Informations utiles" className="flex flex-wrap gap-2">

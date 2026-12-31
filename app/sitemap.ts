@@ -20,6 +20,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     '/faq',
     '/precommande',
     '/contact',
+    '/cgv',
+    '/mentions-legales',
     '/categorie/nouveautes',
     '/categorie/promotions',
     '/categorie/arrivages',

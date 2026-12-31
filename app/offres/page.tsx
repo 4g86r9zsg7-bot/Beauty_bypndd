@@ -107,10 +107,17 @@ export default async function Offres(){
 
   const offers=data||[];
 
-  // Mettre d'abord en avant les offres qui apportent la plus forte économie réelle.
+  // Packs : ceux dont tous les articles sont disponibles d'abord, puis la
+  // plus forte économie réelle. Un pack épuisé ne doit pas ouvrir la page.
+  const packAvailable=(o:any)=>
+    !(o.stock!=null&&o.stock-o.sold<=0)&&
+    (o.offer_items||[]).length>0&&
+    (o.offer_items||[]).every((it:any)=>!it.products||itemOk(it));
   const packs=offers
     .filter((o:any)=>o.kind==='pack')
     .sort((a:any,b:any)=>{
+      const availabilityOrder=Number(packAvailable(b))-Number(packAvailable(a));
+      if(availabilityOrder!==0)return availabilityOrder;
       const sa=packSavings(a);
       const sb=packSavings(b);
       return sb.rate-sa.rate||sb.saving-sa.saving;
