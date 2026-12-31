@@ -299,15 +299,7 @@ export default async function Home(){
       <Hero/>
       <MobileShopNav/>
 
-      {/* 2. Bandeau confiance */}
-      <section aria-label="Paiement et livraison" className="mx-auto mt-4 w-full max-w-6xl px-4">
-        <div className="rounded-2xl bg-plum px-5 py-4 text-center text-white">
-          <p className="text-sm font-semibold sm:text-base">Paiement à la livraison · Livraison 24–48 h</p>
-          <p className="mt-1 text-xs text-white/80">Livraison offerte dès {FREE_SHIPPING_THRESHOLD} DH · Fès en 24 h</p>
-        </div>
-      </section>
-
-      {/* 3. Catégories */}
+      {/* Catégories */}
       {pills.length>0&&(
         <nav aria-label="Catégories" className="mx-auto mt-5 w-full max-w-6xl px-4">
           <ul className="flex flex-wrap justify-center gap-2">
