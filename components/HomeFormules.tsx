@@ -46,7 +46,8 @@ export default async function HomeFormules(){
       const value=its.reduce((s:number,it:any)=>s+unitPrice(it)*(Number(it.qty)||1),0);
       const price=Number(o.pack_price);
       const rest=o.stock!=null?o.stock-o.sold:null;
-      const available=its.length>=2&&its.length===(o.offer_items||[]).length&&its.every(itemOk)&&(rest==null||rest>0);
+      const articleCount=its.reduce((sum:number,it:any)=>sum+(Number(it.qty)||1),0);
+      const available=articleCount>=2&&articleCount<=3&&its.length===(o.offer_items||[]).length&&its.every(itemOk)&&(rest==null||rest>0);
       const saving=available&&Number.isFinite(value)&&Number.isFinite(price)?value-price:0;
       return {...o,its,value,price,rest,available,saving,rate:value>0?saving/value:0};
     })
